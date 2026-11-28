@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -21,16 +21,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.FlymeConnect
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.ios.IosSwitch
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.powerSave
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.flymeColors
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.FlymeConnect
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.ios.IosSwitch
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.powerSave
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.flymeColors
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
