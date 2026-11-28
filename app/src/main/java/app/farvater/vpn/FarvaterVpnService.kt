@@ -1,4 +1,4 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -15,11 +15,11 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
-import app.farvater.R
-import app.farvater.data.localizedString
-import app.farvater.engine.CorePayload
-import app.farvater.engine.TunBridge
-import app.farvater.engine.XrayEngine
+import app.zefy.R
+import app.zefy.data.localizedString
+import app.zefy.engine.CorePayload
+import app.zefy.engine.TunBridge
+import app.zefy.engine.XrayEngine
 import java.util.concurrent.Executors
 
 class FarvaterVpnService : VpnService() {
@@ -177,7 +177,7 @@ class FarvaterVpnService : VpnService() {
                 val failure = XrayEngine.start(text).exceptionOrNull()
                 when (failure) {
                     null -> 0
-                    is app.farvater.data.LocalizedError -> failure.textId
+                    is app.zefy.data.LocalizedError -> failure.textId
                     else -> R.string.import_invalid
                 }
             }
