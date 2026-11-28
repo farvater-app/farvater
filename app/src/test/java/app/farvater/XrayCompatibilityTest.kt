@@ -25,7 +25,7 @@ class XrayCompatibilityTest {
             exchange.close()
         }
         http.start()
-        val configFile = File.createTempFile("farvater-routing-", ".json")
+        val configFile = File.createTempFile("zefy-routing-", ".json")
         try {
             java.net.ServerSocket(0, 1, loopback).use { offlineNode ->
                 val attempted = java.util.concurrent.CountDownLatch(1)
