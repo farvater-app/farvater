@@ -56,9 +56,9 @@ class App : Application() {
                 java.nio.file.Files.deleteIfExists(filesDir.resolve("hev.yml").toPath())
                 repo.migrateStoredProfiles()
             } catch (_: java.security.GeneralSecurityException) {
-                android.util.Log.w("Farvater", "Profile migration postponed")
+                android.util.Log.w("Zefy", "Profile migration postponed")
             } catch (_: java.io.IOException) {
-                android.util.Log.w("Farvater", "Profile migration postponed")
+                android.util.Log.w("Zefy", "Profile migration postponed")
             }
         }
         Authenticator.setDefault(object : Authenticator() {
