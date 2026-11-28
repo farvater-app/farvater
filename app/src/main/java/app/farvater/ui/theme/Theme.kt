@@ -1,4 +1,4 @@
-package app.farvater.ui.theme
+package app.zefy.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.core.Animatable
@@ -39,10 +39,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.R
-import app.farvater.data.Accent
-import app.farvater.data.AppFont
-import app.farvater.data.UiStyle
+import app.zefy.R
+import app.zefy.data.Accent
+import app.zefy.data.AppFont
+import app.zefy.data.UiStyle
 
 @Immutable
 data class IosColors(
@@ -1162,8 +1162,8 @@ fun ZefyTheme(
     val targetIos = remember(baseIos, tint) { if (tint == null) baseIos else baseIos.copy(tint = tint) }
     val colorScheme = if (style == UiStyle.WITCH) targetScheme else fadeTo(targetScheme) { a, b, t -> a.lerpTo(b, t) }
     val ios = if (style == UiStyle.WITCH) targetIos else fadeTo(targetIos) { a, b, t -> a.lerpTo(b, t) }
-    val shellStill = if (style in setOf(UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) app.farvater.ui.components.rememberWinterStill() else false
-    CompositionLocalProvider(LocalAppFont provides family, LocalIos provides ios, LocalUiStyle provides style, app.farvater.ui.components.LocalShellMotionDisabled provides shellStill) {
+    val shellStill = if (style in setOf(UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) app.zefy.ui.components.rememberWinterStill() else false
+    CompositionLocalProvider(LocalAppFont provides family, LocalIos provides ios, LocalUiStyle provides style, app.zefy.ui.components.LocalShellMotionDisabled provides shellStill) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = when {
