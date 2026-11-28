@@ -21,7 +21,7 @@ import app.zefy.ui.components.ConnectButton
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.OriginConnect
 import app.zefy.ui.ios.powerSave
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +54,7 @@ class AnimationLifecycleTest {
         rule.setContent {
             view = LocalView.current
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-                FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+                ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                     key(style.value, dark.value) { Scene(style.value) }
                 }
             }
@@ -104,7 +104,7 @@ class AnimationLifecycleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = style.value, dynamicColor = false) {
+            ZefyTheme(style = style.value, dynamicColor = false) {
                 key(style.value) { Scene(style.value) }
             }
         }
