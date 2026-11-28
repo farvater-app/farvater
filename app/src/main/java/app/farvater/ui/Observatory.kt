@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,10 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.R
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.LocalShellMotionDisabled
-import app.farvater.ui.theme.Ios
+import app.zefy.R
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.LocalShellMotionDisabled
+import app.zefy.ui.theme.Ios
 import kotlin.math.cos
 import kotlin.math.sin
 
