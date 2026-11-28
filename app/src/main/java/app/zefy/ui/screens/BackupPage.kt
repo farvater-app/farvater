@@ -68,7 +68,7 @@ fun BackupPage(
         onDismiss = { warnExport = false },
         onConfirm = {
             warnExport = false
-            create.launch("Farvater-backup.json")
+            create.launch("Zefy-backup.json")
         },
     )
     if (preview != null && !busy) {
