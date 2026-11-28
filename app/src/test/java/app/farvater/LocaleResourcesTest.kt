@@ -1,4 +1,4 @@
-package app.farvater
+package app.zefy
 
 import org.junit.Assert.*
 import org.junit.Test
