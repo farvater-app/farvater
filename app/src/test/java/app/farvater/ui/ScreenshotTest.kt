@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -33,28 +33,28 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.SourceMode
-import app.farvater.core.parser.Usage
-import app.farvater.data.AppSettings
-import app.farvater.data.UiStyle
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.ui.ios.AlertAction
-import app.farvater.ui.ios.AlertRole
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.screens.HomeScreen
-import app.farvater.ui.screens.OnboardingDialog
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.screens.SettingsScreen
-import app.farvater.ui.screens.SourceSheet
-import app.farvater.ui.screens.SourcesScreen
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.LocalUiStyle
-import app.farvater.vpn.Traffic
-import app.farvater.vpn.VpnState
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.SourceMode
+import app.zefy.core.parser.Usage
+import app.zefy.data.AppSettings
+import app.zefy.data.UiStyle
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.ui.ios.AlertAction
+import app.zefy.ui.ios.AlertRole
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.screens.HomeScreen
+import app.zefy.ui.screens.OnboardingDialog
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.screens.SettingsScreen
+import app.zefy.ui.screens.SourceSheet
+import app.zefy.ui.screens.SourcesScreen
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.LocalUiStyle
+import app.zefy.vpn.Traffic
+import app.zefy.vpn.VpnState
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -94,7 +94,7 @@ class ScreenshotTest {
 
     @Test fun observatoryPrivacyContents() = shot("observatory_privacy_contents", dark = true, style = UiStyle.OBSERVATORY,
         screen = true, act = { rule.onNodeWithText("Содержание").performClick() }) {
-        app.farvater.ui.screens.LegalDocument("privacy.txt") {}
+        app.zefy.ui.screens.LegalDocument("privacy.txt") {}
     }
 
     @Test fun observatoryPrivacyJump() = shot("observatory_privacy_section", dark = false, style = UiStyle.OBSERVATORY,
@@ -107,7 +107,7 @@ class ScreenshotTest {
             rule.mainClock.advanceTimeBy(300)
             rule.onNodeWithText("Содержание").assertIsDisplayed()
             rule.onNodeWithText("15. Исключения из VPN и список приложений").assertIsDisplayed()
-        }) { app.farvater.ui.screens.LegalDocument("privacy.txt") {} }
+        }) { app.zefy.ui.screens.LegalDocument("privacy.txt") {} }
 
     @Test fun language_fa_about() = shot("L_fa_about_scrolled", dark = true, style = UiStyle.WITCH, language = "fa",
         act = { repeat(3) { rule.onRoot().performTouchInput { swipeUp(startY = height * 0.7f, endY = height * 0.2f) }; rule.mainClock.advanceTimeBy(1000) } },
@@ -711,15 +711,15 @@ class ScreenshotTest {
     @Test fun winterShareAppDark() = shot("D_winter_shareapp_dark", dark = true, style = UiStyle.WINTER) { Settings(page = "ShareApp") }
     @Test fun winterBackupDark() = shot("D_winter_backup_dark", dark = true, style = UiStyle.WINTER) { Settings(page = "Backup") }
     @Test fun winterPersianLarge() = shot("D_winter_home_fa_large", dark = true, style = UiStyle.WINTER, language = "fa", fontScale = 2f) { Home(Fake.connected) }
-    @Test fun winterTreeIcon() = shot("D_winter_tree_icon", dark = true, style = UiStyle.WINTER) { app.farvater.ui.components.AppIconImage(app.farvater.data.AppIcon.TREE, 160.dp) }
+    @Test fun winterTreeIcon() = shot("D_winter_tree_icon", dark = true, style = UiStyle.WINTER) { app.zefy.ui.components.AppIconImage(app.zefy.data.AppIcon.TREE, 160.dp) }
 
     @Test fun servicesCustomLight() = shot("C3_services_custom_light", dark = false, screen = true,
         act = { rule.onNodeWithText("Добавить или изменить адрес").performClick(); rule.mainClock.autoAdvance = true }) {
-        app.farvater.ui.screens.ServiceSettings(serviceSettings().copy(serviceCustomUrl = "https://service.example.test/status")) {}
+        app.zefy.ui.screens.ServiceSettings(serviceSettings().copy(serviceCustomUrl = "https://service.example.test/status")) {}
     }
     @Test fun servicesCustomPersianLarge() = shot("C3_services_custom_fa_large", dark = true, screen = true, language = "fa", fontScale = 2f,
         act = { rule.onNodeWithText("افزودن یا ویرایش نشانی").performClick(); rule.mainClock.autoAdvance = true }) {
-        app.farvater.ui.screens.ServiceSettings(serviceSettings().copy(serviceCustomUrl = "https://service.example.test/status")) {}
+        app.zefy.ui.screens.ServiceSettings(serviceSettings().copy(serviceCustomUrl = "https://service.example.test/status")) {}
     }
 
     @Test fun servicesSettingsLight() = shot("C3_services_settings_light", dark = false) { Settings(serviceSettings(), page = "Testing") }
@@ -742,14 +742,14 @@ class ScreenshotTest {
     }) { Sources() }
 
     private fun serviceSettings() = Fake.state.settings.copy(serviceChecksEnabled = true,
-        checkedServices = app.farvater.data.ServiceKind.entries.filter { it != app.farvater.data.ServiceKind.CUSTOM }.toSet())
+        checkedServices = app.zefy.data.ServiceKind.entries.filter { it != app.zefy.data.ServiceKind.CUSTOM }.toSet())
 
     private fun serviceState(): UiState {
-        val targets = app.farvater.data.ServiceChecks.targets(serviceSettings())
+        val targets = app.zefy.data.ServiceChecks.targets(serviceSettings())
         val checks = Fake.nodes.flatMapIndexed { index, node -> targets.map { target ->
-            app.farvater.data.ServiceChecks.key(Fake.state.netMode?.name ?: "ANY", node.id, target) to
-                app.farvater.data.ServiceCheck(app.farvater.data.ServiceVerdict.entries[index % 3],
-                    app.farvater.data.ServiceReason.PAGE, System.currentTimeMillis())
+            app.zefy.data.ServiceChecks.key(Fake.state.netMode?.name ?: "ANY", node.id, target) to
+                app.zefy.data.ServiceCheck(app.zefy.data.ServiceVerdict.entries[index % 3],
+                    app.zefy.data.ServiceReason.PAGE, System.currentTimeMillis())
         } }.toMap()
         return Fake.state.copy(settings = serviceSettings(), serviceChecks = checks)
     }
@@ -774,18 +774,18 @@ class ScreenshotTest {
     @Test fun backupSecurityEnglishDoubleEnd() = shot("C5_backup_security_en_double_end", dark = false, screen = true, fontScale = 2f, language = "en",
         act = { rule.mainClock.autoAdvance = true; rule.onNodeWithText("Transfer security settings").performScrollTo() }) { Backup(3 to 12, backupSecurityChanges()) }
 
-    private fun backupSecurityChanges() = app.farvater.data.BackupSecurityChanges(
+    private fun backupSecurityChanges() = app.zefy.data.BackupSecurityChanges(
         addedBypassApps = setOf("org.example.browser", "org.example.chat"), safeMode = false,
         encryptedDns = false, autoUpdates = false, sendHwid = true, directRuServices = true)
 
     @Composable
-    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.farvater.data.BackupSecurityChanges = app.farvater.data.BackupSecurityChanges()) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges()) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
-            app.farvater.ui.ios.IosPushedPage(
-                title = androidx.compose.ui.res.stringResource(app.farvater.R.string.backup_title),
-                backTitle = androidx.compose.ui.res.stringResource(app.farvater.R.string.settings_title), onBack = {},
+            app.zefy.ui.ios.IosPushedPage(
+                title = androidx.compose.ui.res.stringResource(app.zefy.R.string.backup_title),
+                backTitle = androidx.compose.ui.res.stringResource(app.zefy.R.string.settings_title), onBack = {},
             ) {
-                app.farvater.ui.screens.BackupPage(false, preview, {}, {}, {}, {}, securityChanges)
+                app.zefy.ui.screens.BackupPage(false, preview, {}, {}, {}, {}, securityChanges)
             }
         }
     }
@@ -899,7 +899,7 @@ class ScreenshotTest {
                 if (language == null) original else original.createConfigurationContext(configuration)
             }
             CompositionLocalProvider(
-                app.farvater.ui.components.LocalWitchDate provides witchDate,
+                app.zefy.ui.components.LocalWitchDate provides witchDate,
                 androidx.activity.compose.LocalActivityResultRegistryOwner provides registryOwner,
                 androidx.compose.ui.platform.LocalContext provides context,
                 androidx.compose.ui.platform.LocalConfiguration provides configuration,
@@ -947,13 +947,13 @@ class ScreenshotTest {
     @Composable
     private fun Share(split: Boolean = false) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
-            app.farvater.ui.ios.IosPushedPage(
-                title = androidx.compose.ui.res.stringResource(app.farvater.R.string.share_app),
-                backTitle = androidx.compose.ui.res.stringResource(app.farvater.R.string.settings_title), onBack = {},
+            app.zefy.ui.ios.IosPushedPage(
+                title = androidx.compose.ui.res.stringResource(app.zefy.R.string.share_app),
+                backTitle = androidx.compose.ui.res.stringResource(app.zefy.R.string.settings_title), onBack = {},
             ) {
-                app.farvater.ui.screens.ShareAppContent(
+                app.zefy.ui.screens.ShareAppContent(
                     architectures = if (split) null else listOf("arm64-v8a"), preparing = false,
-                    error = if (split) androidx.compose.ui.res.stringResource(app.farvater.R.string.share_apk_split) else null,
+                    error = if (split) androidx.compose.ui.res.stringResource(app.zefy.R.string.share_apk_split) else null,
                     onShare = {},
                 )
             }
@@ -963,7 +963,7 @@ class ScreenshotTest {
     @Composable
     private fun Traffic() = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         val today = java.time.LocalDate.of(2026, 10, 28)
-        val days = (29 downTo 0).map { app.farvater.data.DayTraffic(today.minusDays(it.toLong()).toEpochDay(), ((it * 37L + 13) % 200) * 8_000_000) }
+        val days = (29 downTo 0).map { app.zefy.data.DayTraffic(today.minusDays(it.toLong()).toEpochDay(), ((it * 37L + 13) % 200) * 8_000_000) }
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             SettingsScreen(settings = Fake.state.settings.copy(uiStyle = LocalUiStyle.current), onChange = {}, onOpenDocument = {},
                 pageName = "Traffic", onPageName = {}, trafficHistory = days, trafficToday = today)
