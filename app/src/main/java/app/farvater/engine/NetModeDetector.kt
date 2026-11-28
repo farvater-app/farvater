@@ -1,6 +1,6 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.NetMode
+import app.zefy.core.model.NetMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
