@@ -1,14 +1,14 @@
-package app.farvater.engine
+package app.zefy.engine
 
 import android.content.Context
 import android.net.ConnectivityManager
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.GalsPolicy
-import app.farvater.data.Prefs
-import app.farvater.data.SubscriptionRepository
-import app.farvater.vpn.VpnBus
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.GalsPolicy
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
+import app.zefy.vpn.VpnBus
 
 internal class ProbeNetwork(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -37,7 +37,7 @@ class AutomaticContext private constructor(
 
     fun valid(prefs: Prefs, repository: SubscriptionRepository): Boolean = synchronized(Prefs.selectionLock) {
         sameCommandGeneration() && network.current() && prefs.lastNode == selection &&
-            (prefs.settings.netMode != app.farvater.core.model.NetModeChoice.AUTO || prefs.lastNetMode == detectedMode) &&
+            (prefs.settings.netMode != app.zefy.core.model.NetModeChoice.AUTO || prefs.lastNetMode == detectedMode) &&
             prefs.profileFor(node.id) == profile &&
             (reason != AutomaticReason.FAILOVER || prefs.settings.autoSwitch) &&
             (reason != AutomaticReason.MODE_SWITCH || (prefs.settings.modeNodes && mode != null && prefs.nodeForMode(mode) == node)) &&
