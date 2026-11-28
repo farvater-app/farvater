@@ -1,6 +1,6 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -34,14 +34,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSheet
-import app.farvater.ui.ios.IosSearchField
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.SectionCorner
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSheet
+import app.zefy.ui.ios.IosSearchField
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.SectionCorner
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
