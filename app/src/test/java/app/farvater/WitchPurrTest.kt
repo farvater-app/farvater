@@ -1,4 +1,4 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.media.AudioManager
@@ -7,7 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.ui.screens.WitchPurr
+import app.zefy.ui.screens.WitchPurr
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
