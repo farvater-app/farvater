@@ -17,7 +17,7 @@ import app.zefy.core.parser.LinkParser
 import app.zefy.data.Prefs
 import app.zefy.data.UiStyle
 import app.zefy.ui.screens.ServersScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +36,7 @@ class FavoritesTest {
         var selected = 0
         rule.setContent {
             var settings by remember { mutableStateOf(app.zefy.data.AppSettings()) }
-            FarvaterTheme(style = UiStyle.IOS) {
+            ZefyTheme(style = UiStyle.IOS) {
                 ServersScreen(
                     state = UiState(settings = settings, nodes = listOf(first, second)),
                     onSelect = { selected++ }, onTestAll = {}, onCancelTest = {}, onDeleteManual = {}, onCopied = {},
