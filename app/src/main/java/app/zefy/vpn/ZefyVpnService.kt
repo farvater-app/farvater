@@ -235,6 +235,6 @@ class ZefyVpnService : VpnService() {
     private companion object {
         val nativeLock = Any()
         var owner: Endpoint? = null
-        val cleanup = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "farvater-core-cleanup").apply { isDaemon = true } }
+        val cleanup = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zefy-core-cleanup").apply { isDaemon = true } }
     }
 }
