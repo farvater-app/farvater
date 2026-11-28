@@ -1,8 +1,8 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.vpn.AutomationAccess
+import app.zefy.vpn.AutomationAccess
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
