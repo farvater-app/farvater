@@ -1,6 +1,6 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -48,14 +48,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.formatDuration
-import app.farvater.ui.formatSpeed
-import app.farvater.ui.theme.HarmonyFont
-import app.farvater.ui.theme.HyperFont
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.Numeric
-import app.farvater.ui.theme.OriginFont
-import app.farvater.ui.theme.OxygenFont
+import app.zefy.ui.formatDuration
+import app.zefy.ui.formatSpeed
+import app.zefy.ui.theme.HarmonyFont
+import app.zefy.ui.theme.HyperFont
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.Numeric
+import app.zefy.ui.theme.OriginFont
+import app.zefy.ui.theme.OxygenFont
 import kotlinx.coroutines.delay
 
 private enum class Island { Off, Busy, On, Big, Fail }
