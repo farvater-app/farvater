@@ -1,13 +1,13 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
-import app.farvater.data.AppLanguages
+import app.zefy.data.AppLanguages
 import android.content.Intent
 import android.net.VpnService
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import app.farvater.App
-import app.farvater.FarvaterActivity
+import app.zefy.App
+import app.zefy.FarvaterActivity
 
 class ToggleActivity : ComponentActivity() {
     override fun attachBaseContext(base: android.content.Context) {
