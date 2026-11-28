@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -8,11 +8,11 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.data.UiStyle
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosDark
-import app.farvater.ui.theme.IosLight
+import app.zefy.data.UiStyle
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosDark
+import app.zefy.ui.theme.IosLight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -37,11 +37,11 @@ class ThemeFadeTest {
         var iosFont: androidx.compose.ui.text.font.FontFamily? = null
         var materialFont: androidx.compose.ui.text.font.FontFamily? = null
         rule.setContent {
-            FarvaterTheme(darkTheme = false, style = UiStyle.IOS, accent = app.farvater.data.Accent.FOREST,
-                font = app.farvater.data.AppFont.SERIF) {
+            FarvaterTheme(darkTheme = false, style = UiStyle.IOS, accent = app.zefy.data.Accent.FOREST,
+                font = app.zefy.data.AppFont.SERIF) {
                 iosColor = Ios.colors.tint
                 materialColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
-                iosFont = app.farvater.ui.theme.IosType.body.fontFamily
+                iosFont = app.zefy.ui.theme.IosType.body.fontFamily
                 materialFont = androidx.compose.material3.MaterialTheme.typography.bodyLarge.fontFamily
             }
         }
