@@ -1,6 +1,6 @@
-package app.farvater.core.parser
+package app.zefy.core.parser
 
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.ProxyNode
 import java.io.IOException
 
 class SubscriptionLimitException : IOException("Subscription parsing budget exceeded")
