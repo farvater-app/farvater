@@ -1,7 +1,7 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.ui.platform.LocalContext
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -33,32 +33,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.SourceMode
-import app.farvater.core.parser.Usage
-import app.farvater.ui.LocalBottomInset
-import app.farvater.ui.SourceUi
-import app.farvater.ui.UiState
-import app.farvater.ui.formatAgo
-import app.farvater.ui.formatBytes
-import app.farvater.ui.ios.EdgeHaptics
-import app.farvater.ui.ios.AlertAction
-import app.farvater.ui.ios.AlertRole
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.ios.IosCircleButton
-import app.farvater.ui.ios.IosCompactBar
-import app.farvater.ui.ios.glassSource
-import app.farvater.ui.ios.rememberGlassBackdrop
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.IosSwitch
-import app.farvater.ui.ios.IosTextField
-import app.farvater.ui.theme.Ios
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.SourceMode
+import app.zefy.core.parser.Usage
+import app.zefy.ui.LocalBottomInset
+import app.zefy.ui.SourceUi
+import app.zefy.ui.UiState
+import app.zefy.ui.formatAgo
+import app.zefy.ui.formatBytes
+import app.zefy.ui.ios.EdgeHaptics
+import app.zefy.ui.ios.AlertAction
+import app.zefy.ui.ios.AlertRole
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.ios.IosCircleButton
+import app.zefy.ui.ios.IosCompactBar
+import app.zefy.ui.ios.glassSource
+import app.zefy.ui.ios.rememberGlassBackdrop
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.IosSwitch
+import app.zefy.ui.ios.IosTextField
+import app.zefy.ui.theme.Ios
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -115,7 +115,7 @@ fun SourcesScreen(
             }
 
             if (winter) item(key = "winter-decoration") {
-                app.farvater.ui.components.WinterHeaderDecoration(app.farvater.ui.components.WinterDecoration.Sources)
+                app.zefy.ui.components.WinterHeaderDecoration(app.zefy.ui.components.WinterDecoration.Sources)
             }
             item(key = "add") {
                 IosSection {
