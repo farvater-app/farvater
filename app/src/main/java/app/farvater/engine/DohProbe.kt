@@ -1,8 +1,8 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.net.await
-import app.farvater.net.orDefault
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.net.await
+import app.zefy.net.orDefault
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
