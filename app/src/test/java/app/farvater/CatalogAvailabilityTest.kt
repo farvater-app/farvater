@@ -1,8 +1,8 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.SubscriptionRepository
+import app.zefy.data.SubscriptionRepository
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
