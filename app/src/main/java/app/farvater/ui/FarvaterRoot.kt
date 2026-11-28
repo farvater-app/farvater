@@ -39,7 +39,7 @@ import app.farvater.ui.theme.EaseOutQuint
 import app.farvater.vpn.VpnBus
 
 @Composable
-fun FarvaterRoot(vm: MainViewModel) {
+fun ZefyRoot(vm: MainViewModel) {
     val qrInvalid = stringResource(R.string.qr_invalid)
     val linkCopied = stringResource(R.string.link_copied)
     val hwidCopied = stringResource(R.string.hwid_copied)
@@ -68,7 +68,7 @@ fun FarvaterRoot(vm: MainViewModel) {
     val atlas = app.farvater.ui.theme.Ios.observatory
     val still = if (shell || atlas) app.farvater.ui.components.LocalShellMotionDisabled.current else rememberReduceMotion()
     val tabMotion = if (shell) 280 else 340
-    FarvaterFrame(
+    ZefyFrame(
         tab = tab,
         onTab = {
             if (it == Tab.Settings && tab == Tab.Settings) settingsPage = null
