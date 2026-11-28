@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.zefy.data.AppSettings
 import app.zefy.data.UiStyle
 import app.zefy.ui.screens.SettingsScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -22,7 +22,7 @@ class SettingsDividerTest {
 
     @Test fun languageHasASeparateBoundaryInEveryStyle() {
         val style = mutableStateOf(UiStyle.IOS)
-        rule.setContent { FarvaterTheme(style = style.value) {
+        rule.setContent { ZefyTheme(style = style.value) {
             SettingsScreen(AppSettings(uiStyle = style.value), {}, {})
         } }
         for (current in UiStyle.entries) {
