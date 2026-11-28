@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      FARVATER_TEST_NATIVE: "1"
+      ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
@@ -69,8 +69,8 @@ jobs:
 
       - name: Тесты и debug-сборка
         env:
-          FARVATER_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
-          FARVATER_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
+          ZEFY_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
+          ZEFY_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
         run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       - name: Состав APK
@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      FARVATER_TEST_NATIVE: "1"
+      ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
