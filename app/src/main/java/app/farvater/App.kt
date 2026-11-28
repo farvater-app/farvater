@@ -1,7 +1,7 @@
-package app.zefy
+package app.farvater
 
-import app.zefy.data.localizedString
-import app.zefy.data.AppLanguages
+import app.farvater.data.localizedString
+import app.farvater.data.AppLanguages
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,16 +11,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
-import app.zefy.core.xray.LocalProxyAuth
-import app.zefy.data.Prefs
-import app.zefy.data.SubscriptionRepository
-import app.zefy.data.UpdateRepository
-import app.zefy.data.UpdateWorker
-import app.zefy.engine.XrayEngine
-import app.zefy.ui.ios.powerSave
-import app.zefy.vpn.TunnelCoordinator
-import app.zefy.vpn.VpnBus
-import app.zefy.vpn.VpnWidget
+import app.farvater.core.xray.LocalProxyAuth
+import app.farvater.data.Prefs
+import app.farvater.data.SubscriptionRepository
+import app.farvater.data.UpdateRepository
+import app.farvater.data.UpdateWorker
+import app.farvater.engine.XrayEngine
+import app.farvater.ui.ios.powerSave
+import app.farvater.vpn.TunnelCoordinator
+import app.farvater.vpn.VpnBus
+import app.farvater.vpn.VpnWidget
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import java.net.Authenticator
@@ -44,10 +44,10 @@ class App : Application() {
             XrayEngine.init(this)
             return
         }
-        app.zefy.storage.ProfileCipher.initialize(noBackupFilesDir)
-        app.zefy.engine.ProbeClient.init(this)
+        app.farvater.storage.ProfileCipher.initialize(noBackupFilesDir)
+        app.farvater.engine.ProbeClient.init(this)
         AppLanguages.migrate(this)
-        MainScope().launch { app.zefy.data.ApkSharing.clearLegacyCache(this@App) }
+        MainScope().launch { app.farvater.data.ApkSharing.clearLegacyCache(this@App) }
         instance = this
         prefs = Prefs(this)
         repo = SubscriptionRepository(this)
@@ -56,9 +56,9 @@ class App : Application() {
                 java.nio.file.Files.deleteIfExists(filesDir.resolve("hev.yml").toPath())
                 repo.migrateStoredProfiles()
             } catch (_: java.security.GeneralSecurityException) {
-                android.util.Log.w("Zefy", "Profile migration postponed")
+                android.util.Log.w("Farvater", "Profile migration postponed")
             } catch (_: java.io.IOException) {
-                android.util.Log.w("Zefy", "Profile migration postponed")
+                android.util.Log.w("Farvater", "Profile migration postponed")
             }
         }
         Authenticator.setDefault(object : Authenticator() {
