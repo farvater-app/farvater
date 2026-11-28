@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -13,11 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.Prefs
-import app.farvater.data.UiStyle
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.Prefs
+import app.zefy.data.UiStyle
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class FavoritesTest {
     @Test fun starDoesNotConnectAndFilterShowsOnlyFavorites() {
         var selected = 0
         rule.setContent {
-            var settings by remember { mutableStateOf(app.farvater.data.AppSettings()) }
+            var settings by remember { mutableStateOf(app.zefy.data.AppSettings()) }
             FarvaterTheme(style = UiStyle.IOS) {
                 ServersScreen(
                     state = UiState(settings = settings, nodes = listOf(first, second)),
