@@ -39,7 +39,7 @@ import app.zefy.ui.theme.EaseOutQuint
 import app.zefy.vpn.VpnBus
 
 @Composable
-fun FarvaterRoot(vm: MainViewModel) {
+fun ZefyRoot(vm: MainViewModel) {
     val qrInvalid = stringResource(R.string.qr_invalid)
     val linkCopied = stringResource(R.string.link_copied)
     val hwidCopied = stringResource(R.string.hwid_copied)
