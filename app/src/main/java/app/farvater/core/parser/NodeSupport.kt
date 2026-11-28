@@ -1,7 +1,7 @@
-package app.farvater.core.parser
+package app.zefy.core.parser
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
 
 internal object NodeSupport {
     private val shadowsocksMethods = setOf(
