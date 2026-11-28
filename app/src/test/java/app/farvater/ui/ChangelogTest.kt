@@ -1,6 +1,6 @@
-package app.farvater.ui
+package app.zefy.ui
 
-import app.farvater.ui.screens.parseChangelog
+import app.zefy.ui.screens.parseChangelog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
