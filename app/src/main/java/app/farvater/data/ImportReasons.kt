@@ -1,7 +1,7 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.Context
-import app.farvater.R
+import app.zefy.R
 
 fun Context.importReason(reason: String): String = when (reason) {
     "unsupported_ss_method" -> localizedString(R.string.import_ss_method)
