@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -13,8 +13,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import app.farvater.data.AppIcon
-import app.farvater.data.AppIcons
+import app.zefy.data.AppIcon
+import app.zefy.data.AppIcons
 
 @Composable
 fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
