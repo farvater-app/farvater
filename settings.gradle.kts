@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Farvater"
+rootProject.name = "Zefy"
 include(":app")
