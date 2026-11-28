@@ -28,14 +28,14 @@ import app.farvater.data.UiStyle
 import app.farvater.data.UpdateWorker
 import app.farvater.net.ImportLink
 import app.farvater.ui.MainViewModel
-import app.farvater.ui.ZefyRoot
+import app.farvater.ui.FarvaterRoot
 import app.farvater.ui.UiEvent
-import app.farvater.ui.theme.ZefyTheme
+import app.farvater.ui.theme.FarvaterTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-class ZefyActivity : ComponentActivity() {
+class FarvaterActivity : ComponentActivity() {
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(AppLanguages.wrap(base))
     }
@@ -65,7 +65,7 @@ class ZefyActivity : ComponentActivity() {
                 openInterface()
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) vm.onForeground()
             } else {
-                android.app.AlertDialog.Builder(this@ZefyActivity)
+                android.app.AlertDialog.Builder(this@FarvaterActivity)
                     .setMessage(R.string.profile_storage_unavailable)
                     .setPositiveButton(R.string.action_try_again) { _, _ -> openProfiles() }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
@@ -86,7 +86,7 @@ class ZefyActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.events.collect { event ->
                     when (event) {
-                        UiEvent.ApplyBackupLanguage -> app.farvater.data.AppLanguages.applyBackupLanguage(this@ZefyActivity)
+                        UiEvent.ApplyBackupLanguage -> app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity)
                         is UiEvent.RequestVpnPermission -> vpnPermission.launch(event.intent)
                         is UiEvent.StartActivity -> runCatching { startActivity(event.intent) }
                     }
@@ -105,9 +105,9 @@ class ZefyActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             LaunchedEffect(dark) { applySystemBars(dark) }
-            ZefyTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
+            FarvaterTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
                 accent = settings.accent, font = settings.font) {
-                ZefyRoot(vm)
+                FarvaterRoot(vm)
             }
         }
     }
@@ -123,7 +123,7 @@ class ZefyActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        lifecycleScope.launch { app.farvater.data.AppLanguages.applyBackupLanguage(this@ZefyActivity) }
+        lifecycleScope.launch { app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity) }
         if (ready) vm.onForeground()
     }
 
@@ -141,7 +141,7 @@ class ZefyActivity : ComponentActivity() {
     private fun handleDeepLink(intent: Intent?) {
         if (intent?.getBooleanExtra(UpdateWorker.EXTRA_OPEN_UPDATE, false) == true) vm.openUpdate()
         val uri = intent?.data ?: return
-        if (uri.scheme in setOf("zefy", "farvater") && uri.host == "import") {
+        if (uri.scheme == "farvater" && uri.host == "import") {
             val link = runCatching { uri.getQueryParameter("url") }.getOrNull()
             ImportLink.sanitize(link)?.let(vm::requestImport) ?: vm.rejectImport()
         }
