@@ -1,8 +1,8 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.data.NodeHealth
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
+import app.zefy.data.NodeHealth
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
