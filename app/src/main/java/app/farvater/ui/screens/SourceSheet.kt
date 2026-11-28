@@ -1,8 +1,8 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,16 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import app.farvater.core.model.SourceMode
-import app.farvater.ui.SourceUi
-import app.farvater.ui.ios.IosChoiceRow
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSheet
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.core.model.SourceMode
+import app.zefy.ui.SourceUi
+import app.zefy.ui.ios.IosChoiceRow
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSheet
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 
 private val Modes = listOf(SourceMode.ANY, SourceMode.WHITE, SourceMode.BLACK)
 
