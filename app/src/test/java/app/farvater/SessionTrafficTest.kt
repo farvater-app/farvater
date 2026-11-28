@@ -1,7 +1,7 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.data.DayTraffic
-import app.farvater.vpn.SessionTraffic
+import app.zefy.data.DayTraffic
+import app.zefy.vpn.SessionTraffic
 import org.junit.Assert.*
 import org.junit.Test
 
