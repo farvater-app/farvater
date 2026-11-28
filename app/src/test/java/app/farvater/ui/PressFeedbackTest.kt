@@ -35,7 +35,7 @@ import app.zefy.ui.components.WinterHero
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.WitchHero
 import app.zefy.ui.ios.ColorOsSwitch
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -73,7 +73,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = style.value, darkTheme = dark.value) {
+            ZefyTheme(style = style.value, darkTheme = dark.value) {
                 androidx.compose.foundation.layout.Column {
                     for (primitive in 0..4) {
                         Box(Modifier.background(Color.Magenta)) {
@@ -144,7 +144,7 @@ class PressFeedbackTest {
             val modifier = Modifier.focusRequester(requester)
             androidx.compose.runtime.key(kind.value) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalInputModeManager provides keyboard) {
-                FarvaterTheme(style = UiStyle.COLOROS, darkTheme = true) {
+                ZefyTheme(style = UiStyle.COLOROS, darkTheme = true) {
                     when (kind.value) {
                         0 -> ConnectButton(ConnectMode.Idle, {}, modifier)
                         1 -> ColorOsConnect(ConnectMode.Idle, {}, modifier)
@@ -179,7 +179,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WITCH, darkTheme = dark.value) { WitchHero(ConnectMode.Idle, { clicks++ }) }
+            ZefyTheme(style = UiStyle.WITCH, darkTheme = dark.value) { WitchHero(ConnectMode.Idle, { clicks++ }) }
         }
         for (night in listOf(false, true)) {
             rule.runOnIdle { dark.value = night }
@@ -211,7 +211,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.COLOROS, darkTheme = dark.value) {
+            ZefyTheme(style = UiStyle.COLOROS, darkTheme = dark.value) {
                 Box(Modifier.background(Color.Magenta)) { ColorOsSwitch(false, { changes++ }) }
             }
         }
