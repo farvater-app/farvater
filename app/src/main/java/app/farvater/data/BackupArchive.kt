@@ -1,11 +1,11 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.BuildConfig
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.core.parser.LinkParser
-import app.farvater.net.SafeHttp
+import app.zefy.BuildConfig
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.core.parser.LinkParser
+import app.zefy.net.SafeHttp
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
