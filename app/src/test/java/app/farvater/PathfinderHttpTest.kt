@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.engine.Pathfinder
+import app.zefy.engine.Pathfinder
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
