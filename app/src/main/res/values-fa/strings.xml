@@ -50,7 +50,7 @@
     <string name="import_reality_key">REALITY: کلید عمومی مشخص نشده است</string>
     <string name="import_hysteria_obfs">Hysteria2: روش مبهم‌سازی پشتیبانی نمی‌شود</string>
     <string name="import_rejected">گره‌ها اضافه نشدند: %1$s. از ارائه‌دهنده پیوند سازگار بخواهید.</string>
-    <string name="app_name">"Фарватер"</string>
+    <string name="app_name">Zefy</string>
     <string name="widget_description">"VPN را با یک ضربه روشن یا خاموش کنید"</string>
     <string name="style_witch">"گربهٔ جادوگر"</string>
     <string name="style_witch_description">"منظره‌ای شبانه با ماه، گربه‌ای روی جارو و دیگی برای اتصال"</string>
