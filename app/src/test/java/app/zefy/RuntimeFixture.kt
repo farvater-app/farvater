@@ -11,8 +11,8 @@ import app.zefy.vpn.VpnState
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal fun prepareRuntime(app: Application) {
-    app.getSharedPreferences("zefy", 0).edit().clear().commit()
-    app.getSharedPreferences("zefy_health", 0).edit().clear().commit()
+    app.getSharedPreferences("farvater", 0).edit().clear().commit()
+    app.getSharedPreferences("farvater_health", 0).edit().clear().commit()
     val prefs = Prefs(app)
     prefs.settings = prefs.settings.copy(netMode = NetModeChoice.BLACK, autoUpdates = false, modeNodes = false)
     mapOf("prefs" to prefs, "repo" to SubscriptionRepository(app), "updates" to UpdateRepository(app)).forEach { (name, value) ->
