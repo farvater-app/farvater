@@ -1,7 +1,7 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
-import app.farvater.engine.TunBridge
+import app.zefy.engine.TunBridge
 import hev.sockstun.TProxyService
 import org.junit.Assert.*
 import org.junit.Test
