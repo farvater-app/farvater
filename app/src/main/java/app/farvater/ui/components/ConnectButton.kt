@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -59,11 +59,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.UiStyle
-import app.farvater.ui.ios.glassRim
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.LocalUiStyle
+import app.zefy.R
+import app.zefy.data.UiStyle
+import app.zefy.ui.ios.glassRim
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.LocalUiStyle
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
