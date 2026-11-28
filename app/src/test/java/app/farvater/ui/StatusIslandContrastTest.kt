@@ -12,7 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.zefy.data.UiStyle
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.StatusIsland
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class StatusIslandContrastTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+            ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                 StatusIsland(mode.value, "Test", null, { 0L }, null)
             }
         }
