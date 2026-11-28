@@ -1,4 +1,4 @@
-package app.farvater.core.parser
+package app.zefy.core.parser
 
 internal object JsonDepth {
     fun supported(text: String, limit: Int = 64): Boolean {
