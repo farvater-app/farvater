@@ -1,7 +1,7 @@
-package app.farvater.ui
+package app.zefy.ui
 
-import app.farvater.ui.components.LocalWitchDate
-import app.farvater.ui.components.isHalloweenNight
+import app.zefy.ui.components.LocalWitchDate
+import app.zefy.ui.components.isHalloweenNight
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.material3.Text
-import app.farvater.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosLargeTitle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,13 +35,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.WitchHero
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosColors
-import app.farvater.ui.theme.WitchColors
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.WitchHero
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosColors
+import app.zefy.ui.theme.WitchColors
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
