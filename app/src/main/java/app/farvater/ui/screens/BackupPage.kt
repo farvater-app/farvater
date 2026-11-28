@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -11,7 +11,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalConfiguration
-import app.farvater.ui.theme.IosType
+import app.zefy.ui.theme.IosType
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,15 +28,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSwitch
-import app.farvater.data.BackupSecurityChanges
-import app.farvater.ui.theme.Ios
+import app.zefy.R
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSwitch
+import app.zefy.data.BackupSecurityChanges
+import app.zefy.ui.theme.Ios
 
 @Composable
 fun BackupPage(
