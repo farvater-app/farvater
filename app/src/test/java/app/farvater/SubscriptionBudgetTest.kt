@@ -1,7 +1,7 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.parser.SubscriptionLimitException
-import app.farvater.core.parser.SubscriptionParser
+import app.zefy.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.SubscriptionParser
 import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
