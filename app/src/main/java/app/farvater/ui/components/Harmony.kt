@@ -1,8 +1,8 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.theme.localizedFont
+import app.zefy.ui.theme.localizedFont
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,8 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.theme.HarmonyFont
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.HarmonyFont
+import app.zefy.ui.theme.Ios
 
 private val HarmonyCardOn = Color(0xFF0A59F7)
 private val HarmonyCardOnEnd = Color(0xFF2F6EF5)
