@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.DayTraffic
-import app.farvater.data.Prefs
-import app.farvater.data.TrafficHistory
+import app.zefy.data.DayTraffic
+import app.zefy.data.Prefs
+import app.zefy.data.TrafficHistory
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
