@@ -89,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !github.event.repository.private }}
         with:
-          name: farvater-debug
+          name: zefy-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
