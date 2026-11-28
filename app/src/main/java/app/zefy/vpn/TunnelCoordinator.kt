@@ -117,7 +117,7 @@ class TunnelCoordinator : android.app.Service() {
         private const val UPDATE_GAP_MS = 15 * 60 * 1000L
         private const val NETWORK_SETTLE_MS = 4_000L
         private val lifecycleQueue = Executors.newSingleThreadExecutor { task ->
-            Thread(task, "farvater-vpn").apply { isDaemon = true }
+            Thread(task, "zefy-vpn").apply { isDaemon = true }
         }.asCoroutineDispatcher()
         private var engineOwner: TunnelCoordinator? = null
         private val requestIds = java.util.concurrent.atomic.AtomicLong()
