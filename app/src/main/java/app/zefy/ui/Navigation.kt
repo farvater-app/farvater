@@ -123,7 +123,7 @@ private val BarHeight = 62.dp
 private val BarGap = 10.dp
 
 @Composable
-internal fun FarvaterFrame(
+internal fun ZefyFrame(
     tab: Tab,
     onTab: (Tab) -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
