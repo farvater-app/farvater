@@ -51,7 +51,7 @@ import app.zefy.ui.screens.ServersScreen
 import app.zefy.ui.screens.SettingsScreen
 import app.zefy.ui.screens.SourceSheet
 import app.zefy.ui.screens.SourcesScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.LocalUiStyle
 import app.zefy.vpn.Traffic
 import app.zefy.vpn.VpnState
@@ -905,7 +905,7 @@ class ScreenshotTest {
                 androidx.compose.ui.platform.LocalConfiguration provides configuration,
                 androidx.compose.ui.platform.LocalLayoutDirection provides if (configuration.layoutDirection == 1) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr,
             ) {
-            FarvaterTheme(
+            ZefyTheme(
                 darkTheme = dark,
                 style = style ?: when {
                     rkp -> UiStyle.ROSKOMPOZOR
