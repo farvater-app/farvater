@@ -1,12 +1,12 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.SourceMode
-import app.farvater.data.GalsPolicy
-import app.farvater.data.Prefs
-import app.farvater.data.SubscriptionRepository
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.SourceMode
+import app.zefy.data.GalsPolicy
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
 
 object AutomaticNodes {
     fun candidates(prefs: Prefs, repository: SubscriptionRepository, mode: NetMode?,
