@@ -1,9 +1,9 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import app.farvater.R
+import app.zefy.R
 import java.util.Locale
 
 @Composable
