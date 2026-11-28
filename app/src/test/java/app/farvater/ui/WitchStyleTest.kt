@@ -38,7 +38,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.zefy.data.UiStyle
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.WitchHero
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.Ios
 import app.zefy.ui.theme.IosColors
 import app.zefy.ui.theme.WitchColors
@@ -64,7 +64,7 @@ class WitchStyleTest {
     @Test fun largeTextKeepsTitlesAndTabsComplete() {
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                FarvaterTheme(style = UiStyle.WITCH) {
+                ZefyTheme(style = UiStyle.WITCH) {
                     FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") { Text("Выключен") } }
                 }
             }
@@ -79,7 +79,7 @@ class WitchStyleTest {
 
     @Test fun lightSystemKeepsWitchDarkAndTextReadable() {
         lateinit var colors: IosColors
-        rule.setContent { FarvaterTheme(darkTheme = false, style = UiStyle.WITCH) { colors = Ios.colors } }
+        rule.setContent { ZefyTheme(darkTheme = false, style = UiStyle.WITCH) { colors = Ios.colors } }
         assertTrue(colors.dark)
         assertEquals(WitchColors, colors)
         listOf(colors.background, colors.cell, colors.cellRaised, colors.fill).forEach { bg ->
@@ -93,7 +93,7 @@ class WitchStyleTest {
         var mode by mutableStateOf(ConnectMode.Idle)
         var clicks = 0
         rule.mainClock.autoAdvance = false
-        rule.setContent { FarvaterTheme(style = UiStyle.WITCH) { WitchHero(mode, { clicks++ }) } }
+        rule.setContent { ZefyTheme(style = UiStyle.WITCH) { WitchHero(mode, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, state ->
             rule.runOnIdle { mode = state }
@@ -125,7 +125,7 @@ class WitchStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WITCH) {
+            ZefyTheme(style = UiStyle.WITCH) {
                 CompositionLocalProvider(LocalWitchDate provides date) {
                     Box(Modifier.size(360.dp, 236.dp)) { WitchHero(ConnectMode.Connected, {}) }
                 }
