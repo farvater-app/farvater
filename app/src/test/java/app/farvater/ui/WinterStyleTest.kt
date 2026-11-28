@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -24,16 +24,16 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.winterLampPower
-import app.farvater.ui.components.winterBackgroundColors
-import app.farvater.ui.components.winterSnowColor
-import app.farvater.ui.components.WinterHero
-import app.farvater.ui.ios.powerSave
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.winterColors
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.winterLampPower
+import app.zefy.ui.components.winterBackgroundColors
+import app.zefy.ui.components.winterSnowColor
+import app.zefy.ui.components.WinterHero
+import app.zefy.ui.ios.powerSave
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.winterColors
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
