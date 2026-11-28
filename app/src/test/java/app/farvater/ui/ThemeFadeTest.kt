@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.zefy.data.UiStyle
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.Ios
 import app.zefy.ui.theme.IosDark
 import app.zefy.ui.theme.IosLight
@@ -37,7 +37,7 @@ class ThemeFadeTest {
         var iosFont: androidx.compose.ui.text.font.FontFamily? = null
         var materialFont: androidx.compose.ui.text.font.FontFamily? = null
         rule.setContent {
-            FarvaterTheme(darkTheme = false, style = UiStyle.IOS, accent = app.zefy.data.Accent.FOREST,
+            ZefyTheme(darkTheme = false, style = UiStyle.IOS, accent = app.zefy.data.Accent.FOREST,
                 font = app.zefy.data.AppFont.SERIF) {
                 iosColor = Ios.colors.tint
                 materialColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
@@ -59,7 +59,7 @@ class ThemeFadeTest {
         var background = Color.Unspecified
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            FarvaterTheme(darkTheme = dark, style = UiStyle.IOS) { background = Ios.colors.background }
+            ZefyTheme(darkTheme = dark, style = UiStyle.IOS) { background = Ios.colors.background }
         }
         rule.mainClock.advanceTimeByFrame()
         assertEquals(IosLight.background, background)
