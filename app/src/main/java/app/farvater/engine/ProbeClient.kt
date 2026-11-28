@@ -1,11 +1,11 @@
-package app.farvater.engine
+package app.zefy.engine
 
 import android.app.ActivityManager
 import android.content.ContentProviderClient
 import android.content.Context
 import android.os.Binder
 import android.os.Bundle
-import app.farvater.BuildConfig
+import app.zefy.BuildConfig
 import java.io.File
 
 internal object ProbeClient {
