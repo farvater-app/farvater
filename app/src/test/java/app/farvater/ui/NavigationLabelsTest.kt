@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.content.res.Configuration
@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.UiStyle
+import app.zefy.ui.theme.FarvaterTheme
 import java.util.Locale
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
