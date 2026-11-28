@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
