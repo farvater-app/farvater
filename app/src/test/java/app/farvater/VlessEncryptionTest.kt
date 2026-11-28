@@ -1,9 +1,9 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.VlessEncryption
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.XrayJsonParser
-import app.farvater.core.xray.XrayConfigBuilder
+import app.zefy.core.model.VlessEncryption
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.XrayJsonParser
+import app.zefy.core.xray.XrayConfigBuilder
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
