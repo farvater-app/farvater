@@ -1,23 +1,23 @@
-package app.farvater.engine
+package app.zefy.engine
 
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
-import app.farvater.App
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.AppSettings
-import app.farvater.data.BackupNodes
-import app.farvater.data.NodeHealth
-import app.farvater.data.ProbeMethod
-import app.farvater.data.ServiceCheck
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceReason
-import app.farvater.data.ServiceVerdict
-import app.farvater.vpn.NodeCheckService
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.App
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.AppSettings
+import app.zefy.data.BackupNodes
+import app.zefy.data.NodeHealth
+import app.zefy.data.ProbeMethod
+import app.zefy.data.ServiceCheck
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceReason
+import app.zefy.data.ServiceVerdict
+import app.zefy.vpn.NodeCheckService
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -232,7 +232,7 @@ object NodeCheckCoordinator {
                             it.copy(serviceTotal = it.serviceTotal - planned.size + due.size)
                         }
                         _state.update { it.copy(revision = it.revision + 1) }
-                        app.farvater.net.orDefault(Unit) {
+                        app.zefy.net.orDefault(Unit) {
                             withTimeoutOrNull(25_000) {
                                 ServiceProbe.check(node, prefs.profileFor(node.id), due) { target, result ->
                                     withContext(Dispatchers.Main.immediate) {
