@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 internal object CorePayload {
     private const val INLINE_CHARS = 8192
     private val writers = ThreadPoolExecutor(0, 12, 30, TimeUnit.SECONDS,
-        java.util.concurrent.SynchronousQueue(), { task -> Thread(task, "farvater-config").apply { isDaemon = true } },
+        java.util.concurrent.SynchronousQueue(), { task -> Thread(task, "zefy-config").apply { isDaemon = true } },
         ThreadPoolExecutor.AbortPolicy())
 
     fun <T> send(text: String, call: (Bundle) -> T): T {
