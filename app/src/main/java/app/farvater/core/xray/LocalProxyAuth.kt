@@ -1,4 +1,4 @@
-package app.farvater.core.xray
+package app.zefy.core.xray
 
 import java.net.InetAddress
 import java.net.ServerSocket
