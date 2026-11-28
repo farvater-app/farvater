@@ -1,6 +1,6 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.ProxyNode
 
 object Failover {
     const val GAP_MS = 2 * 60 * 1000L
