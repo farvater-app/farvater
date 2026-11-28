@@ -1,12 +1,12 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
-import app.farvater.R
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnWidget
+import app.zefy.R
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnWidget
 
 enum class AppIcon(
     val alias: String,
@@ -127,7 +127,7 @@ object AppIcons {
             }
         }
         VpnWidget.refresh(context, VpnBus.state.value)
-        android.service.quicksettings.TileService.requestListeningState(context, ComponentName(context, app.farvater.vpn.QsTileService::class.java))
+        android.service.quicksettings.TileService.requestListeningState(context, ComponentName(context, app.zefy.vpn.QsTileService::class.java))
     }
 
     private fun stateFor(alias: AppIcon, chosen: AppIcon): Int = when {
@@ -148,7 +148,7 @@ object AppIcons {
     private fun pending(context: Context): AppIcon? =
         prefs(context).getString(PENDING, null)?.let { name -> AppIcon.entries.firstOrNull { it.name == name } }
 
-    private fun component(context: Context, icon: AppIcon) = ComponentName(context, "app.farvater.${icon.alias}")
+    private fun component(context: Context, icon: AppIcon) = ComponentName(context, "app.zefy.${icon.alias}")
 
     private fun prefs(context: Context) = context.getSharedPreferences("farvater", Context.MODE_PRIVATE)
 }
