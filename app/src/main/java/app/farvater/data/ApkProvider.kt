@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -8,7 +8,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
-import app.farvater.BuildConfig
+import app.zefy.BuildConfig
 import java.io.File
 import java.io.FileNotFoundException
 
