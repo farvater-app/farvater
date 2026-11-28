@@ -1,11 +1,11 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.engine.Failover
-import app.farvater.engine.BackupCooldowns
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.engine.Failover
+import app.zefy.engine.BackupCooldowns
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
 import org.junit.Assert.*
 import org.junit.Test
 
