@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.BackupArchive
-import app.farvater.data.Prefs
-import app.farvater.data.ProbeUrls
+import app.zefy.data.BackupArchive
+import app.zefy.data.Prefs
+import app.zefy.data.ProbeUrls
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
