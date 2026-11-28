@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -10,11 +10,11 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.AppSettings
-import app.farvater.data.RouteAction
-import app.farvater.data.RouteRule
-import app.farvater.ui.ios.*
+import app.zefy.R
+import app.zefy.data.AppSettings
+import app.zefy.data.RouteAction
+import app.zefy.data.RouteRule
+import app.zefy.ui.ios.*
 
 internal fun routeLabel(action: RouteAction): Int = when (action) {
     RouteAction.VPN -> R.string.route_vpn
@@ -34,7 +34,7 @@ internal fun RoutingPage(settings: AppSettings, onChange: ((AppSettings) -> AppS
         if (rules.isEmpty()) IosRow(stringResource(R.string.route_empty))
         rules.forEachIndexed { index, rule ->
             if (index > 0) IosDivider()
-            IosRow(app.farvater.ui.ltrText(rule.target), subtitle = stringResource(routeLabel(rule.action)), chevron = true,
+            IosRow(app.zefy.ui.ltrText(rule.target), subtitle = stringResource(routeLabel(rule.action)), chevron = true,
                 titleLines = 3, onClick = { editing = rule.target })
         }
     }
