@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import app.zefy.data.UiStyle
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import java.util.Locale
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,7 +66,7 @@ class NavigationLabelsTest {
                 LocalDensity provides Density(density, fontScale.value),
             ) {
                 Box(Modifier.width(width.value.dp).fillMaxHeight()) {
-                    FarvaterTheme(style = style.value) {
+                    ZefyTheme(style = style.value) {
                         FarvaterFrame(Tab.Home, {}) {}
                     }
                 }
