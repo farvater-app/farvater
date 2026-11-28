@@ -1,24 +1,24 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.NetMode
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.data.BackupNodes
-import app.farvater.data.SourceSnapshot
-import app.farvater.data.SubscriptionRepository
-import app.farvater.data.UpdateInfo
-import app.farvater.ui.GalsStep
-import app.farvater.ui.MainViewModel
-import app.farvater.ui.TestProgress
-import app.farvater.ui.UiState
-import app.farvater.ui.UpdateStage
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.NetMode
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.data.BackupNodes
+import app.zefy.data.SourceSnapshot
+import app.zefy.data.SubscriptionRepository
+import app.zefy.data.UpdateInfo
+import app.zefy.ui.GalsStep
+import app.zefy.ui.MainViewModel
+import app.zefy.ui.TestProgress
+import app.zefy.ui.UiState
+import app.zefy.ui.UpdateStage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, shadows = [MainViewModelLifecycleTest.Repository::class],
-    instrumentedPackages = ["app.farvater.data.SubscriptionRepository"] , qualifiers = "ru")
+    instrumentedPackages = ["app.zefy.data.SubscriptionRepository"] , qualifiers = "ru")
 class MainViewModelLifecycleTest {
     private lateinit var vm: MainViewModel
     private lateinit var state: MutableStateFlow<UiState>
@@ -138,10 +138,10 @@ class MainViewModelLifecycleTest {
             .apply { isAccessible = true }
         assertEquals(node, reconcile.invoke(vm, emptyList<ProxyNode>()))
         assertEquals(node, App.prefs.lastNode)
-        val tile = org.robolectric.Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = org.robolectric.Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         tile.onClick()
         val shadow = shadowOf(ApplicationProvider.getApplicationContext<Application>())
-        assertEquals(app.farvater.vpn.TunnelCoordinator.ACTION_START, shadow.nextStartedService?.action)
+        assertEquals(app.zefy.vpn.TunnelCoordinator.ACTION_START, shadow.nextStartedService?.action)
         assertNull(shadow.nextStartedActivity)
     }
 
