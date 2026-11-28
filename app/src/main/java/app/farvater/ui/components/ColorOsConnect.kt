@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.ui.theme.Ios
+import app.zefy.R
+import app.zefy.ui.theme.Ios
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,7 +65,7 @@ fun ColorOsConnect(mode: ConnectMode, onClick: () -> Unit, modifier: Modifier = 
         if (still) snap() else tween(280), label = "colorOsIllumination")
     val base by animateColorAsState(if (active) Color(0xFF006951) else c.cell, shellSpring(), label = "colorOsSurface")
     val end by animateColorAsState(if (active) Color(0xFF124D40) else c.highlight, shellSpring(), label = "colorOsLight")
-    val ink = app.farvater.ui.ios.readableOn(base)
+    val ink = app.zefy.ui.ios.readableOn(base)
     val accent = if (active) ink else if (mode == ConnectMode.Error) c.red else c.tint
     Box(modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
         .graphicsLayer { scaleX = scale; scaleY = scale }
