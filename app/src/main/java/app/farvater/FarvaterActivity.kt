@@ -30,7 +30,7 @@ import app.farvater.net.ImportLink
 import app.farvater.ui.MainViewModel
 import app.farvater.ui.FarvaterRoot
 import app.farvater.ui.UiEvent
-import app.farvater.ui.theme.FarvaterTheme
+import app.farvater.ui.theme.ZefyTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -105,7 +105,7 @@ class FarvaterActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             LaunchedEffect(dark) { applySystemBars(dark) }
-            FarvaterTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
+            ZefyTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
                 accent = settings.accent, font = settings.font) {
                 FarvaterRoot(vm)
             }
