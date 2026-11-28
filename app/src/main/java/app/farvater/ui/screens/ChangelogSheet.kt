@@ -1,6 +1,6 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,12 +29,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.farvater.BuildConfig
-import app.farvater.ui.ios.IosSheet
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.SectionCorner
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.BuildConfig
+import app.zefy.ui.ios.IosSheet
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.SectionCorner
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
