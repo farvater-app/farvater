@@ -29,7 +29,7 @@ import app.zefy.data.UiStyle
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.WitchCatTaps
 import app.zefy.ui.components.WitchHero
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -78,7 +78,7 @@ class WitchEasterEggTest {
         rule.setContent {
             view = LocalView.current
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                FarvaterTheme(style = UiStyle.WITCH) {
+                ZefyTheme(style = UiStyle.WITCH) {
                     Box(Modifier.size(360.dp, 236.dp)) { WitchHero(mode, { toggles++ }) }
                 }
             }
