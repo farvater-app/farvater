@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import app.zefy.data.UiStyle
 import app.zefy.ui.ios.IosRow
 import app.zefy.ui.ios.IosSection
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -53,7 +53,7 @@ class IosValueLayoutTest {
                 LocalDensity provides Density(LocalDensity.current.density, fontScale.value),
                 LocalLayoutDirection provides direction.value,
             ) {
-                FarvaterTheme(darkTheme = dark.value, style = style.value, dynamicColor = false) {
+                ZefyTheme(darkTheme = dark.value, style = style.value, dynamicColor = false) {
                     Box(Modifier.width(320.dp)) {
                         IosSection {
                             IosRow(title.value, Modifier.testTag("row"), icon = Icons.Rounded.Memory, value = version)
@@ -98,7 +98,7 @@ class IosValueLayoutTest {
     @Test fun shortValuesKeepTheSingleLineLayout() {
         val style = mutableStateOf(UiStyle.IOS)
         rule.setContent {
-            FarvaterTheme(style = style.value, dynamicColor = false) {
+            ZefyTheme(style = style.value, dynamicColor = false) {
                 Box(Modifier.width(320.dp)) {
                     IosSection {
                         IosRow("Версия", icon = Icons.Rounded.Memory, value = "1.0.31")
