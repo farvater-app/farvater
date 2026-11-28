@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.XrayJsonParser
-import app.farvater.core.xray.LocalProxyAuth
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.engine.ServiceProbe
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.XrayJsonParser
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.engine.ServiceProbe
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
