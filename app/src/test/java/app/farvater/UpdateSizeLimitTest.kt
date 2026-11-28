@@ -1,14 +1,14 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UpdateAsset
-import app.farvater.data.UpdateInfo
-import app.farvater.data.UpdateRepository
-import app.farvater.data.UpdateSizeLimits
+import app.zefy.data.UpdateAsset
+import app.zefy.data.UpdateInfo
+import app.zefy.data.UpdateRepository
+import app.zefy.data.UpdateSizeLimits
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
