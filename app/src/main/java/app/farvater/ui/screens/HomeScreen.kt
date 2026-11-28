@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
@@ -56,58 +56,58 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.UiStyle
-import app.farvater.ui.LocalBottomInset
-import app.farvater.ui.UiState
-import app.farvater.ui.components.Badge
-import app.farvater.ui.components.ConnectButton
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.DelayLabel
-import app.farvater.ui.components.DotBars
-import app.farvater.ui.components.DotConnectButton
-import app.farvater.ui.components.HarmonyConnect
-import app.farvater.ui.components.HyperConnect
-import app.farvater.ui.components.NodeAvatar
-import app.farvater.ui.components.OneUiConnect
-import app.farvater.ui.components.OriginBars
-import app.farvater.ui.components.OriginConnect
-import app.farvater.ui.components.OriginTile
-import app.farvater.ui.components.OxygenConnect
-import app.farvater.ui.components.Sparkline
-import app.farvater.ui.components.StatusIsland
-import app.farvater.ui.components.WitchHero
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.UiStyle
+import app.zefy.ui.LocalBottomInset
+import app.zefy.ui.UiState
+import app.zefy.ui.components.Badge
+import app.zefy.ui.components.ConnectButton
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.DelayLabel
+import app.zefy.ui.components.DotBars
+import app.zefy.ui.components.DotConnectButton
+import app.zefy.ui.components.HarmonyConnect
+import app.zefy.ui.components.HyperConnect
+import app.zefy.ui.components.NodeAvatar
+import app.zefy.ui.components.OneUiConnect
+import app.zefy.ui.components.OriginBars
+import app.zefy.ui.components.OriginConnect
+import app.zefy.ui.components.OriginTile
+import app.zefy.ui.components.OxygenConnect
+import app.zefy.ui.components.Sparkline
+import app.zefy.ui.components.StatusIsland
+import app.zefy.ui.components.WitchHero
 import androidx.compose.ui.res.stringResource
-import app.farvater.R
-import app.farvater.ui.components.SumieHero
-import app.farvater.ui.components.nodeSummary
-import app.farvater.ui.formatBytes
-import app.farvater.ui.formatDuration
-import app.farvater.ui.formatSpeed
-import app.farvater.ui.ios.EdgeHaptics
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
-import app.farvater.ui.ios.IosCircleButton
-import app.farvater.ui.ios.IosCompactBar
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.glassSource
-import app.farvater.ui.ios.rememberGlassBackdrop
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosProgressBar
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.splitFlag
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.LocalUiStyle
-import app.farvater.ui.theme.NothingLabel
-import app.farvater.ui.theme.Numeric
-import app.farvater.vpn.Traffic
-import app.farvater.vpn.VpnState
+import app.zefy.R
+import app.zefy.ui.components.SumieHero
+import app.zefy.ui.components.nodeSummary
+import app.zefy.ui.formatBytes
+import app.zefy.ui.formatDuration
+import app.zefy.ui.formatSpeed
+import app.zefy.ui.ios.EdgeHaptics
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosCircleButton
+import app.zefy.ui.ios.IosCompactBar
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.glassSource
+import app.zefy.ui.ios.rememberGlassBackdrop
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosProgressBar
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.splitFlag
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.LocalUiStyle
+import app.zefy.ui.theme.NothingLabel
+import app.zefy.ui.theme.Numeric
+import app.zefy.vpn.Traffic
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.delay
 
 @Composable
@@ -253,10 +253,10 @@ fun HomeScreen(
             } else {
                 Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
                     when {
-                        Ios.observatory -> app.farvater.ui.TelescopeConnect(mode, onToggle)
-                        Ios.flyme -> app.farvater.ui.components.FlymeConnect(mode, onToggle)
-                        colorOs -> app.farvater.ui.components.ColorOsConnect(mode, onToggle)
-                        winter -> app.farvater.ui.components.WinterHero(mode = mode, onClick = onToggle)
+                        Ios.observatory -> app.zefy.ui.TelescopeConnect(mode, onToggle)
+                        Ios.flyme -> app.zefy.ui.components.FlymeConnect(mode, onToggle)
+                        colorOs -> app.zefy.ui.components.ColorOsConnect(mode, onToggle)
+                        winter -> app.zefy.ui.components.WinterHero(mode = mode, onClick = onToggle)
                         witch -> WitchFeedback { WitchHero(mode = mode, onClick = onToggle) }
                         sumie -> SumieHero(mode = mode, onClick = onToggle)
                         nothing -> DotConnectButton(mode = mode, onClick = onToggle, size = 204.dp)
@@ -492,7 +492,7 @@ private fun Stat(icon: ImageVector, label: String, value: String, tint: Color, m
     val c = Ios.colors
     Column(modifier) {
         if (Ios.nothing) {
-            Text(value, style = if (Ios.witch) MaterialTheme.typography.headlineSmall.copy(fontFamily = app.farvater.ui.theme.OriginFont) else MaterialTheme.typography.headlineSmall, color = c.label, maxLines = 1)
+            Text(value, style = if (Ios.witch) MaterialTheme.typography.headlineSmall.copy(fontFamily = app.zefy.ui.theme.OriginFont) else MaterialTheme.typography.headlineSmall, color = c.label, maxLines = 1)
             Spacer(Modifier.height(2.dp))
             Text(label.uppercase(), style = NothingLabel.copy(fontSize = 9.sp), color = c.secondaryLabel)
             return@Column
@@ -511,7 +511,7 @@ private fun Stat(icon: ImageVector, label: String, value: String, tint: Color, m
 
 @Composable
 private fun protectionOf(node: ProxyNode): String = when {
-    node.protocol == Protocol.VLESS && node.vlessEncryption == app.farvater.core.model.VlessEncryption.Kind.SUPPORTED -> "VLESS Encryption"
+    node.protocol == Protocol.VLESS && node.vlessEncryption == app.zefy.core.model.VlessEncryption.Kind.SUPPORTED -> "VLESS Encryption"
     node.security == "reality" -> "Reality"
     node.security == "tls" || node.protocol == Protocol.HYSTERIA2 ||
         (node.protocol == Protocol.TROJAN && node.security.isBlank()) -> "TLS"
