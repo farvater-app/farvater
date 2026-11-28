@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
