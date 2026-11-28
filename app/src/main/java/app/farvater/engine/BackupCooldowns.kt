@@ -1,4 +1,4 @@
-package app.farvater.engine
+package app.zefy.engine
 
 internal class BackupCooldowns {
     private data class Failure(val attempts: Int, val at: Long, val until: Long)
