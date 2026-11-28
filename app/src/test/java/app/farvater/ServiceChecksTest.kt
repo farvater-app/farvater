@@ -1,8 +1,8 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.data.AppSettings
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceKind
+import app.zefy.data.AppSettings
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceKind
 import org.junit.Assert.*
 import org.junit.Test
 
