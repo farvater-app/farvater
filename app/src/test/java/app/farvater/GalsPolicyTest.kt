@@ -1,14 +1,14 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.AppSettings
-import app.farvater.data.GalsGroup
-import app.farvater.data.GalsGroups
-import app.farvater.data.GalsPolicy
-import app.farvater.data.ServiceKind
-import app.farvater.data.ProbeUrls
-import app.farvater.core.model.NetModeChoice
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.AppSettings
+import app.zefy.data.GalsGroup
+import app.zefy.data.GalsGroups
+import app.zefy.data.GalsPolicy
+import app.zefy.data.ServiceKind
+import app.zefy.data.ProbeUrls
+import app.zefy.core.model.NetModeChoice
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
