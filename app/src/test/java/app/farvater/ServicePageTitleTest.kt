@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.engine.ServicePageTitle
+import app.zefy.engine.ServicePageTitle
 import okio.Buffer
 import okio.ForwardingSource
 import okio.buffer
