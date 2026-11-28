@@ -1,8 +1,8 @@
-package app.farvater.ui
+package app.zefy.ui
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.theme.localizedFont
+import app.zefy.ui.theme.localizedFont
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -88,24 +88,24 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.dotGrid
-import app.farvater.ui.components.paperGrain
-import app.farvater.ui.ios.GlassBackdrop
-import app.farvater.ui.ios.GlassStyles
-import app.farvater.ui.ios.glassSource
-import app.farvater.ui.ios.liquidGlass
-import app.farvater.ui.ios.originRim
-import app.farvater.ui.ios.rememberGlassBackdrop
-import app.farvater.ui.theme.HarmonyFont
-import app.farvater.ui.theme.HyperFont
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.LocalUiStyle
-import app.farvater.ui.theme.NothingLabel
-import app.farvater.ui.theme.OneUiFont
-import app.farvater.ui.theme.OriginFont
-import app.farvater.ui.theme.OxygenFont
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.dotGrid
+import app.zefy.ui.components.paperGrain
+import app.zefy.ui.ios.GlassBackdrop
+import app.zefy.ui.ios.GlassStyles
+import app.zefy.ui.ios.glassSource
+import app.zefy.ui.ios.liquidGlass
+import app.zefy.ui.ios.originRim
+import app.zefy.ui.ios.rememberGlassBackdrop
+import app.zefy.ui.theme.HarmonyFont
+import app.zefy.ui.theme.HyperFont
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.LocalUiStyle
+import app.zefy.ui.theme.NothingLabel
+import app.zefy.ui.theme.OneUiFont
+import app.zefy.ui.theme.OriginFont
+import app.zefy.ui.theme.OxygenFont
 
 internal enum class Tab(val titleRes: Int, val icon: ImageVector, val iconIdle: ImageVector) {
     Home(R.string.app_name, Icons.Rounded.Home, Icons.Outlined.Home),
@@ -214,7 +214,7 @@ private fun AccessibleFrame(
             val bottomInset = navInset + barHeight + gap
             when {
                 Ios.observatory -> AtlasSky(tab, Modifier.matchParentSize())
-                Ios.winter -> app.farvater.ui.components.WinterBackdrop(Modifier.matchParentSize())
+                Ios.winter -> app.zefy.ui.components.WinterBackdrop(Modifier.matchParentSize())
                 Ios.nothing -> Box(Modifier.matchParentSize().dotGrid(c.label))
                 LocalUiStyle.current == UiStyle.SUMIE -> Box(Modifier.matchParentSize().paperGrain(c.label))
                 Ios.origin -> Box(Modifier.matchParentSize().drawBehind {
@@ -272,7 +272,7 @@ private fun ScenicFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostSt
     val bottomInset = navInset + barHeight + gap
     Surface(color = c.background, contentColor = c.label, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
-            if (!floating) app.farvater.ui.components.WinterBackdrop(Modifier.matchParentSize())
+            if (!floating) app.zefy.ui.components.WinterBackdrop(Modifier.matchParentSize())
             CompositionLocalProvider(LocalBottomInset provides bottomInset) { content(WindowInsets.statusBars.asPaddingValues()) }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset + 12.dp))
             Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = if (floating) 16.dp else 0.dp)
