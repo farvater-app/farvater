@@ -1,11 +1,11 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.ComponentName
 import android.net.VpnService
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.vpn.TunnelCoordinator
-import app.farvater.vpn.FarvaterVpnService
+import app.zefy.vpn.TunnelCoordinator
+import app.zefy.vpn.FarvaterVpnService
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,16 +17,16 @@ import org.robolectric.annotation.Config
 class TunnelProcessTest {
     @Test fun shortConfigurationsDoNotAllocateAnIpcPipe() {
         val config = "{\"active\":true}"
-        val result = app.farvater.engine.CorePayload.send(config) { bundle ->
+        val result = app.zefy.engine.CorePayload.send(config) { bundle ->
             assertFalse(bundle.containsKey("pipe"))
-            app.farvater.engine.CorePayload.receive(bundle)
+            app.zefy.engine.CorePayload.receive(bundle)
         }
         assertEquals(config, result)
     }
 
     @Test fun aLargeUtf8ConfigurationIsTransferredOutsideTheBinderTransaction() {
         val config = "маршрут/🙂/".repeat(120_000)
-        val result = app.farvater.engine.CorePayload.send(config) { payload ->
+        val result = app.zefy.engine.CorePayload.send(config) { payload ->
             assertFalse(payload.containsKey("text"))
             val reader = requireNotNull(payload.getParcelable<android.os.ParcelFileDescriptor>("pipe"))
             // Robolectric models a pipe with a regular file whose first read can return EOF immediately.
@@ -34,7 +34,7 @@ class TunnelProcessTest {
             val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
             while (reader.statSize < expected && System.nanoTime() < deadline) Thread.sleep(5)
             assertEquals(expected, reader.statSize)
-            app.farvater.engine.CorePayload.receive(payload)
+            app.zefy.engine.CorePayload.receive(payload)
         }
         assertEquals(config, result)
     }
@@ -47,7 +47,7 @@ class TunnelProcessTest {
                 putInt("chars", 10_000)
                 putParcelable("pipe", android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY))
             }
-            assertThrows(java.io.IOException::class.java) { app.farvater.engine.CorePayload.receive(payload) }
+            assertThrows(java.io.IOException::class.java) { app.zefy.engine.CorePayload.receive(payload) }
         } finally {
             file.delete()
         }
@@ -56,11 +56,11 @@ class TunnelProcessTest {
     @Test fun aStopSurvivesCoordinatorDeathAndNewerCommandsReplayInOrder() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val receiver = mutableListOf<Pair<String?, Int>>()
-        val control = object : app.farvater.vpn.ITunnelControl.Stub() {
-            override fun command(endpoint: app.farvater.vpn.IVpnEndpoint, intent: android.content.Intent?, startId: Int) {
+        val control = object : app.zefy.vpn.ITunnelControl.Stub() {
+            override fun command(endpoint: app.zefy.vpn.IVpnEndpoint, intent: android.content.Intent?, startId: Int) {
                 receiver += intent?.action to startId
             }
-            override fun ended(endpoint: app.farvater.vpn.IVpnEndpoint, revoked: Boolean) = Unit
+            override fun ended(endpoint: app.zefy.vpn.IVpnEndpoint, revoked: Boolean) = Unit
         }
         val bind = android.content.Intent(app, TunnelCoordinator::class.java)
         val shadow = org.robolectric.Shadows.shadowOf(app)
