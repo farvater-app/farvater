@@ -10,7 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import app.zefy.FarvaterActivity
+import app.zefy.ZefyActivity
 import app.zefy.App
 import app.zefy.data.notificationIcon
 import app.zefy.R
@@ -105,7 +105,7 @@ class NodeCheckService : Service() {
     }
 
     private fun notification(work: NodeCheckWork): Notification {
-        val open = PendingIntent.getActivity(this, 20, Intent(this, FarvaterActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(this, 20, Intent(this, ZefyActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 21, Intent(this, NodeCheckService::class.java).setAction(ACTION_STOP)
             .putExtra(EXTRA_SESSION, work.session), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val progress = work.progress
