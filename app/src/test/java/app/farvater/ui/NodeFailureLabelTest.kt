@@ -8,7 +8,7 @@ import app.zefy.engine.TestFailure
 import app.zefy.engine.TestMethod
 import app.zefy.engine.TestResult
 import app.zefy.ui.components.DelayLabel
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +22,7 @@ class NodeFailureLabelTest {
 
     @Test
     fun reliableReasonsHaveDifferentLabelsAndUnknownKeepsNoResponse() {
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             Column {
                 TestFailure.entries.forEach { DelayLabel(TestResult(it.name, -1, TestMethod.TCP, reason = it)) }
             }
