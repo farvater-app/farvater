@@ -1,7 +1,7 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
 import kotlinx.serialization.Serializable
 
 @Serializable
