@@ -35,6 +35,8 @@ class ProfileQrTest {
     @Test fun wrappedSubscriptionAndParsedLinksUseTheSameConfirmationPayload() {
         assertEquals("https://subscription.example.test/feed",
             ProfileQr.payload("zefy://import?url=https%3A%2F%2Fsubscription.example.test%2Ffeed"))
+        assertEquals("https://subscription.example.test/feed",
+            ProfileQr.payload("farvater://import?url=https%3A%2F%2Fsubscription.example.test%2Ffeed"))
         assertNull(ProfileQr.payload("vless://broken"))
         assertNull(ProfileQr.payload("zefy://import?url=file%3A%2F%2F%2Funused"))
     }
