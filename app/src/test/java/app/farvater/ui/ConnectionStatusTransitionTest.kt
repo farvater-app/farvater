@@ -1,17 +1,17 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.winterStarPower
-import app.farvater.ui.screens.HomeScreen
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.vpn.Traffic
-import app.farvater.vpn.VpnState
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.winterStarPower
+import app.zefy.ui.screens.HomeScreen
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.vpn.Traffic
+import app.zefy.vpn.VpnState
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
