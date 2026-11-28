@@ -1,8 +1,8 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.ProxyNode
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.model.ProxyNode
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
