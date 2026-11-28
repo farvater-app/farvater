@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 object ProbeUrls {
     const val GOOGLE = "https://www.gstatic.com/generate_204"
