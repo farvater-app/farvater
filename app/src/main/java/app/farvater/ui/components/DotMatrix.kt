@@ -1,6 +1,6 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
@@ -48,7 +48,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
