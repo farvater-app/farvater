@@ -1,4 +1,4 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -48,8 +48,8 @@ internal object AutomationAccess {
 
 class AutomationReceiver : BroadcastReceiver() {
     companion object {
-        const val CONNECT = "app.farvater.automation.CONNECT"
-        const val DISCONNECT = "app.farvater.automation.DISCONNECT"
+        const val CONNECT = "app.zefy.automation.CONNECT"
+        const val DISCONNECT = "app.zefy.automation.DISCONNECT"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
