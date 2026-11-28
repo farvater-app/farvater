@@ -1,7 +1,7 @@
-package app.farvater.ui.ios
+package app.zefy.ui.ios
 
-import app.farvater.ui.components.shellSpring
-import app.farvater.R
+import app.zefy.ui.components.shellSpring
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.view.WindowManager
@@ -129,10 +129,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosMotion
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.NothingLabel
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosMotion
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.NothingLabel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -214,7 +214,7 @@ fun IosLargeTitle(
     val c = Ios.colors
     val material = Ios.material
     if (Ios.observatory) {
-        app.farvater.ui.AtlasHeading(title, subtitle, modifier, trailing)
+        app.zefy.ui.AtlasHeading(title, subtitle, modifier, trailing)
         return
     }
     if (Ios.shell) {
@@ -967,7 +967,7 @@ fun IosButton(
     if (Ios.material) {
         val scheme = MaterialTheme.colorScheme
         val brand = color == c.tint
-        val outlined = (Ios.nothing || app.farvater.ui.theme.LocalUiStyle.current == app.farvater.data.UiStyle.SUMIE) && style == IosButtonStyle.Tinted
+        val outlined = (Ios.nothing || app.zefy.ui.theme.LocalUiStyle.current == app.zefy.data.UiStyle.SUMIE) && style == IosButtonStyle.Tinted
         val bg = when {
             outlined -> Color.Transparent
             style == IosButtonStyle.Filled -> if (brand) scheme.primary else color
