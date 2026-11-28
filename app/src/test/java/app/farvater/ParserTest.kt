@@ -1,12 +1,12 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.onePerEndpoint
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.core.parser.Usage
-import app.farvater.core.xray.XrayConfigBuilder
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.onePerEndpoint
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.core.parser.Usage
+import app.zefy.core.xray.XrayConfigBuilder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -110,7 +110,7 @@ class ParserTest {
     @Test fun xrayConfigProtectsLocalProxyAndDns() {
         val cfg = XrayConfigBuilder.build(LinkParser.parse(vless)!!, directRuServices = false)
         assertTrue(cfg.contains("\"auth\":\"password\""))
-        assertTrue(cfg.contains(app.farvater.core.xray.LocalProxyAuth.defaultAccount.pass))
+        assertTrue(cfg.contains(app.zefy.core.xray.LocalProxyAuth.defaultAccount.pass))
         assertTrue(cfg.contains("https://1.1.1.1/dns-query"))
         assertTrue(cfg.contains("\"dns-out\""))
         val plain = XrayConfigBuilder.build(LinkParser.parse(vless)!!, directRuServices = false, encryptedDns = false)
@@ -182,10 +182,10 @@ class ParserTest {
     @Test fun pathfinderTriesSavedProfileFirst() {
         val reality = LinkParser.parse(vless)!!
         val saved = NodeProfile(fingerprint = "edge")
-        val variants = app.farvater.engine.Pathfinder.variants(reality, saved, ordinaryBlocking = true)
+        val variants = app.zefy.engine.Pathfinder.variants(reality, saved, ordinaryBlocking = true)
         assertEquals(saved, variants.first())
         assertTrue(variants.any { it.fragment })
-        assertTrue(app.farvater.engine.Pathfinder.variants(reality, null, ordinaryBlocking = false).none { it.fragment })
+        assertTrue(app.zefy.engine.Pathfinder.variants(reality, null, ordinaryBlocking = false).none { it.fragment })
     }
 
     @Test fun insecureFlagNeverReachesXray() {
