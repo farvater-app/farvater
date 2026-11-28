@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 class XrayCompatibilityTest {
     @Test
     fun activeProbeCannotReportADirectResponseWhenTunnelFails() {
-        val binary = System.getenv("FARVATER_XRAY_BINARY")
+        val binary = System.getenv("ZEFY_XRAY_BINARY")
         assumeTrue("Requires locally verified Xray binary", !binary.isNullOrBlank())
         val loopback = java.net.InetAddress.getByName("127.0.0.1")
         val http = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress(loopback, 0), 1)
@@ -76,14 +76,14 @@ class XrayCompatibilityTest {
 
     @Test
     fun generatedConfigurationsAreAcceptedByRealCore() {
-        val binary = System.getenv("FARVATER_XRAY_BINARY")
+        val binary = System.getenv("ZEFY_XRAY_BINARY")
         if (System.getenv("CI") == "true") assertFalse("CI requires pinned Xray", binary.isNullOrBlank())
         assumeTrue("Requires locally verified Xray binary", !binary.isNullOrBlank())
         val version = ProcessBuilder(binary!!, "version").redirectErrorStream(true).start()
         assertTrue(version.waitFor(10, TimeUnit.SECONDS))
         assertEquals(0, version.exitValue())
         assertTrue(version.inputStream.bufferedReader().readText().startsWith("Xray 26.11.9 "))
-        val directory = File(System.getenv("FARVATER_XRAY_CONFIG_DIR"))
+        val directory = File(System.getenv("ZEFY_XRAY_CONFIG_DIR"))
         directory.mkdirs()
         val uuid = "00000000-0000-0000-0000-000000000001"
         val links = linkedMapOf(
