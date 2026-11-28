@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
@@ -23,16 +23,16 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionLimitException
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.net.ImportLink
-import app.farvater.ui.ios.AlertAction
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
+import app.zefy.R
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.net.ImportLink
+import app.zefy.ui.ios.AlertAction
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.EncodeHintType
@@ -143,6 +143,6 @@ internal fun ProfileQrDialog(value: String, onClose: () -> Unit) {
             val code = bitmap
             if (code != null) Image(code.asImageBitmap(), stringResource(R.string.qr_show), Modifier.fillMaxWidth().aspectRatio(1f))
             else if (ready) Text(stringResource(R.string.qr_size))
-            else app.farvater.ui.ios.IosSpinner()
+            else app.zefy.ui.ios.IosSpinner()
         })
 }
