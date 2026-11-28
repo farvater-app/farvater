@@ -5,7 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.zefy.data.AppSettings
 import app.zefy.ui.screens.SourcesScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +21,7 @@ class CatalogUiTest {
         val source = SourceUi("public", "Example", "Author", "", "https://example.test/", description = "",
             community = true, enabled = true, nodeCount = 0, updatedAt = 0,
             error = "Unavailable", loading = false, networkUnavailable = true)
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             SourcesScreen(UiState(settings = AppSettings(communityEnabled = true), sources = listOf(source)), {}, { _, _ -> }, {}, {}, {}, {})
         } }
         rule.onNodeWithText("Каталог рассчитан на Россию").performClick()
@@ -31,7 +31,7 @@ class CatalogUiTest {
     @Test
     @Config(qualifiers = "en-w393dp-h852dp")
     fun englishExplainsCatalogueEvenBeforeFirstDownload() {
-        rule.setContent { FarvaterTheme(dynamicColor = false) { SourcesScreen(UiState(), {}, { _, _ -> }, {}, {}, {}, {}) } }
+        rule.setContent { ZefyTheme(dynamicColor = false) { SourcesScreen(UiState(), {}, { _, _ -> }, {}, {}, {}, {}) } }
         rule.onNodeWithText("This catalogue is intended for Russia").assertExists()
     }
 }
