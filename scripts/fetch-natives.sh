@@ -27,7 +27,7 @@ else
 fi
 patch --fuzz=0 -p1 -d "$WORK/jni" < "$ROOT/scripts/hev-udp-bind.patch"
 patch --fuzz=0 -p1 -d "$WORK/jni" < "$ROOT/scripts/hev-jni-session.patch"
-if [[ "${FARVATER_TEST_NATIVE:-0}" == 1 ]]; then
+if [[ "${ZEFY_TEST_NATIVE:-0}" == 1 ]]; then
     "$ROOT/native/hev/test/run.sh" "$WORK/jni"
 fi
 (
