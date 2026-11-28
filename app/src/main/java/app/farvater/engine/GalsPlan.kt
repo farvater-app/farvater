@@ -1,6 +1,6 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.ProxyNode
 
 object GalsPlan {
     private const val UPGRADE_RATIO = 1.5
