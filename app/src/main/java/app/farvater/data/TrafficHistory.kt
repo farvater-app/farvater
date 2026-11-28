@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 object TrafficHistory {
     const val RETENTION_DAYS = 60
