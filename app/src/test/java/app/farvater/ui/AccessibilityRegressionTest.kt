@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,14 +26,14 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.OxygenConnect
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.IosLight
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.OxygenConnect
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.IosLight
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
