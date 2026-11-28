@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.app.Activity
 import android.app.LocaleManager
@@ -12,9 +12,9 @@ import android.os.LocaleList
 import android.service.quicksettings.TileService
 import androidx.annotation.StringRes
 import androidx.core.content.edit
-import app.farvater.vpn.QsTileService
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnWidget
+import app.zefy.vpn.QsTileService
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnWidget
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -79,7 +79,7 @@ object AppLanguages {
     }
 
     fun refresh(context: Context) {
-        (context.applicationContext as? app.farvater.App)?.refreshChannels()
+        (context.applicationContext as? app.zefy.App)?.refreshChannels()
         VpnWidget.refresh(context, VpnBus.state.value)
         TileService.requestListeningState(context, ComponentName(context, QsTileService::class.java))
     }
