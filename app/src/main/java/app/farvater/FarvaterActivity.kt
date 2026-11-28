@@ -28,14 +28,14 @@ import app.farvater.data.UiStyle
 import app.farvater.data.UpdateWorker
 import app.farvater.net.ImportLink
 import app.farvater.ui.MainViewModel
-import app.farvater.ui.FarvaterRoot
+import app.farvater.ui.ZefyRoot
 import app.farvater.ui.UiEvent
-import app.farvater.ui.theme.FarvaterTheme
+import app.farvater.ui.theme.ZefyTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-class FarvaterActivity : ComponentActivity() {
+class ZefyActivity : ComponentActivity() {
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(AppLanguages.wrap(base))
     }
@@ -65,7 +65,7 @@ class FarvaterActivity : ComponentActivity() {
                 openInterface()
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) vm.onForeground()
             } else {
-                android.app.AlertDialog.Builder(this@FarvaterActivity)
+                android.app.AlertDialog.Builder(this@ZefyActivity)
                     .setMessage(R.string.profile_storage_unavailable)
                     .setPositiveButton(R.string.action_try_again) { _, _ -> openProfiles() }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
@@ -86,7 +86,7 @@ class FarvaterActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.events.collect { event ->
                     when (event) {
-                        UiEvent.ApplyBackupLanguage -> app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity)
+                        UiEvent.ApplyBackupLanguage -> app.farvater.data.AppLanguages.applyBackupLanguage(this@ZefyActivity)
                         is UiEvent.RequestVpnPermission -> vpnPermission.launch(event.intent)
                         is UiEvent.StartActivity -> runCatching { startActivity(event.intent) }
                     }
@@ -105,9 +105,9 @@ class FarvaterActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             LaunchedEffect(dark) { applySystemBars(dark) }
-            FarvaterTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
+            ZefyTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
                 accent = settings.accent, font = settings.font) {
-                FarvaterRoot(vm)
+                ZefyRoot(vm)
             }
         }
     }
@@ -123,7 +123,7 @@ class FarvaterActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        lifecycleScope.launch { app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity) }
+        lifecycleScope.launch { app.farvater.data.AppLanguages.applyBackupLanguage(this@ZefyActivity) }
         if (ready) vm.onForeground()
     }
 
