@@ -1,12 +1,12 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.*
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.*
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.theme.FarvaterTheme
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -26,8 +26,8 @@ class NodeCardActionTest {
 
     @Test fun unsupportedTcpDoesNotHideAnUntestedNode() {
         val node = LinkParser.parse("hysteria2://test@udp.example.test:443#UDP")!!
-        val result = app.farvater.engine.TestResult(node.id, -1, app.farvater.engine.TestMethod.TCP,
-            reason = app.farvater.engine.TestFailure.UNSUPPORTED, endpointOnly = true)
+        val result = app.zefy.engine.TestResult(node.id, -1, app.zefy.engine.TestMethod.TCP,
+            reason = app.zefy.engine.TestFailure.UNSUPPORTED, endpointOnly = true)
         val state = UiState(nodes = listOf(node), results = mapOf(node.id to result), settings = AppSettings(flatNodes = true, hideDead = true))
         rule.setContent { FarvaterTheme { ServersScreen(state, {}, {}, {}, {}, {}) } }
         rule.onNodeWithText("UDP").performScrollTo().assertIsDisplayed()
