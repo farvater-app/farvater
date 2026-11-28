@@ -121,8 +121,8 @@ class BuildContractsTest(unittest.TestCase):
 
     def test_release_version_is_validated_as_data(self):
         text = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('"-PfarvaterVersion=$TAG"', text)
-        self.assertNotIn("-PfarvaterVersion=${{", text)
+        self.assertIn('"-PzefyVersion=$TAG"', text)
+        self.assertNotIn("-PzefyVersion=${{", text)
         self.assertIn("TAG: ${{ needs.check.outputs.tag }}", text)
         lines = text.splitlines()
         start = next(i for i, line in enumerate(lines) if 'TAG="${GITHUB_REF_NAME##*/}"' in line)
