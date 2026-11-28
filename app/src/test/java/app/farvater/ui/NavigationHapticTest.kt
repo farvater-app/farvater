@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.zefy.data.UiStyle
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +38,7 @@ class NavigationHapticTest {
         }
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                FarvaterTheme(style = style.value) {
+                ZefyTheme(style = style.value) {
                     FarvaterFrame(selected.value, {
                         selected.value = it
                         selections += it
