@@ -1,8 +1,8 @@
-package app.farvater.net
+package app.zefy.net
 
-import app.farvater.R
-import app.farvater.data.LocalizedIOException
-import app.farvater.data.LocalizedHostException
+import app.zefy.R
+import app.zefy.data.LocalizedIOException
+import app.zefy.data.LocalizedHostException
 import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
