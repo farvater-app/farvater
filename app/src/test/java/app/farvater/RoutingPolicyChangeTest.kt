@@ -1,17 +1,17 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.vpn.applyAppExclusions
+import app.zefy.vpn.applyAppExclusions
 
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.AppSettings
-import app.farvater.core.parser.LinkParser
-import app.farvater.ui.MainViewModel
-import app.farvater.vpn.TunnelCoordinator
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.data.AppSettings
+import app.zefy.core.parser.LinkParser
+import app.zefy.ui.MainViewModel
+import app.zefy.vpn.TunnelCoordinator
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.cancel
 import org.junit.Assert.*
 import org.junit.Test
