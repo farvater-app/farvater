@@ -5,7 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.zefy.data.DayTraffic
 import app.zefy.ui.screens.TrafficPage
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +20,7 @@ class TrafficListTest {
 
     @Test fun zeroDaysStayOutOfListWithoutChangingPeriodTotal() {
         val today = LocalDate.of(2026, 11, 2)
-        rule.setContent { FarvaterTheme {
+        rule.setContent { ZefyTheme {
             TrafficPage(listOf(DayTraffic(today.toEpochDay() - 2, 1024), DayTraffic(today.toEpochDay(), 2048)), today)
         } }
         rule.onNodeWithText("3 КБ").assertExists()
