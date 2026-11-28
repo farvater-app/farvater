@@ -1,15 +1,15 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.R
+import app.zefy.R
 import android.content.Context
-import app.farvater.BuildConfig
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.SubscriptionLimitException
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.core.parser.Usage
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.net.SafeHttp
-import app.farvater.net.SafeHttp.hardened
+import app.zefy.BuildConfig
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.core.parser.Usage
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.net.SafeHttp
+import app.zefy.net.SafeHttp.hardened
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
