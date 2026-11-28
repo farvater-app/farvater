@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.XrayJsonParser
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.engine.ServiceProbe
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.XrayJsonParser
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.engine.ServiceProbe
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -33,14 +33,14 @@ class XrayCompatibilityTest {
                     runCatching { offlineNode.accept().use { attempted.countDown() } }
                 }
                 val node = LinkParser.parse("vless://00000000-0000-0000-0000-000000000001@127.0.0.1:${offlineNode.localPort}?encryption=none")!!
-                val auth = app.farvater.core.xray.LocalProxyAuth
-                val probeAddress = app.farvater.engine.NodeTester.tunnelClient.proxy!!.address() as java.net.InetSocketAddress
+                val auth = app.zefy.core.xray.LocalProxyAuth
+                val probeAddress = app.zefy.engine.NodeTester.tunnelClient.proxy!!.address() as java.net.InetSocketAddress
                 assertEquals(auth.probePort, probeAddress.port)
                 configFile.writeText(XrayConfigBuilder.build(node, true, encryptedDns = false, probePort = auth.probePort,
                     automaticRoutes = false, routeRules = listOf(
-                        app.farvater.data.RouteRule("localhost", app.farvater.data.RouteAction.BLOCK),
-                        app.farvater.data.RouteRule("127.0.0.1", app.farvater.data.RouteAction.DIRECT),
-                        app.farvater.data.RouteRule("127.0.0.0/8", app.farvater.data.RouteAction.VPN))))
+                        app.zefy.data.RouteRule("localhost", app.zefy.data.RouteAction.BLOCK),
+                        app.zefy.data.RouteRule("127.0.0.1", app.zefy.data.RouteAction.DIRECT),
+                        app.zefy.data.RouteRule("127.0.0.0/8", app.zefy.data.RouteAction.VPN))))
                 val xray = ProcessBuilder(binary!!, "run", "-config", configFile.absolutePath)
                     .redirectErrorStream(true).redirectOutput(File("/dev/null")).start()
                 try {
