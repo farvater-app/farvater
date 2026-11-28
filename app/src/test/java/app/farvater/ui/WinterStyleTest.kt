@@ -32,7 +32,7 @@ import app.zefy.ui.components.winterSnowColor
 import app.zefy.ui.components.WinterHero
 import app.zefy.ui.ios.powerSave
 import app.zefy.ui.ios.IosLargeTitle
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.winterColors
 import org.junit.After
 import org.junit.Assert.*
@@ -57,7 +57,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WINTER, darkTheme = dark.value) {
+            ZefyTheme(style = UiStyle.WINTER, darkTheme = dark.value) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(Color.Magenta)) {
                     WinterHero(mode.value, {})
                 }
@@ -97,7 +97,7 @@ class WinterStyleTest {
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
-                FarvaterTheme(style = UiStyle.WINTER) {
+                ZefyTheme(style = UiStyle.WINTER) {
                     FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
@@ -126,7 +126,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         val mode = mutableStateOf(ConnectMode.Idle)
         var clicks = 0
-        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) { WinterHero(mode.value, { clicks++ }) } }
+        rule.setContent { ZefyTheme(style = UiStyle.WINTER) { WinterHero(mode.value, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, value ->
             rule.runOnIdle { mode.value = value }
@@ -146,7 +146,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Searching, {}) }
+            ZefyTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Searching, {}) }
         }
         rule.mainClock.advanceTimeBy(500)
         fun capture(): Bitmap {
@@ -177,7 +177,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WINTER, darkTheme = true) {
+            ZefyTheme(style = UiStyle.WINTER, darkTheme = true) {
                 FarvaterFrame(Tab.Home, {}) {
                     androidx.compose.runtime.SideEffect { compositions++ }
                     androidx.compose.material3.Text("Содержимое списка", modifier = androidx.compose.ui.Modifier.drawWithContent {
@@ -218,7 +218,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Connecting, {}) }
+            ZefyTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Connecting, {}) }
         }
         rule.mainClock.advanceTimeBy(300)
         rule.runOnIdle { powerSave = true }
