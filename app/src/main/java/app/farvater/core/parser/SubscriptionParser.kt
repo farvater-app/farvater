@@ -1,6 +1,6 @@
-package app.farvater.core.parser
+package app.zefy.core.parser
 
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.ProxyNode
 
 data class Usage(val used: Long, val total: Long, val expire: Long)
 
