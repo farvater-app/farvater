@@ -51,7 +51,7 @@ object NodeTester {
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             task.run()
-        }, "farvater-test").apply { isDaemon = true }
+        }, "zefy-test").apply { isDaemon = true }
     }.asCoroutineDispatcher()
 
     private const val TCP_CONCURRENCY = 48
