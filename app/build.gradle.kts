@@ -18,7 +18,7 @@ val signingProps = Properties().apply {
 }
 
 android {
-    namespace = "app.farvater"
+    namespace = "app.zefy"
     compileSdk = 36
 
     defaultConfig {
