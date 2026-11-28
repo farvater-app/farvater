@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -13,14 +13,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.OneUiArcMotion
-import app.farvater.ui.components.OneUiConnect
-import app.farvater.ui.components.rememberOneUiArcMotion
-import app.farvater.ui.ios.powerSave
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.ui.theme.Ios
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.OneUiArcMotion
+import app.zefy.ui.components.OneUiConnect
+import app.zefy.ui.components.rememberOneUiArcMotion
+import app.zefy.ui.ios.powerSave
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.Ios
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
