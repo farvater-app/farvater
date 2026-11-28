@@ -2,7 +2,7 @@
 
 ## Choose an input
 
-| Input | How Farvater uses it |
+| Input | How Zefy uses it |
 | --- | --- |
 | HTTP or HTTPS subscription URL | Fetches the provider's current list. Prefer HTTPS, especially if the URL includes an access token. |
 | Node link | Adds a manual node. Supported schemes are `vless://`, `vmess://`, `trojan://`, `ss://`, `hysteria2://`, and `hy2://`. |
