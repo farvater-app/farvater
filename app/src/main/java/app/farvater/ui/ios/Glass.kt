@@ -1,4 +1,4 @@
-package app.farvater.ui.ios
+package app.zefy.ui.ios
 
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 import kotlin.math.ceil
 
 @Stable
