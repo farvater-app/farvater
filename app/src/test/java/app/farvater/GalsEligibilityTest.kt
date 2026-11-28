@@ -1,38 +1,38 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.Intent
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.SourceMode
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.SourceSnapshot
-import app.farvater.data.UserSource
-import app.farvater.data.GalsGroup
-import app.farvater.data.GalsStrategy
-import app.farvater.data.ServiceCheck
-import app.farvater.data.ServiceReason
-import app.farvater.data.ServiceVerdict
-import app.farvater.engine.GalsProbe
-import app.farvater.data.ServiceKind
-import app.farvater.engine.NodeTester
-import app.farvater.engine.NodeCheckCoordinator
-import app.farvater.engine.NodeCheckWork
-import app.farvater.engine.PathResult
-import app.farvater.engine.Pathfinder
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.ui.MainViewModel
-import app.farvater.ui.UiState
-import app.farvater.vpn.TunnelCoordinator
-import app.farvater.vpn.NodeCheckService
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.SourceMode
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.SourceSnapshot
+import app.zefy.data.UserSource
+import app.zefy.data.GalsGroup
+import app.zefy.data.GalsStrategy
+import app.zefy.data.ServiceCheck
+import app.zefy.data.ServiceReason
+import app.zefy.data.ServiceVerdict
+import app.zefy.engine.GalsProbe
+import app.zefy.data.ServiceKind
+import app.zefy.engine.NodeTester
+import app.zefy.engine.NodeCheckCoordinator
+import app.zefy.engine.NodeCheckWork
+import app.zefy.engine.PathResult
+import app.zefy.engine.Pathfinder
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.ui.MainViewModel
+import app.zefy.ui.UiState
+import app.zefy.vpn.TunnelCoordinator
+import app.zefy.vpn.NodeCheckService
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -60,7 +60,7 @@ import kotlin.coroutines.Continuation
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class,
     shadows = [GalsEligibilityTest.PathProbe::class, GalsEligibilityTest.DelayProbe::class, GalsEligibilityTest.ConfiguredProbe::class],
-    instrumentedPackages = ["app.farvater.engine.Pathfinder", "app.farvater.engine.NodeTester", "app.farvater.engine.GalsProbe"])
+    instrumentedPackages = ["app.zefy.engine.Pathfinder", "app.zefy.engine.NodeTester", "app.zefy.engine.GalsProbe"])
 class GalsEligibilityTest {
     private lateinit var app: Application
     private lateinit var vm: MainViewModel
