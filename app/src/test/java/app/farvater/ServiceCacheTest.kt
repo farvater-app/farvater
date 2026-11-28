@@ -1,11 +1,11 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.*
+import app.zefy.data.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
