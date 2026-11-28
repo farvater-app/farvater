@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.foundation.layout.Box
@@ -21,10 +21,10 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.farvater.data.UiStyle
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.UiStyle
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
