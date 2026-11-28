@@ -1,14 +1,14 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.SubscriptionRepository
-import app.farvater.ui.MainViewModel
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.SubscriptionRepository
+import app.zefy.ui.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
