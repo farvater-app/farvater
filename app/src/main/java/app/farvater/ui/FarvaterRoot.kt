@@ -1,6 +1,6 @@
-package app.farvater.ui
+package app.zefy.ui
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -22,21 +22,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.farvater.data.LEGAL_VERSION
-import app.farvater.ui.components.rememberReduceMotion
-import app.farvater.ui.ios.AlertAction
-import app.farvater.ui.ios.AlertRole
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.screens.HomeScreen
-import app.farvater.ui.screens.LegalDocs
-import app.farvater.ui.screens.LegalDocument
-import app.farvater.ui.screens.OnboardingDialog
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.screens.SettingsScreen
-import app.farvater.ui.screens.SourcesScreen
-import app.farvater.ui.screens.UpdateSheet
-import app.farvater.ui.theme.EaseOutQuint
-import app.farvater.vpn.VpnBus
+import app.zefy.data.LEGAL_VERSION
+import app.zefy.ui.components.rememberReduceMotion
+import app.zefy.ui.ios.AlertAction
+import app.zefy.ui.ios.AlertRole
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.screens.HomeScreen
+import app.zefy.ui.screens.LegalDocs
+import app.zefy.ui.screens.LegalDocument
+import app.zefy.ui.screens.OnboardingDialog
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.screens.SettingsScreen
+import app.zefy.ui.screens.SourcesScreen
+import app.zefy.ui.screens.UpdateSheet
+import app.zefy.ui.theme.EaseOutQuint
+import app.zefy.vpn.VpnBus
 
 @Composable
 fun FarvaterRoot(vm: MainViewModel) {
@@ -46,7 +46,7 @@ fun FarvaterRoot(vm: MainViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.settings.uiStyle, state.settings.witchSeen) {
-        if (state.settings.uiStyle == app.farvater.data.UiStyle.WITCH && !state.settings.witchSeen) {
+        if (state.settings.uiStyle == app.zefy.data.UiStyle.WITCH && !state.settings.witchSeen) {
             vm.updateSettings { it.copy(witchSeen = true) }
         }
     }
@@ -64,9 +64,9 @@ fun FarvaterRoot(vm: MainViewModel) {
         vm.consumeMessage()
     }
 
-    val shell = app.farvater.ui.theme.Ios.shell
-    val atlas = app.farvater.ui.theme.Ios.observatory
-    val still = if (shell || atlas) app.farvater.ui.components.LocalShellMotionDisabled.current else rememberReduceMotion()
+    val shell = app.zefy.ui.theme.Ios.shell
+    val atlas = app.zefy.ui.theme.Ios.observatory
+    val still = if (shell || atlas) app.zefy.ui.components.LocalShellMotionDisabled.current else rememberReduceMotion()
     val tabMotion = if (shell) 280 else 340
     FarvaterFrame(
         tab = tab,
@@ -216,7 +216,7 @@ fun FarvaterRoot(vm: MainViewModel) {
         androidx.compose.runtime.key(text) {
             IosAlert(
                 title = stringResource(R.string.import_link_question),
-                message = remember(text) { app.farvater.net.ImportLink.preview(text) } ?: stringResource(R.string.import_invalid),
+                message = remember(text) { app.zefy.net.ImportLink.preview(text) } ?: stringResource(R.string.import_invalid),
                 onDismiss = { vm.dismissImport(text) },
                 actions = listOf(
                     AlertAction(stringResource(R.string.action_cancel)) { vm.dismissImport(text) },
