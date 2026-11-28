@@ -50,5 +50,5 @@ object ApkSharing {
     }
 
     internal fun fileName(version: String): String =
-        "farvater-${version.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "unknown" }}.apk"
+        "zefy-${version.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "unknown" }}.apk"
 }
