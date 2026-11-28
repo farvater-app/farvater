@@ -1,21 +1,21 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkInfo
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.GalsGroup
-import app.farvater.data.GalsPolicy
-import app.farvater.data.ServiceKind
-import app.farvater.data.SourceSnapshot
-import app.farvater.engine.ProbeNetwork
-import app.farvater.engine.AutomaticContext
-import app.farvater.engine.AutomaticReason
-import app.farvater.vpn.VpnBus
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.GalsGroup
+import app.zefy.data.GalsPolicy
+import app.zefy.data.ServiceKind
+import app.zefy.data.SourceSnapshot
+import app.zefy.engine.ProbeNetwork
+import app.zefy.engine.AutomaticContext
+import app.zefy.engine.AutomaticReason
+import app.zefy.vpn.VpnBus
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -121,7 +121,7 @@ class AutomaticContextTest {
     }
 
     @Test fun detectingAnotherModeOnTheSameNetworkRevokesQueuedRequest() {
-        App.prefs.settings = App.prefs.settings.copy(netMode = app.farvater.core.model.NetModeChoice.AUTO)
+        App.prefs.settings = App.prefs.settings.copy(netMode = app.zefy.core.model.NetModeChoice.AUTO)
         App.prefs.lastNetMode = NetMode.BLACK.name
         val checked = capture()
         App.prefs.lastNetMode = NetMode.WHITE.name
