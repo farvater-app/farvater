@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.ui.screens.ProfileQr
+import app.zefy.ui.screens.ProfileQr
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.*
