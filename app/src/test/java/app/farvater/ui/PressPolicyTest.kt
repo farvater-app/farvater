@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import java.io.File
 import org.junit.Assert.*
