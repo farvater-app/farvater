@@ -29,7 +29,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.zefy.data.*
 import app.zefy.ui.components.ServiceCheckDetails
 import app.zefy.ui.ios.IosSection
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertFalse
@@ -53,7 +53,7 @@ class ServiceDetailsLayoutTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
-                FarvaterTheme {
+                ZefyTheme {
                     val verdict = if (success.value) ServiceVerdict.RESPONDED else ServiceVerdict.UNKNOWN
                     val checks = targets.associate { ServiceChecks.key("ANY", "node", it) to ServiceCheck(verdict, ServiceReason.NETWORK, now) }
                     app.zefy.ui.components.ServiceBadges("node", "ANY", targets, checks, now)
@@ -97,7 +97,7 @@ class ServiceDetailsLayoutTest {
                 LocalLayoutDirection provides if (language.value == "fa") LayoutDirection.Rtl else LayoutDirection.Ltr,
                 LocalDensity provides Density(LocalDensity.current.density, scale.value),
             ) {
-                FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+                ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         IosSection {
                             Column(Modifier.padding(16.dp)) {
