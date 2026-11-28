@@ -43,7 +43,7 @@ class UpdateSizeLimitTest {
     fun prepare() {
         app = ApplicationProvider.getApplicationContext()
         File(app.cacheDir, "updates").deleteRecursively()
-        target = File(app.cacheDir, "updates/farvater-10031.apk")
+        target = File(app.cacheDir, "updates/zefy-10031.apk")
         val installed = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_SIGNATURES)
         installed.signatures = arrayOf(Signature(byteArrayOf(1, 2, 3)))
         shadowOf(app.packageManager).installPackage(installed)
