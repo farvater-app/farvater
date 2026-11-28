@@ -1,4 +1,4 @@
-package app.farvater.storage;
+package app.zefy.storage;
 
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
