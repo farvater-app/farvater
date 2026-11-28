@@ -488,7 +488,7 @@ private fun SettingsRoot(
                     title = stringResource(R.string.telegram_channel),
                     icon = ImageVector.vectorResource(R.drawable.ic_telegram),
                     iconTint = c.blue,
-                    value = app.farvater.ui.ltrText("@farvater_app"),
+                    value = app.farvater.ui.ltrText("@zefy_app"),
                     chevron = true,
                     onClick = { runCatching { uri.openUri(ChannelUrl) } },
                 )
@@ -1158,7 +1158,7 @@ private fun AboutPage() {
             stringResource(R.string.telegram_channel),
             icon = ImageVector.vectorResource(R.drawable.ic_telegram),
             iconTint = c.blue,
-            value = app.farvater.ui.ltrText("@farvater_app"),
+            value = app.farvater.ui.ltrText("@zefy_app"),
             chevron = true,
             onClick = { runCatching { uri.openUri(ChannelUrl) } },
         )
