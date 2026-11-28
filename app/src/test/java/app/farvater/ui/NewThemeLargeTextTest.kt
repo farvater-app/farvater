@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import app.zefy.data.UiStyle
 import app.zefy.ui.ios.IosRow
 import app.zefy.ui.ios.IosSegmented
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +34,7 @@ class NewThemeLargeTextTest {
         val labels = listOf("Все", "Живые", "Reality", "XHTTP")
         val title = "Проверять страницы сервисов"
         try {
-            rule.setContent { FarvaterTheme(style = style.value) {
+            rule.setContent { ZefyTheme(style = style.value) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     IosRow(title, checked = false, onCheckedChange = {})
                     IosSegmented(labels, selected.value, { selected.value = it })
