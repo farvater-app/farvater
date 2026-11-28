@@ -1,9 +1,9 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.SubscriptionRepository
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.SubscriptionRepository
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
