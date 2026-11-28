@@ -1,7 +1,7 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.net.ImportLink
-import app.farvater.net.SafeHttp
+import app.zefy.net.ImportLink
+import app.zefy.net.SafeHttp
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,7 +47,7 @@ class SecurityTest {
         assertEquals("vless://id@host:443", ImportLink.sanitize("vless://id@host:443"))
         assertNull(ImportLink.sanitize(null))
         assertNull(ImportLink.sanitize(""))
-        assertNull(ImportLink.sanitize("file:///data/data/app.farvater/shared_prefs/prefs.xml"))
+        assertNull(ImportLink.sanitize("file:///data/data/app.zefy/shared_prefs/prefs.xml"))
         assertNull(ImportLink.sanitize("content://com.example/sub"))
         assertNull(ImportLink.sanitize("javascript:alert(1)"))
         assertNull(ImportLink.sanitize("http://localhost:10808/"))
