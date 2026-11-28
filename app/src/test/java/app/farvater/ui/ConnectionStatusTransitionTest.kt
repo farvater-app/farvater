@@ -9,7 +9,7 @@ import app.zefy.data.UiStyle
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.winterStarPower
 import app.zefy.ui.screens.HomeScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.vpn.Traffic
 import app.zefy.vpn.VpnState
 import org.junit.Assert.assertTrue
@@ -26,7 +26,7 @@ class ConnectionStatusTransitionTest {
 
     @Test fun anIdleHomeDoesNotSubscribeToPerSecondTrafficOrHistory() {
         var reads = 0
-        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) {
+        rule.setContent { ZefyTheme(style = UiStyle.WINTER) {
             HomeScreen(UiState(), VpnState.Idle, { reads++; Traffic() }, { reads++; emptyList() }, {}, {}, {}, {})
         } }
         rule.runOnIdle { org.junit.Assert.assertEquals(0, reads) }
@@ -37,7 +37,7 @@ class ConnectionStatusTransitionTest {
         val vpn = mutableStateOf<VpnState>(VpnState.Connected(node, 0))
         val state = mutableStateOf(UiState())
         rule.mainClock.autoAdvance = false
-        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) {
+        rule.setContent { ZefyTheme(style = UiStyle.WINTER) {
             HomeScreen(state.value, vpn.value, { Traffic() }, { emptyList() }, {}, {}, {}, {})
         } }
         rule.mainClock.advanceTimeBy(1500)
