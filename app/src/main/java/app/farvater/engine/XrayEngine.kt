@@ -1,7 +1,7 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.R
-import app.farvater.data.LocalizedStateException
+import app.zefy.R
+import app.zefy.data.LocalizedStateException
 import android.content.Context
 import android.app.ActivityManager
 import java.lang.reflect.Method
