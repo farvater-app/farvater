@@ -1,6 +1,6 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.NetMode
+import app.zefy.core.model.NetMode
 
 sealed interface ModeStep {
     data object Done : ModeStep
