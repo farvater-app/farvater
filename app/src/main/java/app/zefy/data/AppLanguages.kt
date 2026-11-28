@@ -26,7 +26,7 @@ object AppLanguages {
     private const val KEY = "app_language"
     private const val MIGRATED = "app_language_migrated"
 
-    private fun prefs(context: Context) = context.getSharedPreferences("zefy", Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.getSharedPreferences("farvater", Context.MODE_PRIVATE)
 
     fun selected(context: Context): String = if (Build.VERSION.SDK_INT >= 33) {
         context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags().substringBefore(',')
