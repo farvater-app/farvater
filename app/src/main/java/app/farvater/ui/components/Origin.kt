@@ -1,6 +1,6 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -67,9 +67,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.ios.originRim
-import app.farvater.ui.theme.EaseInOut
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.ios.originRim
+import app.zefy.ui.theme.EaseInOut
+import app.zefy.ui.theme.Ios
 import kotlinx.coroutines.launch
 
 @Composable
