@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.ui.MainViewModel
+import app.zefy.ui.MainViewModel
 import kotlinx.coroutines.cancel
 import org.junit.Assert.*
 import org.junit.Test
