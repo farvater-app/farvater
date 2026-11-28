@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -13,9 +13,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.farvater.R
-import app.farvater.ui.ios.*
-import app.farvater.vpn.*
+import app.zefy.R
+import app.zefy.ui.ios.*
+import app.zefy.vpn.*
 
 @Composable
 internal fun VpnControls() {
@@ -42,8 +42,8 @@ internal fun VpnControls() {
         })
     }
     IosSection(header = stringResource(R.string.automation_title),
-        footer = stringResource(R.string.automation_help, app.farvater.ui.ltrText(context.packageName), app.farvater.ui.ltrText(AutomationReceiver::class.java.name),
-            app.farvater.ui.ltrText(AutomationReceiver.CONNECT), app.farvater.ui.ltrText(AutomationReceiver.DISCONNECT))) {
+        footer = stringResource(R.string.automation_help, app.zefy.ui.ltrText(context.packageName), app.zefy.ui.ltrText(AutomationReceiver::class.java.name),
+            app.zefy.ui.ltrText(AutomationReceiver.CONNECT), app.zefy.ui.ltrText(AutomationReceiver.DISCONNECT))) {
         IosRow(stringResource(R.string.automation_issue), titleLines = 3, subtitle = stringResource(
             if (issued) R.string.automation_active else R.string.automation_inactive), onClick = { confirm = true })
         if (issued) IosRow(stringResource(R.string.automation_revoke), titleLines = 3, onClick = {
