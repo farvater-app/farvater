@@ -1,11 +1,11 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.app.LocaleManager
 import android.content.res.Resources
 import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.AppLanguages
+import app.zefy.data.AppLanguages
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
