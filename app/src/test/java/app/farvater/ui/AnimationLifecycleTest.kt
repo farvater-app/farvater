@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -16,12 +16,12 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectButton
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.OriginConnect
-import app.farvater.ui.ios.powerSave
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectButton
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.OriginConnect
+import app.zefy.ui.ios.powerSave
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
