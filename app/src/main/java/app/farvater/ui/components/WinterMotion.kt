@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import android.database.ContentObserver
 import android.os.Handler
@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import app.farvater.ui.ios.powerSave
+import app.zefy.ui.ios.powerSave
 
 @Composable
 internal fun rememberWinterStill(): Boolean {
