@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.*
-import app.farvater.ui.components.ServiceCheckDetails
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.*
+import app.zefy.ui.components.ServiceCheckDetails
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.theme.FarvaterTheme
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertFalse
@@ -56,7 +56,7 @@ class ServiceDetailsLayoutTest {
                 FarvaterTheme {
                     val verdict = if (success.value) ServiceVerdict.RESPONDED else ServiceVerdict.UNKNOWN
                     val checks = targets.associate { ServiceChecks.key("ANY", "node", it) to ServiceCheck(verdict, ServiceReason.NETWORK, now) }
-                    app.farvater.ui.components.ServiceBadges("node", "ANY", targets, checks, now)
+                    app.zefy.ui.components.ServiceBadges("node", "ANY", targets, checks, now)
                 }
             }
         }
