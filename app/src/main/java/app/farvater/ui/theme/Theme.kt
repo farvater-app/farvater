@@ -1073,7 +1073,7 @@ val Numeric = TextStyle(fontFeatureSettings = "tnum")
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun FarvaterTheme(
+fun ZefyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     style: UiStyle = UiStyle.IOS,
     dynamicColor: Boolean = true,
