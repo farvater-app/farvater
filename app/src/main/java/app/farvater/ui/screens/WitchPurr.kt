@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -7,7 +7,7 @@ import android.media.SoundPool
 import android.os.SystemClock
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import app.farvater.R
+import app.zefy.R
 
 internal class WitchPurr(
     private val context: Context,
