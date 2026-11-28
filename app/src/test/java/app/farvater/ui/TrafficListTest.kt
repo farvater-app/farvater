@@ -1,11 +1,11 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import app.farvater.data.DayTraffic
-import app.farvater.ui.screens.TrafficPage
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.DayTraffic
+import app.zefy.ui.screens.TrafficPage
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
