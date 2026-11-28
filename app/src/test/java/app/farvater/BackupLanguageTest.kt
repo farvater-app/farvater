@@ -1,11 +1,11 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.AppLanguages
+import app.zefy.data.AppLanguages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
