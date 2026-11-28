@@ -1,20 +1,20 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NodeProfile
-import app.farvater.data.GalsPolicy
-import app.farvater.data.SourceSnapshot
-import app.farvater.engine.ProbeNetwork
-import app.farvater.engine.AutomaticContext
-import app.farvater.engine.NodeTester
-import app.farvater.engine.TestResult
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NodeProfile
+import app.zefy.data.GalsPolicy
+import app.zefy.data.SourceSnapshot
+import app.zefy.engine.ProbeNetwork
+import app.zefy.engine.AutomaticContext
+import app.zefy.engine.NodeTester
+import app.zefy.engine.TestResult
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -22,10 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
-import app.farvater.engine.TunBridge
-import app.farvater.engine.XrayEngine
-import app.farvater.vpn.FarvaterVpnService
-import app.farvater.vpn.TunnelCoordinator
+import app.zefy.engine.TunBridge
+import app.zefy.engine.XrayEngine
+import app.zefy.vpn.FarvaterVpnService
+import app.zefy.vpn.TunnelCoordinator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -49,10 +49,10 @@ import kotlin.concurrent.thread
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, shadows = [VpnServiceLifecycleTest.Core::class, VpnServiceLifecycleTest.Bridge::class, VpnServiceLifecycleTest.Probe::class, VpnServiceLifecycleTest.Selection::class, VpnServiceLifecycleTest.TilePlatform::class, VpnServiceLifecycleTest.InterfaceBuilder::class],
-    instrumentedPackages = ["app.farvater.engine.XrayEngine", "app.farvater.engine.TunBridge", "app.farvater.engine.NodeTester", "app.farvater.data.Prefs"] , qualifiers = "ru")
+    instrumentedPackages = ["app.zefy.engine.XrayEngine", "app.zefy.engine.TunBridge", "app.zefy.engine.NodeTester", "app.zefy.data.Prefs"] , qualifiers = "ru")
 class VpnServiceLifecycleTest {
     private lateinit var service: TunnelCoordinator
-    private lateinit var platformVpn: app.farvater.vpn.FarvaterVpnService
+    private lateinit var platformVpn: app.zefy.vpn.FarvaterVpnService
     private val finishedStarts = mutableListOf<Int>()
     private lateinit var queue: QueueDispatcher
     private lateinit var scope: CoroutineScope
@@ -71,7 +71,7 @@ class VpnServiceLifecycleTest {
         // Robolectric records the coordinator binding in the queue used for service starts.
         assertEquals(bindIntent.component, org.robolectric.Shadows.shadowOf(app).nextStartedService?.component)
         val platform = platformVpn.endpoint
-        service.endpoint = object : app.farvater.vpn.IVpnEndpoint by platform {
+        service.endpoint = object : app.zefy.vpn.IVpnEndpoint by platform {
             override fun finishStart(startId: Int) { finishedStarts.add(startId) }
             override fun counters(): LongArray? = Bridge.reading ?: platform.counters()
         }
@@ -108,14 +108,14 @@ class VpnServiceLifecycleTest {
     @Test fun externalControlRequiresAnExplicitGrantAndRechecksRevocationAtDelivery() {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val platform = org.robolectric.Shadows.shadowOf(application)
-        val receiver = app.farvater.vpn.AutomationReceiver()
-        val access = app.farvater.vpn.AutomationAccess
+        val receiver = app.zefy.vpn.AutomationReceiver()
+        val access = app.zefy.vpn.AutomationAccess
         access.revoke(application)
-        val start = Intent(application, receiver.javaClass).setAction(app.farvater.vpn.AutomationReceiver.CONNECT)
+        val start = Intent(application, receiver.javaClass).setAction(app.zefy.vpn.AutomationReceiver.CONNECT)
         receiver.onReceive(application, start)
         assertNull(platform.nextStartedService)
         val key = access.issue(application)
-        App.prefs.settings = App.prefs.settings.copy(acceptedLegalVersion = app.farvater.data.LEGAL_VERSION)
+        App.prefs.settings = App.prefs.settings.copy(acceptedLegalVersion = app.zefy.data.LEGAL_VERSION)
         start.putExtra("key", key)
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(Intent())
         receiver.onReceive(application, start)
@@ -134,14 +134,14 @@ class VpnServiceLifecycleTest {
 
     @Test fun authorizedIdleDisconnectCancelsOlderForegroundChecksWithoutStartingAService() {
         val application = ApplicationProvider.getApplicationContext<Application>()
-        val receiver = app.farvater.vpn.AutomationReceiver()
-        val key = app.farvater.vpn.AutomationAccess.issue(application)
+        val receiver = app.zefy.vpn.AutomationReceiver()
+        val key = app.zefy.vpn.AutomationAccess.issue(application)
         val previous = VpnBus.stopEpoch.get()
         receiver.onReceive(application, Intent(application, receiver.javaClass)
-            .setAction(app.farvater.vpn.AutomationReceiver.DISCONNECT).putExtra("key", key))
+            .setAction(app.zefy.vpn.AutomationReceiver.DISCONNECT).putExtra("key", key))
         assertTrue(VpnBus.stopEpoch.get() > previous)
         assertNull(org.robolectric.Shadows.shadowOf(application).nextStartedService)
-        app.farvater.vpn.AutomationAccess.revoke(application)
+        app.zefy.vpn.AutomationAccess.revoke(application)
     }
 
     @Test fun aStickyRestartRequiresAPreviouslyEnabledVpn() {
@@ -156,14 +156,14 @@ class VpnServiceLifecycleTest {
         App.prefs.vpnWasOn = false
         val receipts = mutableListOf<Pair<Int, Boolean>>()
         val platform = platformVpn.endpoint
-        val remote = object : app.farvater.vpn.IVpnEndpoint by platform {
+        val remote = object : app.zefy.vpn.IVpnEndpoint by platform {
             override fun received(startId: Int) { receipts += startId to App.prefs.vpnWasOn }
             override fun startCore(configuration: android.os.Bundle) = 0
             override fun establish(label: String, mtu: Int, ipv6: Boolean, excluded: Array<String>) =
                 android.os.ParcelFileDescriptor.open(java.io.File("/dev/null"), android.os.ParcelFileDescriptor.MODE_READ_WRITE)
             override fun startBridge(tun: android.os.ParcelFileDescriptor, configuration: ByteArray) = tun.use { true }
         }
-        val binder = app.farvater.vpn.ITunnelControl.Stub.asInterface(service.onBind(null))
+        val binder = app.zefy.vpn.ITunnelControl.Stub.asInterface(service.onBind(null))
         binder.command(remote, Intent(TunnelCoordinator.ACTION_START), 8)
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         assertTrue(receipts.isEmpty())
@@ -174,7 +174,7 @@ class VpnServiceLifecycleTest {
     @Test fun detachingAFailedEndpointPreservesTheError() {
         val failed = VpnState.Failed("fixture error", App.prefs.lastNode)
         VpnBus.state.value = failed
-        val binder = app.farvater.vpn.ITunnelControl.Stub.asInterface(service.onBind(null))
+        val binder = app.zefy.vpn.ITunnelControl.Stub.asInterface(service.onBind(null))
         binder.ended(platformVpn.endpoint, false)
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         queue.drain()
@@ -302,7 +302,7 @@ class VpnServiceLifecycleTest {
         val notifications = ApplicationProvider.getApplicationContext<Application>()
             .getSystemService(android.app.NotificationManager::class.java)
         assertTrue(notifications.activeNotifications.isEmpty())
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         val render = tile.javaClass.getDeclaredMethod("render", VpnState::class.java).apply { isAccessible = true }
         render.invoke(tile, failed)
         assertEquals(android.service.quicksettings.Tile.STATE_INACTIVE, tile.qsTile.state)
@@ -336,7 +336,7 @@ class VpnServiceLifecycleTest {
     @Test fun screenOffKeepsMonitoringAndTrafficStaysOnItsDay() = kotlinx.coroutines.test.runTest {
         var date = java.time.LocalDate.now().toEpochDay()
         val firstDay = date
-        App.prefs.dayTraffic = app.farvater.data.DayTraffic(date, 10)
+        App.prefs.dayTraffic = app.zefy.data.DayTraffic(date, 10)
         TunnelCoordinator::class.java.getDeclaredField("trafficDay").apply { isAccessible = true }
             .set(service, { date })
         @Suppress("UNCHECKED_CAST")
@@ -378,7 +378,7 @@ class VpnServiceLifecycleTest {
     fun stalledConnectionChecksBackupBeforeModeDetectionCompletes() {
         val current = App.prefs.lastNode!!
         val backup = LinkParser.parse("vless://test@backup.example.test:443?security=tls")!!
-        App.prefs.backupNodes = app.farvater.data.BackupNodes("ANY", listOf(backup))
+        App.prefs.backupNodes = app.zefy.data.BackupNodes("ANY", listOf(backup))
         VpnBus.state.value = VpnState.Connected(current, 1)
         VpnBus.failedChecks.value = VpnBus.STALL_CHECKS
         val mode = Job()
@@ -406,7 +406,7 @@ class VpnServiceLifecycleTest {
     @Config(sdk = [28, 34])
     @Test fun tileRendersOffBeforeNativeStopFinishes() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         val connected = VpnState.Connected(App.prefs.lastNode!!, 123)
         App.prefs.settings = App.prefs.settings.rename(connected.node, "Home")
         VpnBus.state.value = connected
@@ -428,7 +428,7 @@ class VpnServiceLifecycleTest {
     @Test fun tileWithoutSavedNodeExplainsWhyItOpensApp() {
         App.prefs.clearSelection()
         VpnBus.state.value = VpnState.Idle
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         tile.onClick()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         assertNull(shadow.nextStartedService)
@@ -440,7 +440,7 @@ class VpnServiceLifecycleTest {
     @Test fun tileWithoutVpnPermissionOpensAppWithoutStartingService() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(Intent())
         VpnBus.state.value = VpnState.Idle
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         tile.onClick()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         assertNull(shadow.nextStartedService)
@@ -450,7 +450,7 @@ class VpnServiceLifecycleTest {
     @Config(sdk = [28, 34])
     @Test fun delayedStopDeliveryCannotReplaceNewerTileRequest() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         VpnBus.state.value = VpnState.Connected(App.prefs.lastNode!!, 123)
         tile.onClick()
@@ -473,7 +473,7 @@ class VpnServiceLifecycleTest {
     @Config(sdk = [28, 34])
     @Test fun tileCancelsStartBeforeServiceReceivesIt() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         VpnBus.state.value = VpnState.Idle
         tile.onClick()
@@ -492,7 +492,7 @@ class VpnServiceLifecycleTest {
     @Config(sdk = [28, 34])
     @Test fun tileCanStartAgainWhileStopIsQueued() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         VpnBus.state.value = VpnState.Connected(App.prefs.lastNode!!, 123)
         tile.onClick()
         val app = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
@@ -510,7 +510,7 @@ class VpnServiceLifecycleTest {
     @Config(sdk = [28, 34])
     @Test fun tileStopStartStopStillCancelsQueuedStart() {
         org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        val tile = Robolectric.buildService(app.farvater.vpn.QsTileService::class.java).create().get()
+        val tile = Robolectric.buildService(app.zefy.vpn.QsTileService::class.java).create().get()
         val app = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         VpnBus.state.value = VpnState.Connected(App.prefs.lastNode!!, 123)
         tile.onClick()
@@ -816,14 +816,14 @@ class VpnServiceLifecycleTest {
         }
     }
 
-    @Implements(value = app.farvater.data.Prefs::class, isInAndroidSdk = false)
+    @Implements(value = app.zefy.data.Prefs::class, isInAndroidSdk = false)
     class Selection {
-        @org.robolectric.annotation.RealObject lateinit var real: app.farvater.data.Prefs
+        @org.robolectric.annotation.RealObject lateinit var real: app.zefy.data.Prefs
         @Implementation
         fun allowedForAuto(node: ProxyNode): Boolean {
             beforeEligibility?.invoke()
             return org.robolectric.shadow.api.Shadow.directlyOn(
-                real, app.farvater.data.Prefs::class.java, "allowedForAuto",
+                real, app.zefy.data.Prefs::class.java, "allowedForAuto",
                 org.robolectric.util.ReflectionHelpers.ClassParameter.from(ProxyNode::class.java, node),
             )
         }
@@ -868,12 +868,12 @@ class VpnServiceLifecycleTest {
     @Implements(value = NodeTester::class, isInAndroidSdk = false)
     class Probe {
         @Implementation
-        fun testRecovery(node: ProxyNode, url: String, profile: app.farvater.core.model.NodeProfile?): TestResult = test(node, url)
+        fun testRecovery(node: ProxyNode, url: String, profile: app.zefy.core.model.NodeProfile?): TestResult = test(node, url)
 
         @Implementation
         fun test(node: ProxyNode, url: String): TestResult {
             tested += node.id
-            return TestResult(node.id, -1, app.farvater.engine.TestMethod.REAL)
+            return TestResult(node.id, -1, app.zefy.engine.TestMethod.REAL)
         }
 
         @Implementation
