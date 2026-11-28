@@ -70,7 +70,7 @@ class ApkSharingTest {
         val uri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
         assertEquals("content", uri.scheme)
         assertEquals("${app.packageName}.apk", uri.authority)
-        assertEquals("farvater-${BuildConfig.VERSION_NAME}.apk", uri.lastPathSegment)
+        assertEquals("zefy-${BuildConfig.VERSION_NAME}.apk", uri.lastPathSegment)
         assertEquals(uri, intent.clipData!!.getItemAt(0).uri)
         assertArrayEquals(source.readBytes(), app.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
         assertTrue(intent.getStringExtra(Intent.EXTRA_TEXT)!!.contains("arm64-v8a"))
@@ -144,7 +144,7 @@ class ApkSharingTest {
         val before = Locale.getDefault()
         try {
             Locale.setDefault(Locale.forLanguageTag("fa-IR"))
-            assertEquals("farvater-1.0.30-beta1.apk", ApkSharing.fileName("1.0.30-beta1"))
+            assertEquals("zefy-1.0.30-beta1.apk", ApkSharing.fileName("1.0.30-beta1"))
             val name = ApkSharing.fileName("../../bad/۱۲۳")
             assertFalse(name.contains('/'))
             assertTrue(name.all { it.code < 128 })
