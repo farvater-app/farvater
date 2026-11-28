@@ -117,7 +117,7 @@ object ServiceProbe {
         repeat(4) {
             var next: HttpUrl? = null
             val checked = client.newCall(Request.Builder().url(url).header("Accept-Language", "en")
-                .header("User-Agent", "Farvater/${app.zefy.BuildConfig.VERSION_NAME}").build()).await { response ->
+                .header("User-Agent", "Zefy/${app.zefy.BuildConfig.VERSION_NAME}").build()).await { response ->
                 if (response.header("cf-mitigated").equals("challenge", true)) {
                     result(ServiceVerdict.UNKNOWN, ServiceReason.CHALLENGE)
                 } else if (target.kind != ServiceKind.CUSTOM && response.isRedirect) {
