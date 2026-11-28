@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,15 +17,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.ServiceCheck
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceReason
-import app.farvater.data.ServiceTarget
-import app.farvater.data.ServiceVerdict
-import app.farvater.ui.screens.serviceName
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.R
+import app.zefy.data.ServiceCheck
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceReason
+import app.zefy.data.ServiceTarget
+import app.zefy.data.ServiceVerdict
+import app.zefy.ui.screens.serviceName
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 
 @Composable
 fun ServiceBadges(nodeId: String, mode: String, targets: List<ServiceTarget>, checks: Map<String, ServiceCheck>, now: Long) {
