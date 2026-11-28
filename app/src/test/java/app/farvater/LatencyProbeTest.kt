@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.engine.LatencyProbe
+import app.zefy.engine.LatencyProbe
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
