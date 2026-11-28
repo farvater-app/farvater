@@ -21,7 +21,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import app.zefy.App
-import app.zefy.FarvaterActivity
+import app.zefy.ZefyActivity
 import app.zefy.data.notificationIcon
 import app.zefy.R
 import app.zefy.data.effectiveBypassApps
@@ -103,7 +103,7 @@ class TunnelCoordinator : android.app.Service() {
                 return true
             }
             val action = if (active) ACTION_START else ACTION_STOP
-            send(context, Intent(context, FarvaterVpnService::class.java).setAction(action).putExtra(EXTRA_GRANT, grant), active)
+            send(context, Intent(context, ZefyVpnService::class.java).setAction(action).putExtra(EXTRA_GRANT, grant), active)
             return true
         }
 
@@ -157,7 +157,7 @@ class TunnelCoordinator : android.app.Service() {
             }
             send(
                 context,
-                Intent(context, FarvaterVpnService::class.java)
+                Intent(context, ZefyVpnService::class.java)
                     .setAction(ACTION_START)
                     .putExtra(EXTRA_RESTART, restart)
                     .putExtra(EXTRA_CHECK_MODE, checkMode),
@@ -167,7 +167,7 @@ class TunnelCoordinator : android.app.Service() {
 
         fun startAutomatic(context: Context, checked: AutomaticContext, restart: Boolean) {
             if (!checked.valid(App.prefs, App.repo)) return
-            val intent = Intent(context, FarvaterVpnService::class.java).setAction(ACTION_START)
+            val intent = Intent(context, ZefyVpnService::class.java).setAction(ACTION_START)
                 .putExtra(EXTRA_AUTOMATIC, true).putExtra(EXTRA_RESTART, restart)
             send(context, intent, active = true, automatic = checked)
         }
@@ -175,7 +175,7 @@ class TunnelCoordinator : android.app.Service() {
         fun recheckMode(context: Context, known: NetMode? = null) {
             runCatching {
                 context.startService(
-                    Intent(context, FarvaterVpnService::class.java)
+                    Intent(context, ZefyVpnService::class.java)
                         .setAction(ACTION_CHECK_MODE)
                         .putExtra(EXTRA_MODE, known?.name),
                 )
@@ -183,7 +183,7 @@ class TunnelCoordinator : android.app.Service() {
         }
 
         fun stop(context: Context) {
-            send(context, Intent(context, FarvaterVpnService::class.java).setAction(ACTION_STOP), active = false)
+            send(context, Intent(context, ZefyVpnService::class.java).setAction(ACTION_STOP), active = false)
         }
     }
 
@@ -845,10 +845,10 @@ class TunnelCoordinator : android.app.Service() {
 
     private fun notification(title: String, text: String, sub: String? = null, details: String? = null): Notification {
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, FarvaterActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            this, 0, Intent(this, ZefyActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val stop = PendingIntent.getService(
-            this, 1, Intent(this, FarvaterVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
+            this, 1, Intent(this, ZefyVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(App.prefs.loadedSettings?.notificationIcon ?: R.drawable.ic_notification_arrow)
