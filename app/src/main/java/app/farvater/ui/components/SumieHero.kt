@@ -1,6 +1,6 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -65,9 +65,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.SumieSeal
-import app.farvater.ui.theme.SumieSealNight
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.SumieSeal
+import app.zefy.ui.theme.SumieSealNight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
