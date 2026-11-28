@@ -1,9 +1,9 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.components.WitchStyleMark
+import app.zefy.ui.components.WitchStyleMark
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -111,54 +111,54 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.farvater.BuildConfig
-import app.farvater.data.automaticBypassApps
-import app.farvater.data.effectiveBypassApps
-import app.farvater.data.AppIcon
-import app.farvater.data.AppIcons
-import app.farvater.data.AppSettings
-import app.farvater.data.ThemeMode
-import app.farvater.data.UiStyle
-import app.farvater.engine.TunBridge
-import app.farvater.engine.ProbeClient
-import app.farvater.ui.LocalBottomInset
-import app.farvater.ui.components.AppIconImage
-import app.farvater.ui.components.AppLogo
-import app.farvater.ui.components.OsLogo
-import app.farvater.ui.components.OsLogoMark
-import app.farvater.ui.ios.EdgeHaptics
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
-import app.farvater.ui.ios.IosChoiceRow
-import app.farvater.ui.ios.IosCompactBar
-import app.farvater.ui.ios.glassSource
-import app.farvater.ui.ios.rememberGlassBackdrop
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosIcon
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosPushedPage
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.SheetCorner
-import app.farvater.data.Accent
-import app.farvater.data.AppFont
-import app.farvater.R
-import app.farvater.data.ProbeMethod
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.RkpBlue
-import app.farvater.ui.theme.SumieSeal
+import app.zefy.BuildConfig
+import app.zefy.data.automaticBypassApps
+import app.zefy.data.effectiveBypassApps
+import app.zefy.data.AppIcon
+import app.zefy.data.AppIcons
+import app.zefy.data.AppSettings
+import app.zefy.data.ThemeMode
+import app.zefy.data.UiStyle
+import app.zefy.engine.TunBridge
+import app.zefy.engine.ProbeClient
+import app.zefy.ui.LocalBottomInset
+import app.zefy.ui.components.AppIconImage
+import app.zefy.ui.components.AppLogo
+import app.zefy.ui.components.OsLogo
+import app.zefy.ui.components.OsLogoMark
+import app.zefy.ui.ios.EdgeHaptics
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosChoiceRow
+import app.zefy.ui.ios.IosCompactBar
+import app.zefy.ui.ios.glassSource
+import app.zefy.ui.ios.rememberGlassBackdrop
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosIcon
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosPushedPage
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.SheetCorner
+import app.zefy.data.Accent
+import app.zefy.data.AppFont
+import app.zefy.R
+import app.zefy.data.ProbeMethod
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.RkpBlue
+import app.zefy.ui.theme.SumieSeal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val TestUrls: List<Pair<String, String>>
     @Composable get() = listOf(
-    app.farvater.data.ProbeUrls.GOOGLE to stringResource(R.string.probe_google_default),
-    app.farvater.data.ProbeUrls.CLOUDFLARE to "Cloudflare",
-    app.farvater.data.ProbeUrls.APPLE to "Apple",
+    app.zefy.data.ProbeUrls.GOOGLE to stringResource(R.string.probe_google_default),
+    app.zefy.data.ProbeUrls.CLOUDFLARE to "Cloudflare",
+    app.zefy.data.ProbeUrls.APPLE to "Apple",
 )
 
 private val ConcurrencyOptions: List<Pair<Int, String>>
@@ -195,7 +195,7 @@ fun SettingsScreen(
     checkingUpdates: Boolean = false,
     onCheckUpdates: () -> Unit = {},
     duplicates: Int = 0,
-    trafficHistory: List<app.farvater.data.DayTraffic> = emptyList(),
+    trafficHistory: List<app.zefy.data.DayTraffic> = emptyList(),
     trafficToday: java.time.LocalDate = java.time.LocalDate.now(),
     onRefreshTraffic: () -> Unit = {},
     backupBusy: Boolean = false,
@@ -203,9 +203,9 @@ fun SettingsScreen(
     onExportBackup: (android.net.Uri) -> Unit = {},
     onImportBackup: (android.net.Uri) -> Unit = {},
     onRestoreBackup: (Boolean) -> Unit = {},
-    backupSecurityChanges: app.farvater.data.BackupSecurityChanges = app.farvater.data.BackupSecurityChanges(),
+    backupSecurityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges(),
     onDismissBackup: () -> Unit = {},
-    sources: List<app.farvater.ui.SourceUi> = emptyList(),
+    sources: List<app.zefy.ui.SourceUi> = emptyList(),
 ) {
     var localPage by rememberSaveable { mutableStateOf<String?>(null) }
     val page = (if (onPageName != null) pageName else localPage)?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
@@ -220,7 +220,7 @@ fun SettingsScreen(
     var showChangelog by remember { mutableStateOf(false) }
     BackHandler(enabled = page != null) { openPage(null) }
 
-    val pageMotion = if (Ios.shell) app.farvater.ui.components.shellSpring<IntOffset>() else spring<IntOffset>(dampingRatio = 1f, stiffness = 420f)
+    val pageMotion = if (Ios.shell) app.zefy.ui.components.shellSpring<IntOffset>() else spring<IntOffset>(dampingRatio = 1f, stiffness = 420f)
     AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -315,7 +315,7 @@ private fun SettingsRoot(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().glassSource(backdrop).verticalScroll(scroll)) {
             IosLargeTitle(stringResource(R.string.settings_title))
-            app.farvater.ui.components.WinterHeaderDecoration(app.farvater.ui.components.WinterDecoration.Settings)
+            app.zefy.ui.components.WinterHeaderDecoration(app.zefy.ui.components.WinterDecoration.Settings)
 
             IosSection {
                 IosRow(
@@ -358,7 +358,7 @@ private fun SettingsRoot(
                     title = stringResource(R.string.settings_language),
                     icon = Icons.Rounded.Language,
                     iconTint = c.teal,
-                    value = when (app.farvater.data.AppLanguages.selected(LocalContext.current).substringBefore('-')) {
+                    value = when (app.zefy.data.AppLanguages.selected(LocalContext.current).substringBefore('-')) {
                         "ru" -> stringResource(R.string.language_ru)
                         "en" -> stringResource(R.string.language_en)
                         "fa" -> stringResource(R.string.language_fa)
@@ -488,7 +488,7 @@ private fun SettingsRoot(
                     title = stringResource(R.string.telegram_channel),
                     icon = ImageVector.vectorResource(R.drawable.ic_telegram),
                     iconTint = c.blue,
-                    value = app.farvater.ui.ltrText("@zefy_app"),
+                    value = app.zefy.ui.ltrText("@zefy_app"),
                     chevron = true,
                     onClick = { runCatching { uri.openUri(ChannelUrl) } },
                 )
@@ -705,7 +705,7 @@ private fun AppearancePage(
     IosSection {
         IosChoiceRow(stringResource(R.string.style_observatory), settings.uiStyle == UiStyle.OBSERVATORY,
             { onChange { it.copy(uiStyle = UiStyle.OBSERVATORY) } }, subtitle = stringResource(R.string.observatory_hint),
-            leading = { StyleMark { app.farvater.ui.OrbitMark(3, true, Modifier.size(40.dp)) } })
+            leading = { StyleMark { app.zefy.ui.OrbitMark(3, true, Modifier.size(40.dp)) } })
     }
     if (settings.uiStyle !in setOf(UiStyle.ROSKOMPOZOR, UiStyle.WITCH)) {
         IosSection(header = stringResource(R.string.theme_title)) {
@@ -1158,7 +1158,7 @@ private fun AboutPage() {
             stringResource(R.string.telegram_channel),
             icon = ImageVector.vectorResource(R.drawable.ic_telegram),
             iconTint = c.blue,
-            value = app.farvater.ui.ltrText("@zefy_app"),
+            value = app.zefy.ui.ltrText("@zefy_app"),
             chevron = true,
             onClick = { runCatching { uri.openUri(ChannelUrl) } },
         )
@@ -1278,12 +1278,12 @@ private fun Context.appSettingsIntent(): Intent =
 @Composable
 private fun LanguagePage() {
     val context = LocalContext.current
-    val selected = app.farvater.data.AppLanguages.selected(context).substringBefore('-')
+    val selected = app.zefy.data.AppLanguages.selected(context).substringBefore('-')
     IosSection {
         listOf("" to R.string.language_system, "ru" to R.string.language_ru,
             "en" to R.string.language_en, "fa" to R.string.language_fa).forEach { (tag, label) ->
             IosChoiceRow(stringResource(label), selected == tag, {
-                app.farvater.data.AppLanguages.set(context, tag)
+                app.zefy.data.AppLanguages.set(context, tag)
             })
         }
     }
