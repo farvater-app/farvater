@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 
 enum class OsLogo { IOS, MATERIAL, NOTHING, ORIGIN, HYPER, HARMONY, ONEUI, OXYGEN }
 
