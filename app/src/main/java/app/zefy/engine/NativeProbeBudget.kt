@@ -86,8 +86,8 @@ internal class NativeMeasurements(private val budget: NativeProbeBudget, private
     private val admissionMs: Long = 8_000) : AutoCloseable {
     private fun executor(size: Int, name: String) = ThreadPoolExecutor(size, size, 0, TimeUnit.MILLISECONDS,
         LinkedBlockingQueue(size), { task -> Thread(task, name).apply { isDaemon = true } }, ThreadPoolExecutor.AbortPolicy())
-    private val normal = executor(budget.normalLimit, "farvater-measure")
-    private val recovery = executor(1, "farvater-recovery-measure")
+    private val normal = executor(budget.normalLimit, "zefy-measure")
+    private val recovery = executor(1, "zefy-recovery-measure")
 
     fun measure(lane: ProbeLane = ProbeLane.NORMAL, action: () -> Long): DelayMeasurement {
         val lease = try { budget.acquireMeasurement(lane, admissionMs) } catch (_: InterruptedException) {
