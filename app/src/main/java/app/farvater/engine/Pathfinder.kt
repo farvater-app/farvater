@@ -1,14 +1,14 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.canFragment
-import app.farvater.core.model.canMux
-import app.farvater.core.model.usesFingerprint
-import app.farvater.core.xray.LocalProxyAuth
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.net.await
-import app.farvater.net.orDefault
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.canFragment
+import app.zefy.core.model.canMux
+import app.zefy.core.model.usesFingerprint
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.net.await
+import app.zefy.net.orDefault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -28,7 +28,7 @@ data class PathResult(
     val partial: NodeProfile? = null,
     val deferred: Boolean = false,
     val delayMs: Long = -1,
-    val targetCheck: app.farvater.data.ServiceCheck? = null,
+    val targetCheck: app.zefy.data.ServiceCheck? = null,
 )
 
 object Pathfinder {
