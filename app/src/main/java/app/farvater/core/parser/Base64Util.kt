@@ -1,4 +1,4 @@
-package app.farvater.core.parser
+package app.zefy.core.parser
 
 import java.util.Base64
 
