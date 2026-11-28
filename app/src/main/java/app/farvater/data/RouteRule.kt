@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl
