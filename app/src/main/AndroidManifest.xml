@@ -32,7 +32,7 @@
         android:supportsRtl="true"
         android:localeConfig="@xml/locales_config"
         tools:targetApi="33"
-        android:theme="@style/Theme.Farvater">
+        android:theme="@style/Theme.Zefy">
 
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
@@ -327,7 +327,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Theme.Farvater.Toggle" />
+            android:theme="@style/Theme.Zefy.Toggle" />
 
         <receiver android:name=".vpn.AutomationReceiver" android:exported="true" />
 
