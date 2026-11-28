@@ -1,7 +1,7 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionParser
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionParser
 import org.junit.Assert.*
 import org.junit.Test
 
