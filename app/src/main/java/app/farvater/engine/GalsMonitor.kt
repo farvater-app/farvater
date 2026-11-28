@@ -1,18 +1,18 @@
-package app.farvater.engine
+package app.zefy.engine
 
 import android.content.Context
 import android.os.SystemClock
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.GalsGroup
-import app.farvater.data.GalsPolicy
-import app.farvater.data.GalsStrategy
-import app.farvater.data.Prefs
-import app.farvater.data.SubscriptionRepository
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.GalsGroup
+import app.zefy.data.GalsPolicy
+import app.zefy.data.GalsStrategy
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
