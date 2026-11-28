@@ -1,15 +1,15 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.xray.LocalProxyAuth
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.data.ServiceCheck
-import app.farvater.data.ServiceKind
-import app.farvater.data.ServiceReason
-import app.farvater.data.ServiceTarget
-import app.farvater.data.ServiceVerdict
-import app.farvater.net.await
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.data.ServiceCheck
+import app.zefy.data.ServiceKind
+import app.zefy.data.ServiceReason
+import app.zefy.data.ServiceTarget
+import app.zefy.data.ServiceVerdict
+import app.zefy.net.await
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
@@ -117,7 +117,7 @@ object ServiceProbe {
         repeat(4) {
             var next: HttpUrl? = null
             val checked = client.newCall(Request.Builder().url(url).header("Accept-Language", "en")
-                .header("User-Agent", "Farvater/${app.farvater.BuildConfig.VERSION_NAME}").build()).await { response ->
+                .header("User-Agent", "Farvater/${app.zefy.BuildConfig.VERSION_NAME}").build()).await { response ->
                 if (response.header("cf-mitigated").equals("challenge", true)) {
                     result(ServiceVerdict.UNKNOWN, ServiceReason.CHALLENGE)
                 } else if (target.kind != ServiceKind.CUSTOM && response.isRedirect) {
