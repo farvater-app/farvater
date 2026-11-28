@@ -8,7 +8,7 @@ import app.zefy.core.parser.LinkParser
 import app.zefy.data.*
 import app.zefy.ui.screens.ServiceSettings
 import app.zefy.ui.screens.ServersScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +23,7 @@ class ServiceUiTest {
 
     @Test
     fun groupEditorPresentsBuiltInsFirstAndOptimizationAboveIntervals() {
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             app.zefy.ui.screens.GalsSettingsPage(AppSettings(), emptyList()) {}
         } }
         rule.onNodeWithText("Добавить").performClick()
@@ -44,7 +44,7 @@ class ServiceUiTest {
             probeMethod = ProbeMethod.TCP, checkedServices = setOf(ServiceKind.YOUTUBE))))
         var serviceChecks = 0
         var ordinaryChecks = 0
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             ServersScreen(state.value, {}, { ordinaryChecks++ }, {}, {}, {}, onTestForServices = { serviceChecks++ })
         } }
         rule.onNodeWithText("Подходит для…").performClick()
@@ -70,7 +70,7 @@ class ServiceUiTest {
     @Test
     fun servicesAreOptInAndCustomUrlRejectsLocalAddresses() {
         val settings = mutableStateOf(AppSettings())
-        rule.setContent { FarvaterTheme(dynamicColor = false) { ServiceSettings(settings.value) { settings.value = it(settings.value) } } }
+        rule.setContent { ZefyTheme(dynamicColor = false) { ServiceSettings(settings.value) { settings.value = it(settings.value) } } }
         rule.onNodeWithText("ChatGPT").assertDoesNotExist()
         rule.onNodeWithText("Проверять страницы сервисов").performClick()
         assertTrue(settings.value.serviceChecksEnabled)
@@ -95,7 +95,7 @@ class ServiceUiTest {
             serviceCustomUrl = "https://service.example.test/status", serviceExpectedCode = 204,
             checkedServices = setOf(ServiceKind.CUSTOM, ServiceKind.YOUTUBE))
         val settings = mutableStateOf(prefs.settings)
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             ServiceSettings(settings.value) { update ->
                 prefs.settings = update(settings.value)
                 settings.value = prefs.settings
@@ -115,7 +115,7 @@ class ServiceUiTest {
 
     @Test
     fun filledCustomFieldsKeepAccessibleNames() {
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             ServiceSettings(AppSettings(serviceChecksEnabled = true, serviceCustomUrl = "https://service.example.test/status")) {}
         } }
         rule.onNodeWithText("Добавить или изменить адрес").performClick()
@@ -129,7 +129,7 @@ class ServiceUiTest {
         val prefs = Prefs(app)
         prefs.settings = AppSettings(serviceChecksEnabled = true)
         val settings = mutableStateOf(prefs.settings)
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             ServiceSettings(settings.value) { update ->
                 prefs.settings = update(settings.value)
                 settings.value = prefs.settings
@@ -170,7 +170,7 @@ class ServiceUiTest {
     fun customDialogKeepsPersianActionsCompleteAtDoubleFontSize() {
         org.robolectric.RuntimeEnvironment.setFontScale(2f)
         try {
-            rule.setContent { FarvaterTheme(dynamicColor = false) {
+            rule.setContent { ZefyTheme(dynamicColor = false) {
                 ServiceSettings(AppSettings(serviceChecksEnabled = true, serviceCustomUrl = "https://service.example.test/status")) {}
             } }
             rule.onNodeWithText("افزودن یا ویرایش نشانی").performClick()
@@ -190,7 +190,7 @@ class ServiceUiTest {
             LinkParser.parse("vless://test@reset$index.example.test:443?security=tls#$name")!!
         }
         val state = UiState(nodes = nodes, settings = AppSettings(favoriteNodeIds = setOf(nodes.first().id)))
-        rule.setContent { FarvaterTheme(dynamicColor = false) { ServersScreen(state, {}, {}, {}, {}, {}) } }
+        rule.setContent { ZefyTheme(dynamicColor = false) { ServersScreen(state, {}, {}, {}, {}, {}) } }
         rule.onNodeWithText("Избранные").performClick()
         rule.onNode(hasSetTextAction()).performTextInput("No matching node")
         rule.onNodeWithText("Сбросить фильтры списка").performClick()
@@ -201,7 +201,7 @@ class ServiceUiTest {
     @Test
     fun emptyFavoritesOffersAllNodes() {
         val node = LinkParser.parse("vless://test@favorites.example.test:443?security=tls#Available")!!
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             ServersScreen(UiState(nodes = listOf(node)), {}, {}, {}, {}, {})
         } }
         rule.onNodeWithText("Избранные").performClick()
@@ -217,7 +217,7 @@ class ServiceUiTest {
         val target = ServiceChecks.builtIn.first { it.kind == ServiceKind.CHATGPT }
         val state = mutableStateOf(UiState(nodes = listOf(node), settings = AppSettings(serviceChecksEnabled = true,
             checkedServices = setOf(ServiceKind.CHATGPT))))
-        rule.setContent { FarvaterTheme(dynamicColor = false) { ServersScreen(state.value, {}, {}, {}, {}, {}) } }
+        rule.setContent { ZefyTheme(dynamicColor = false) { ServersScreen(state.value, {}, {}, {}, {}, {}) } }
         rule.waitForIdle()
         val clockBefore = rule.mainClock.currentTime
         rule.runOnIdle {
@@ -242,7 +242,7 @@ class ServiceUiTest {
                 ServiceReason.PAGE, if (index == 3) now - ServiceChecks.TTL_MS else now)
         }.toMap()
         val state = UiState(nodes = nodes, settings = AppSettings(serviceChecksEnabled = true, checkedServices = setOf(ServiceKind.CHATGPT)), serviceChecks = checks)
-        rule.setContent { FarvaterTheme(dynamicColor = false) { ServersScreen(state, {}, {}, {}, {}, {}) } }
+        rule.setContent { ZefyTheme(dynamicColor = false) { ServersScreen(state, {}, {}, {}, {}, {}) } }
         rule.onNodeWithContentDescription("ChatGPT: страница ответила или получен ожидаемый код").assertExists()
         rule.onNodeWithText("Подходит для…").performClick()
         rule.onNodeWithText("ChatGPT").performClick()
