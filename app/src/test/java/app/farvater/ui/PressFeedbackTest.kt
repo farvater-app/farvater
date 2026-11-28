@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -8,7 +8,7 @@ import android.view.View
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import app.farvater.ui.ios.iosRowPress
+import app.zefy.ui.ios.iosRowPress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.testTag
@@ -28,14 +28,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UiStyle
-import app.farvater.ui.components.ConnectButton
-import app.farvater.ui.components.ColorOsConnect
-import app.farvater.ui.components.WinterHero
-import app.farvater.ui.components.ConnectMode
-import app.farvater.ui.components.WitchHero
-import app.farvater.ui.ios.ColorOsSwitch
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.UiStyle
+import app.zefy.ui.components.ConnectButton
+import app.zefy.ui.components.ColorOsConnect
+import app.zefy.ui.components.WinterHero
+import app.zefy.ui.components.ConnectMode
+import app.zefy.ui.components.WitchHero
+import app.zefy.ui.ios.ColorOsSwitch
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
