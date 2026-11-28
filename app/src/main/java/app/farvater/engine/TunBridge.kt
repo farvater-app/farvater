@@ -1,9 +1,9 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.R
-import app.farvater.data.LocalizedStateException
-import app.farvater.core.xray.LocalProxyAuth
-import app.farvater.core.xray.XrayConfigBuilder
+import app.zefy.R
+import app.zefy.data.LocalizedStateException
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.core.xray.XrayConfigBuilder
 import hev.sockstun.TProxyService
 
 object TunBridge {
