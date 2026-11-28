@@ -1,6 +1,6 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -38,18 +38,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.farvater.ui.components.AppLogo
-import app.farvater.BuildConfig
-import app.farvater.data.UpdateInfo
-import app.farvater.ui.UpdateStage
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
-import app.farvater.ui.ios.IosGrabber
-import app.farvater.ui.ios.IosProgressBar
-import app.farvater.ui.ios.SectionCorner
-import app.farvater.ui.ios.SheetCorner
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.ui.components.AppLogo
+import app.zefy.BuildConfig
+import app.zefy.data.UpdateInfo
+import app.zefy.ui.UpdateStage
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosGrabber
+import app.zefy.ui.ios.IosProgressBar
+import app.zefy.ui.ios.SectionCorner
+import app.zefy.ui.ios.SheetCorner
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 import kotlinx.coroutines.launch
 
 @Composable
@@ -58,7 +58,7 @@ fun UpdateSheet(info: UpdateInfo, stage: UpdateStage, onUpdate: () -> Unit, onLa
     val corner = SheetCorner
     val scope = rememberCoroutineScope()
     val slide = remember { Animatable(1f) }
-    val motion = if (Ios.shell) app.farvater.ui.components.shellSpring<Float>() else spring(dampingRatio = 0.88f, stiffness = 300f)
+    val motion = if (Ios.shell) app.zefy.ui.components.shellSpring<Float>() else spring(dampingRatio = 0.88f, stiffness = 300f)
     val exitMotion = if (Ios.shell) motion else spring<Float>(dampingRatio = 1f, stiffness = 520f)
     LaunchedEffect(Unit) { slide.animateTo(0f, motion) }
     val close: () -> Unit = {
@@ -102,7 +102,7 @@ fun UpdateSheet(info: UpdateInfo, stage: UpdateStage, onUpdate: () -> Unit, onLa
                     Modifier
                         .weight(1f, fill = false)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(app.farvater.ui.ios.sectionCorner()))
+                        .clip(RoundedCornerShape(app.zefy.ui.ios.sectionCorner()))
                         .background(c.cell)
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
