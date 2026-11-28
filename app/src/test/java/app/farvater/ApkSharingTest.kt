@@ -1,13 +1,13 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.ApkProvider
-import app.farvater.data.ApkSharing
-import app.farvater.data.LocalizedIOException
+import app.zefy.data.ApkProvider
+import app.zefy.data.ApkSharing
+import app.zefy.data.LocalizedIOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
