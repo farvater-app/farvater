@@ -115,7 +115,7 @@ data class DayTraffic(val day: Long = 0, val bytes: Long = 0)
 data class BackupNodes(val mode: String = "", val nodes: List<ProxyNode> = emptyList())
 
 class Prefs(context: Context) {
-    private val sp = context.getSharedPreferences("zefy", Context.MODE_PRIVATE)
+    private val sp = context.getSharedPreferences("farvater", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private val unreadable = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -333,7 +333,7 @@ class Prefs(context: Context) {
 
     @Volatile private var cachedHealth: Map<String, NodeCheck>? = null
 
-    private val health = context.getSharedPreferences("zefy_health", Context.MODE_PRIVATE)
+    private val health = context.getSharedPreferences("farvater_health", Context.MODE_PRIVATE)
 
     var nodeHealth: Map<String, NodeCheck>
         get() = cachedHealth ?: loadHealth().also { cachedHealth = it }
