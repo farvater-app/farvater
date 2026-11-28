@@ -84,14 +84,14 @@ jobs:
 
       - name: Тесты и release-сборка
         env:
-          UPDATE_REPO: ${{ github.repository }}
+          UPDATE_REPO: zefy-app/zefy
           FARVATER_KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
           FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
           FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
         run: >
           gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.farvater.ParserTest' :app:assembleRelease
-          "-PfarvaterVersion=$TAG"
-          "-PfarvaterUpdateRepo=$UPDATE_REPO"
+          "-PzefyVersion=$TAG"
+          "-PzefyUpdateRepo=$UPDATE_REPO"
 
       - name: Файлы релиза, update.json и отпечаток ключа
         run: |
@@ -99,7 +99,7 @@ jobs:
           mkdir dist
           for apk in app/build/outputs/apk/release/*.apk; do
             abi=$(basename "$apk" .apk | sed -E 's/^app-(.*)-release$/\1/')
-            cp "$apk" "dist/Farvater-${VERSION}-${abi}.apk"
+            cp "$apk" "dist/Zefy-${VERSION}-${abi}.apk"
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -1)apksigner
@@ -136,7 +136,7 @@ jobs:
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         if: ${{ !startsWith(github.ref_name, 'test/') }}
         with:
-          name: Фарватер ${{ env.TAG }}
+          name: Zefy ${{ env.TAG }}
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           body_path: dist/NOTES.md
