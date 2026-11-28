@@ -1,12 +1,12 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.BackupArchive
-import app.farvater.data.ProbeMethod
+import app.zefy.data.BackupArchive
+import app.zefy.data.ProbeMethod
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import app.farvater.data.Prefs
+import app.zefy.data.Prefs
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
