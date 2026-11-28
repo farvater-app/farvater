@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -24,10 +24,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.R
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSheet
-import app.farvater.ui.theme.Ios
+import app.zefy.R
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSheet
+import app.zefy.ui.theme.Ios
 
 object LegalDocs {
     const val TERMS = "terms.txt"
