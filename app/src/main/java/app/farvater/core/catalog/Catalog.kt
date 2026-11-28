@@ -1,7 +1,7 @@
-package app.farvater.core.catalog
+package app.zefy.core.catalog
 
-import app.farvater.R
-import app.farvater.core.model.SourceMode
+import app.zefy.R
+import app.zefy.core.model.SourceMode
 
 data class CatalogSource(
     val id: String,
