@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.zefy.core.parser.LinkParser
 import app.zefy.data.*
 import app.zefy.ui.screens.ServersScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -29,7 +29,7 @@ class NodeCardActionTest {
         val result = app.zefy.engine.TestResult(node.id, -1, app.zefy.engine.TestMethod.TCP,
             reason = app.zefy.engine.TestFailure.UNSUPPORTED, endpointOnly = true)
         val state = UiState(nodes = listOf(node), results = mapOf(node.id to result), settings = AppSettings(flatNodes = true, hideDead = true))
-        rule.setContent { FarvaterTheme { ServersScreen(state, {}, {}, {}, {}, {}) } }
+        rule.setContent { ZefyTheme { ServersScreen(state, {}, {}, {}, {}, {}) } }
         rule.onNodeWithText("UDP").performScrollTo().assertIsDisplayed()
     }
 
@@ -38,7 +38,7 @@ class NodeCardActionTest {
         val state = UiState(nodes = listOf(node), settings = AppSettings(flatNodes = true).rename(node, "Мой узел"),
             collapsedGroups = setOf(node.sourceId))
         var selected = ""
-        rule.setContent { FarvaterTheme {
+        rule.setContent { ZefyTheme {
             ServersScreen(state, { selected = it.raw }, {}, {}, {}, {})
         } }
         rule.onNodeWithText("Мой узел").performScrollTo().performTouchInput { click(center) }
@@ -54,7 +54,7 @@ class NodeCardActionTest {
             ServiceChecks.key("ANY", node.id, target) to ServiceCheck(ServiceVerdict.RESPONDED, ServiceReason.PAGE, System.currentTimeMillis())))
         var selected = 0
         var favorites = 0
-        rule.setContent { FarvaterTheme {
+        rule.setContent { ZefyTheme {
             ServersScreen(state, { selected++ }, {}, {}, {}, {}, onToggleFavorite = { favorites++ })
         } }
         val badge = rule.onNodeWithContentDescription("YouTube: страница ответила или получен ожидаемый код", useUnmergedTree = true)
@@ -73,7 +73,7 @@ class NodeCardActionTest {
             ServiceChecks.key("ANY", node.id, target) to ServiceCheck(ServiceVerdict.UNKNOWN, ServiceReason.TIMEOUT, System.currentTimeMillis())))
         var selected = 0
         var tested = false
-        rule.setContent { FarvaterTheme {
+        rule.setContent { ZefyTheme {
             ServersScreen(state, { selected++ }, {}, {}, {}, {}, onTestNode = { tested = true })
         } }
         val message = "Gemini: время ожидания ответа истекло"
