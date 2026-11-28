@@ -17,7 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.zefy.core.parser.LinkParser
 import app.zefy.ui.screens.HomeScreen
 import app.zefy.ui.screens.ServersScreen
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.vpn.Traffic
 import app.zefy.vpn.VpnState
 import org.junit.Assert.assertEquals
@@ -35,7 +35,7 @@ class AccessibilityExtrasTest {
     @Test fun groupAnnouncesStateAndChangesItAfterClick() {
         rule.setContent {
             var collapsed by remember { mutableStateOf(emptySet<String>()) }
-            FarvaterTheme(dynamicColor = false) {
+            ZefyTheme(dynamicColor = false) {
                 ServersScreen(state = UiState(nodes = listOf(node), collapsedGroups = collapsed), onSelect = {},
                     onTestAll = {}, onCancelTest = {}, onDeleteManual = {}, onCopied = {},
                     onToggleGroup = { collapsed = if (it in collapsed) collapsed - it else collapsed + it })
@@ -54,7 +54,7 @@ class AccessibilityExtrasTest {
 
     private fun connectionStatusLiveRegion(style: app.zefy.data.UiStyle) {
         rule.setContent {
-            FarvaterTheme(dynamicColor = false, style = style) {
+            ZefyTheme(dynamicColor = false, style = style) {
                 HomeScreen(state = UiState(nodes = listOf(node)), vpn = VpnState.Idle, traffic = { Traffic() }, history = { emptyList() },
                     onToggle = {}, onFindWorking = {}, onCancelTest = {}, onOpenServers = {})
             }
