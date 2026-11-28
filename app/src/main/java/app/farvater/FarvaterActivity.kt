@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.data.AppLanguages
+import app.zefy.data.AppLanguages
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -22,15 +22,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import app.farvater.data.AppIcons
-import app.farvater.data.ThemeMode
-import app.farvater.data.UiStyle
-import app.farvater.data.UpdateWorker
-import app.farvater.net.ImportLink
-import app.farvater.ui.MainViewModel
-import app.farvater.ui.FarvaterRoot
-import app.farvater.ui.UiEvent
-import app.farvater.ui.theme.ZefyTheme
+import app.zefy.data.AppIcons
+import app.zefy.data.ThemeMode
+import app.zefy.data.UiStyle
+import app.zefy.data.UpdateWorker
+import app.zefy.net.ImportLink
+import app.zefy.ui.MainViewModel
+import app.zefy.ui.FarvaterRoot
+import app.zefy.ui.UiEvent
+import app.zefy.ui.theme.ZefyTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -86,7 +86,7 @@ class FarvaterActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.events.collect { event ->
                     when (event) {
-                        UiEvent.ApplyBackupLanguage -> app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity)
+                        UiEvent.ApplyBackupLanguage -> app.zefy.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity)
                         is UiEvent.RequestVpnPermission -> vpnPermission.launch(event.intent)
                         is UiEvent.StartActivity -> runCatching { startActivity(event.intent) }
                     }
@@ -123,7 +123,7 @@ class FarvaterActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        lifecycleScope.launch { app.farvater.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity) }
+        lifecycleScope.launch { app.zefy.data.AppLanguages.applyBackupLanguage(this@FarvaterActivity) }
         if (ready) vm.onForeground()
     }
 
