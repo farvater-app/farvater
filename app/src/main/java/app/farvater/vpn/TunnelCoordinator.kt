@@ -1,9 +1,9 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
-import app.farvater.core.xray.LocalProxyAuth
+import app.zefy.core.xray.LocalProxyAuth
 import android.os.IBinder
-import app.farvater.data.localizedString
-import app.farvater.data.AppLanguages
+import app.zefy.data.localizedString
+import app.zefy.data.AppLanguages
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -20,34 +20,34 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
-import app.farvater.App
-import app.farvater.FarvaterActivity
-import app.farvater.data.notificationIcon
-import app.farvater.R
-import app.farvater.data.effectiveBypassApps
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.data.UpdateWorker
-import app.farvater.engine.DohProbe
-import app.farvater.engine.BackupCooldowns
-import app.farvater.engine.ProbeNetwork
-import app.farvater.engine.AutomaticContext
-import app.farvater.data.GalsPolicy
-import app.farvater.data.Prefs
-import app.farvater.engine.GalsMonitor
-import app.farvater.engine.GalsProbe
-import app.farvater.engine.ProbeLane
-import app.farvater.engine.AutomaticReason
-import app.farvater.engine.Failover
-import app.farvater.engine.ModeStep
-import app.farvater.engine.ModeSwitch
-import app.farvater.engine.NetModeDetector
-import app.farvater.engine.NodeTester
-import app.farvater.engine.TunBridge
-import app.farvater.ui.formatBytes
-import app.farvater.ui.formatSpeed
+import app.zefy.App
+import app.zefy.FarvaterActivity
+import app.zefy.data.notificationIcon
+import app.zefy.R
+import app.zefy.data.effectiveBypassApps
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.data.UpdateWorker
+import app.zefy.engine.DohProbe
+import app.zefy.engine.BackupCooldowns
+import app.zefy.engine.ProbeNetwork
+import app.zefy.engine.AutomaticContext
+import app.zefy.data.GalsPolicy
+import app.zefy.data.Prefs
+import app.zefy.engine.GalsMonitor
+import app.zefy.engine.GalsProbe
+import app.zefy.engine.ProbeLane
+import app.zefy.engine.AutomaticReason
+import app.zefy.engine.Failover
+import app.zefy.engine.ModeStep
+import app.zefy.engine.ModeSwitch
+import app.zefy.engine.NetModeDetector
+import app.zefy.engine.NodeTester
+import app.zefy.engine.TunBridge
+import app.zefy.ui.formatBytes
+import app.zefy.ui.formatSpeed
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,18 +75,18 @@ class TunnelCoordinator : android.app.Service() {
     }
 
     companion object {
-        const val ACTION_START = "app.farvater.action.START"
-        const val ACTION_STOP = "app.farvater.action.STOP"
-        const val EXTRA_RESTART = "app.farvater.extra.RESTART"
-        const val EXTRA_CHECK_MODE = "app.farvater.extra.CHECK_MODE"
-        private const val ACTION_CHECK_MODE = "app.farvater.action.CHECK_MODE"
+        const val ACTION_START = "app.zefy.action.START"
+        const val ACTION_STOP = "app.zefy.action.STOP"
+        const val EXTRA_RESTART = "app.zefy.extra.RESTART"
+        const val EXTRA_CHECK_MODE = "app.zefy.extra.CHECK_MODE"
+        private const val ACTION_CHECK_MODE = "app.zefy.action.CHECK_MODE"
         internal const val EXTRA_GRANT = "automation-grant"
         @Volatile private var instance = java.lang.ref.WeakReference<TunnelCoordinator>(null)
         fun lockdownStatus(): Boolean? = if (Build.VERSION.SDK_INT >= 29) instance.get()?.policy()?.let { it and 2 != 0 } else null
 
         private fun externalAllowed(context: Context, active: Boolean): Boolean {
             if (active) return App.prefs.lastNode != null && VpnService.prepare(context) == null &&
-                App.prefs.settings.acceptedLegalVersion >= app.farvater.data.LEGAL_VERSION
+                App.prefs.settings.acceptedLegalVersion >= app.zefy.data.LEGAL_VERSION
             val service = instance.get()
             return Build.VERSION.SDK_INT < 29 || service == null || service.policy() == 0
         }
@@ -107,9 +107,9 @@ class TunnelCoordinator : android.app.Service() {
             return true
         }
 
-        private const val EXTRA_MODE = "app.farvater.extra.MODE"
-        private const val EXTRA_AUTOMATIC = "app.farvater.extra.AUTOMATIC"
-        private const val EXTRA_REQUEST = "app.farvater.extra.REQUEST"
+        private const val EXTRA_MODE = "app.zefy.extra.MODE"
+        private const val EXTRA_AUTOMATIC = "app.zefy.extra.AUTOMATIC"
+        private const val EXTRA_REQUEST = "app.zefy.extra.REQUEST"
         const val CHANNEL = "vpn"
         internal const val NOTIFICATION_ID = 7
         private const val PROBE_EVERY = 60
@@ -452,7 +452,7 @@ class TunnelCoordinator : android.app.Service() {
         val config = try {
             XrayConfigBuilder.build(
                 node, settings.directRuServices, account = credentials,
-                probePort = app.farvater.core.xray.LocalProxyAuth.probePort,
+                probePort = app.zefy.core.xray.LocalProxyAuth.probePort,
                 encryptedDns = settings.encryptedDns,
                 automaticRoutes = settings.automaticRoutes,
                 routeRules = settings.routeRules,
@@ -463,7 +463,7 @@ class TunnelCoordinator : android.app.Service() {
         }
         val remote = endpoint ?: return abort(localizedString(R.string.vpn_interface_failed))
         engineEndpoint = remote
-        val error = runCatching { app.farvater.engine.CorePayload.send(config, remote::startCore) }
+        val error = runCatching { app.zefy.engine.CorePayload.send(config, remote::startCore) }
             .getOrDefault(R.string.vpn_interface_failed)
         if (error != 0) return abort(localizedString(R.string.xray_start_failed, localizedString(error)))
         if (cancelled()) return
