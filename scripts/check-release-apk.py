@@ -56,15 +56,15 @@ def check(apk, build_tools):
             classes.update(dex_classes(dump))
     contracts = {
         "androidx/work/impl/WorkDatabase_Impl": [("<init>", "()V")],
-        "app/farvater/data/UpdateWorker": [("<init>", "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")],
+        "app/zefy/data/UpdateWorker": [("<init>", "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")],
         "go/Seq": [("setContext", "(Landroid/content/Context;)V")],
         "libv2ray/Libv2ray": [("configureMobileRuntime", "(JZ)V")],
         "hev/sockstun/TProxyService": [("TProxyStartServiceFromConfig", "([BI)Z"),
             ("TProxyStopService", "()Z"), ("TProxyGetStats", "()[J")],
     }
-    for component in ("App", "FarvaterActivity", "vpn/ToggleActivity", "vpn/FarvaterVpnService",
+    for component in ("App", "ZefyActivity", "vpn/ToggleActivity", "vpn/ZefyVpnService",
                       "vpn/TunnelCoordinator", "engine/ProbeProvider", "vpn/AutomationReceiver", "vpn/QsTileService", "vpn/NodeCheckService", "vpn/VpnWidget", "vpn/BootReceiver", "data/ApkProvider"):
-        contracts["app/farvater/" + component] = [("<init>", "()V")]
+        contracts["app/zefy/" + component] = [("<init>", "()V")]
     for name, methods in contracts.items():
         present = classes.get(f"L{name};", [])
         for method, signature in methods:
