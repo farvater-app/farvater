@@ -1,14 +1,14 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import app.farvater.engine.TestFailure
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.ui.components.DelayLabel
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.engine.TestFailure
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.ui.components.DelayLabel
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
