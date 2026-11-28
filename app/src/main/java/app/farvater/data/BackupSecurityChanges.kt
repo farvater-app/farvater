@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 data class BackupSecurityChanges(
     val routes: List<RouteRule>? = null,
