@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -22,16 +22,16 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.DayTraffic
-import app.farvater.data.TrafficHistory
-import app.farvater.ui.formatBytes
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.R
+import app.zefy.data.DayTraffic
+import app.zefy.data.TrafficHistory
+import app.zefy.ui.formatBytes
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
