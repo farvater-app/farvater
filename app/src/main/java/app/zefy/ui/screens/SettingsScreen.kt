@@ -287,7 +287,7 @@ fun SettingsScreen(
 
 private const val Divider = 59
 private const val StyleDivider = 100
-private const val ChannelUrl = "https://t.me/farvater_app"
+private const val ChannelUrl = "https://t.me/zefy_app"
 
 @Composable
 private fun SettingsRoot(
