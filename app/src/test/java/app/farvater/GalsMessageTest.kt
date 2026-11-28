@@ -1,4 +1,4 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.content.res.Configuration
