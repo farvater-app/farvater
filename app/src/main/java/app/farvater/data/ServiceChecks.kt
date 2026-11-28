@@ -1,6 +1,6 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.net.SafeHttp
+import app.zefy.net.SafeHttp
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl
 import java.net.InetAddress
