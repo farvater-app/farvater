@@ -50,7 +50,7 @@
     <string name="import_reality_key">REALITY: отсутствует публичный ключ</string>
     <string name="import_hysteria_obfs">Hysteria2: способ обфускации не поддерживается</string>
     <string name="import_rejected">Узлы не добавлены: %1$s. Запросите у поставщика совместимую ссылку.</string>
-    <string name="app_name">"Фарватер"</string>
+    <string name="app_name">Zefy</string>
     <string name="widget_description">"Включает и выключает VPN одним нажатием"</string>
     <string name="style_witch">"Ведьмин кот"</string>
     <string name="style_witch_description">"Ночная сцена с луной, котом на метле и котлом для подключения"</string>
