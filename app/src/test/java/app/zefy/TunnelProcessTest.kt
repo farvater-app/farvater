@@ -5,7 +5,7 @@ import android.content.ComponentName
 import android.net.VpnService
 import androidx.test.core.app.ApplicationProvider
 import app.zefy.vpn.TunnelCoordinator
-import app.zefy.vpn.FarvaterVpnService
+import app.zefy.vpn.ZefyVpnService
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,7 +65,7 @@ class TunnelProcessTest {
         val bind = android.content.Intent(app, TunnelCoordinator::class.java)
         val shadow = org.robolectric.Shadows.shadowOf(app)
         shadow.setComponentNameAndServiceForBindServiceForIntent(bind, bind.component!!, control)
-        val service = org.robolectric.Robolectric.buildService(FarvaterVpnService::class.java).create()
+        val service = org.robolectric.Robolectric.buildService(ZefyVpnService::class.java).create()
         try {
             val vpn = service.get()
             val main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
@@ -114,10 +114,10 @@ class TunnelProcessTest {
 
     @Test fun androidStartsTheVpnInItsOwnPrivateProcess() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val service = app.packageManager.getServiceInfo(ComponentName(app, FarvaterVpnService::class.java), 0)
+        val service = app.packageManager.getServiceInfo(ComponentName(app, ZefyVpnService::class.java), 0)
         assertEquals(app.packageName + ":vpn", service.processName)
         assertEquals("android.permission.BIND_VPN_SERVICE", service.permission)
         assertFalse(service.exported)
-        assertTrue(VpnService::class.java.isAssignableFrom(FarvaterVpnService::class.java))
+        assertTrue(VpnService::class.java.isAssignableFrom(ZefyVpnService::class.java))
     }
 }
