@@ -1,4 +1,4 @@
-package app.farvater.core.catalog
+package app.zefy.core.catalog
 
 object RuApps {
     val packages: Set<String> = setOf(
