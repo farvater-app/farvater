@@ -1,7 +1,7 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.ProxyNode
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.ProxyNode
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -21,7 +21,7 @@ data class Traffic(
     val today: Long = 0,
 )
 
-data class VpnRequest(val id: Long, val active: Boolean, val automatic: app.farvater.engine.AutomaticContext? = null)
+data class VpnRequest(val id: Long, val active: Boolean, val automatic: app.zefy.engine.AutomaticContext? = null)
 
 object VpnBus {
     const val STALL_CHECKS = 3
