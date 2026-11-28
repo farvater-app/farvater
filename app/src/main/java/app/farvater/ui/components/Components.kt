@@ -1,8 +1,8 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.theme.localizedFont
+import app.zefy.ui.theme.localizedFont
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -31,15 +31,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.core.model.ProxyNode
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.engine.TestFailure
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.NothingDot
-import app.farvater.ui.theme.NothingLabel
-import app.farvater.ui.theme.Numeric
+import app.zefy.core.model.ProxyNode
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.engine.TestFailure
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.NothingDot
+import app.zefy.ui.theme.NothingLabel
+import app.zefy.ui.theme.Numeric
 
 @Composable
 fun delayColor(result: TestResult?): Color {
