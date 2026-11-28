@@ -1,60 +1,60 @@
-package app.farvater.ui
+package app.zefy.ui
 
-import app.farvater.data.userMessage
-import app.farvater.R
-import app.farvater.data.localizedString
-import app.farvater.data.importReason
-import app.farvater.data.importReasons
+import app.zefy.data.userMessage
+import app.zefy.R
+import app.zefy.data.localizedString
+import app.zefy.data.importReason
+import app.zefy.data.importReasons
 import android.app.Application
 import android.content.Intent
 import android.net.VpnService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.farvater.App
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.SourceMode
-import app.farvater.core.model.onePerEndpoint
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.core.parser.SubscriptionLimitException
-import app.farvater.core.parser.Usage
-import app.farvater.data.ProbeMethod
-import app.farvater.data.AppSettings
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceTarget
-import app.farvater.data.ServiceKind
-import app.farvater.data.BackupNodes
-import app.farvater.data.GalsPolicy
-import app.farvater.data.LEGAL_VERSION
-import app.farvater.data.NodeCheck
-import app.farvater.data.NodeHealth
-import app.farvater.data.SourceConfig
-import app.farvater.data.SourceSnapshot
-import app.farvater.data.UpdateInfo
-import app.farvater.data.UserSource
-import app.farvater.engine.Failover
-import app.farvater.engine.ProbeNetwork
-import app.farvater.engine.AutomaticContext
-import app.farvater.engine.AutomaticNodes
-import app.farvater.engine.GalsProbe
-import app.farvater.engine.PathResult
-import app.farvater.data.GalsStrategy
-import app.farvater.data.ServiceVerdict
-import app.farvater.engine.GalsPlan
-import app.farvater.engine.NetModeDetector
-import app.farvater.engine.NodeTester
-import app.farvater.engine.NodeCheckCoordinator
-import app.farvater.engine.NodeCheckFailure
-import app.farvater.engine.Pathfinder
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.net.SafeHttp
-import app.farvater.vpn.TunnelCoordinator
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.App
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.SourceMode
+import app.zefy.core.model.onePerEndpoint
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.Usage
+import app.zefy.data.ProbeMethod
+import app.zefy.data.AppSettings
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceTarget
+import app.zefy.data.ServiceKind
+import app.zefy.data.BackupNodes
+import app.zefy.data.GalsPolicy
+import app.zefy.data.LEGAL_VERSION
+import app.zefy.data.NodeCheck
+import app.zefy.data.NodeHealth
+import app.zefy.data.SourceConfig
+import app.zefy.data.SourceSnapshot
+import app.zefy.data.UpdateInfo
+import app.zefy.data.UserSource
+import app.zefy.engine.Failover
+import app.zefy.engine.ProbeNetwork
+import app.zefy.engine.AutomaticContext
+import app.zefy.engine.AutomaticNodes
+import app.zefy.engine.GalsProbe
+import app.zefy.engine.PathResult
+import app.zefy.data.GalsStrategy
+import app.zefy.data.ServiceVerdict
+import app.zefy.engine.GalsPlan
+import app.zefy.engine.NetModeDetector
+import app.zefy.engine.NodeTester
+import app.zefy.engine.NodeCheckCoordinator
+import app.zefy.engine.NodeCheckFailure
+import app.zefy.engine.Pathfinder
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.net.SafeHttp
+import app.zefy.vpn.TunnelCoordinator
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -135,11 +135,11 @@ data class UiState(
     val deadPrompt: ProxyNode? = null,
     val checking: Set<String> = emptySet(),
     val collapsedGroups: Set<String> = emptySet(),
-    val trafficHistory: List<app.farvater.data.DayTraffic> = emptyList(),
+    val trafficHistory: List<app.zefy.data.DayTraffic> = emptyList(),
     val backupBusy: Boolean = false,
     val backupPreview: Pair<Int, Int>? = null,
-    val backupSecurityChanges: app.farvater.data.BackupSecurityChanges = app.farvater.data.BackupSecurityChanges(),
-    val serviceChecks: Map<String, app.farvater.data.ServiceCheck> = emptyMap(),
+    val backupSecurityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges(),
+    val serviceChecks: Map<String, app.zefy.data.ServiceCheck> = emptyMap(),
     val serviceChecking: Boolean = false,
 ) {
     val selectedNode: ProxyNode?
@@ -676,7 +676,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         null
     }
 
-    private var backupArchive: app.farvater.data.BackupArchive? = null
+    private var backupArchive: app.zefy.data.BackupArchive? = null
 
     fun writeBackup(uri: android.net.Uri) {
         if (_state.value.backupBusy) return
@@ -687,11 +687,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val application = getApplication<Application>()
                     val encoded = synchronized(repo) {
                         synchronized(selectionLock) {
-                            app.farvater.data.BackupArchive.create(prefs, repo.manualForBackup(),
-                                app.farvater.data.AppLanguages.selected(application)).encode().toByteArray(Charsets.UTF_8)
+                            app.zefy.data.BackupArchive.create(prefs, repo.manualForBackup(),
+                                app.zefy.data.AppLanguages.selected(application)).encode().toByteArray(Charsets.UTF_8)
                         }
                     }
-                    require(encoded.size <= app.farvater.data.BackupArchive.MAX_BYTES)
+                    require(encoded.size <= app.zefy.data.BackupArchive.MAX_BYTES)
                     application.contentResolver.openOutputStream(uri, "wt")?.use { it.write(encoded) } ?: throw java.io.IOException()
                 }
                 toast(messageText(R.string.backup_exported))
@@ -713,7 +713,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val archive = withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.openInputStream(uri)?.use {
-                        app.farvater.data.BackupArchive.read(it)
+                        app.zefy.data.BackupArchive.read(it)
                     } ?: throw java.io.IOException()
                 }
                 backupArchive = archive
@@ -731,7 +731,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dismissBackup() {
         backupArchive = null
-        _state.update { it.copy(backupPreview = null, backupSecurityChanges = app.farvater.data.BackupSecurityChanges()) }
+        _state.update { it.copy(backupPreview = null, backupSecurityChanges = app.zefy.data.BackupSecurityChanges()) }
     }
 
     fun restoreBackup(includeSecuritySettings: Boolean = false) {
@@ -765,7 +765,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update { it.copy(settings = prefs.settings, selectedId = null, savedNode = null,
                         results = emptyMap(), collapsedGroups = emptySet()) }
                     rebuild()
-                    app.farvater.data.UpdateWorker.schedule(getApplication())
+                    app.zefy.data.UpdateWorker.schedule(getApplication())
                     _events.tryEmit(UiEvent.ApplyBackupLanguage)
                     toast(messageText(R.string.backup_restored))
                 }
@@ -865,7 +865,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val result = NodeCheckCoordinator.state.value.results[node.id]?.takeIf { it.at >= started } ?: return@launch
             val name = splitFlag(prefs.settings.nodeLabel(node)).second
             toast(when {
-                result.reason == app.farvater.engine.TestFailure.UNSUPPORTED -> messageText(R.string.probe_unsupported)
+                result.reason == app.zefy.engine.TestFailure.UNSUPPORTED -> messageText(R.string.probe_unsupported)
                 result.method == TestMethod.TCP && result.alive -> messageText(R.string.latency_tcp, result.delayMs)
                 !result.evaluated -> messageText(R.string.node_test_incomplete)
                 result.alive -> messageText(R.string.node_test_alive, name, result.delayMs)
@@ -1234,7 +1234,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun testOne(node: ProxyNode): TestResult {
         val url = prefs.settings.testUrl
         val vpn = VpnBus.state.value
-        return if (vpn is VpnState.Connected && vpn.node.id == node.id) app.farvater.engine.LiveNodeCheck.measure(node, url)
+        return if (vpn is VpnState.Connected && vpn.node.id == node.id) app.zefy.engine.LiveNodeCheck.measure(node, url)
             else NodeTester.testAll(listOf(node), url, 1, prefs.nodeProfiles).first()
     }
 
@@ -1540,7 +1540,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         fun hiddenNote(snap: SourceSnapshot?): String? {
             snap ?: return null
             val parts = buildList {
-                snap.nodes.count { hideInsecure(it) }.takeIf { it > 0 }?.let { add(app.farvater.data.AppLanguages.wrap(getApplication<Application>()).resources.getQuantityString(R.plurals.unsafe_nodes_count, it, it)) }
+                snap.nodes.count { hideInsecure(it) }.takeIf { it > 0 }?.let { add(app.zefy.data.AppLanguages.wrap(getApplication<Application>()).resources.getQuantityString(R.plurals.unsafe_nodes_count, it, it)) }
                 snap.skipped.forEach { (reason, n) -> add("$n ${getApplication<Application>().importReason(reason)}") }
             }
             return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
@@ -1630,7 +1630,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun shortHash(s: String) =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).take(5).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
 
-    private fun hostOf(url: String) = app.farvater.net.ImportLink.endpoint(url) ?: messageText(R.string.subscription_title)
+    private fun hostOf(url: String) = app.zefy.net.ImportLink.endpoint(url) ?: messageText(R.string.subscription_title)
 
     companion object {
         @Volatile private var cachedResultsMode: String? = null
@@ -1648,7 +1648,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val PATH_CANDIDATES = 8
         private const val SCOUT_MS = 300L
 
-        private val selectionLock = app.farvater.data.Prefs.selectionLock
+        private val selectionLock = app.zefy.data.Prefs.selectionLock
         private val rebuildVersion = MutableStateFlow(0L)
         private val cachedResults = MutableStateFlow<Map<String, TestResult>>(emptyMap())
         @Volatile private var cachedState: UiState? = null
