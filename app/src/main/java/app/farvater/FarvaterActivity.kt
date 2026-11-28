@@ -141,7 +141,7 @@ class FarvaterActivity : ComponentActivity() {
     private fun handleDeepLink(intent: Intent?) {
         if (intent?.getBooleanExtra(UpdateWorker.EXTRA_OPEN_UPDATE, false) == true) vm.openUpdate()
         val uri = intent?.data ?: return
-        if (uri.scheme == "farvater" && uri.host == "import") {
+        if (uri.scheme in setOf("zefy", "farvater") && uri.host == "import") {
             val link = runCatching { uri.getQueryParameter("url") }.getOrNull()
             ImportLink.sanitize(link)?.let(vm::requestImport) ?: vm.rejectImport()
         }
