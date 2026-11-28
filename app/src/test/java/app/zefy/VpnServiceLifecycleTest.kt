@@ -24,7 +24,7 @@ import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 import app.zefy.engine.TunBridge
 import app.zefy.engine.XrayEngine
-import app.zefy.vpn.FarvaterVpnService
+import app.zefy.vpn.ZefyVpnService
 import app.zefy.vpn.TunnelCoordinator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -52,7 +52,7 @@ import kotlin.concurrent.thread
     instrumentedPackages = ["app.zefy.engine.XrayEngine", "app.zefy.engine.TunBridge", "app.zefy.engine.NodeTester", "app.zefy.data.Prefs"] , qualifiers = "ru")
 class VpnServiceLifecycleTest {
     private lateinit var service: TunnelCoordinator
-    private lateinit var platformVpn: app.zefy.vpn.FarvaterVpnService
+    private lateinit var platformVpn: app.zefy.vpn.ZefyVpnService
     private val finishedStarts = mutableListOf<Int>()
     private lateinit var queue: QueueDispatcher
     private lateinit var scope: CoroutineScope
@@ -67,7 +67,7 @@ class VpnServiceLifecycleTest {
         val bindIntent = Intent(app, TunnelCoordinator::class.java)
         org.robolectric.Shadows.shadowOf(app).setComponentNameAndServiceForBindServiceForIntent(
             bindIntent, bindIntent.component!!, service.onBind(bindIntent))
-        platformVpn = Robolectric.buildService(FarvaterVpnService::class.java).create().get()
+        platformVpn = Robolectric.buildService(ZefyVpnService::class.java).create().get()
         // Robolectric records the coordinator binding in the queue used for service starts.
         assertEquals(bindIntent.component, org.robolectric.Shadows.shadowOf(app).nextStartedService?.component)
         val platform = platformVpn.endpoint
@@ -258,7 +258,7 @@ class VpnServiceLifecycleTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val launch = Intent(android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES).setPackage(app.packageName)
         val match = app.packageManager.resolveActivity(launch, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
-        assertEquals(FarvaterActivity::class.java.name, match?.activityInfo?.name)
+        assertEquals(ZefyActivity::class.java.name, match?.activityInfo?.name)
     }
 
     @Test fun automaticStartCannotReplaceAPendingStop() {
@@ -432,7 +432,7 @@ class VpnServiceLifecycleTest {
         tile.onClick()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         assertNull(shadow.nextStartedService)
-        assertEquals(FarvaterActivity::class.java.name, shadow.nextStartedActivity.component?.className)
+        assertEquals(ZefyActivity::class.java.name, shadow.nextStartedActivity.component?.className)
         assertEquals(tile.getString(R.string.choose_node_first), org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
     }
 
@@ -444,7 +444,7 @@ class VpnServiceLifecycleTest {
         tile.onClick()
         val shadow = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
         assertNull(shadow.nextStartedService)
-        assertEquals(FarvaterActivity::class.java.name, shadow.nextStartedActivity.component?.className)
+        assertEquals(ZefyActivity::class.java.name, shadow.nextStartedActivity.component?.className)
     }
 
     @Config(sdk = [28, 34])
