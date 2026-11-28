@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -27,8 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.components.shellSpring
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.components.shellSpring
+import app.zefy.ui.theme.Ios
 
 @Composable
 internal fun ShellFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostState, content: @Composable (PaddingValues) -> Unit) {
