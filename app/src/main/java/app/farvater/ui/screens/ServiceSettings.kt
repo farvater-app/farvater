@@ -1,12 +1,12 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalConfiguration
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -19,17 +19,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.AppSettings
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceKind
-import app.farvater.ui.ios.IosAlert
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosTextField
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.R
+import app.zefy.data.AppSettings
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceKind
+import app.zefy.ui.ios.IosAlert
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosTextField
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 
 @Composable
 fun serviceName(kind: ServiceKind): String = stringResource(when (kind) {
