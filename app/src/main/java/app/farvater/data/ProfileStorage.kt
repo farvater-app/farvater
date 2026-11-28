@@ -1,8 +1,8 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.SharedPreferences
 import android.util.Base64
-import app.farvater.storage.ProfileCipher
+import app.zefy.storage.ProfileCipher
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
