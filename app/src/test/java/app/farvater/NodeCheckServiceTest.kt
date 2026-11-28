@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.data.ProfileStorage
+import app.zefy.data.ProfileStorage
 import android.app.Application
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -12,33 +12,33 @@ import android.os.Looper
 import android.os.PowerManager
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.NodeHealth
-import app.farvater.data.ServiceCheck
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceKind
-import app.farvater.data.ServiceReason
-import app.farvater.data.ServiceTarget
-import app.farvater.data.ServiceVerdict
-import app.farvater.engine.NodeCheckCoordinator
-import app.farvater.engine.NodeCheckFailure
-import app.farvater.engine.NodeCheckWork
-import app.farvater.engine.NodeTester
-import app.farvater.engine.ServiceProbe
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.engine.TestFailure
-import app.farvater.data.UserSource
-import app.farvater.data.ProbeMethod
-import app.farvater.data.FullNodeCheck
-import app.farvater.ui.MainViewModel
-import app.farvater.ui.UiState
-import app.farvater.vpn.NodeCheckService
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.NodeHealth
+import app.zefy.data.ServiceCheck
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceKind
+import app.zefy.data.ServiceReason
+import app.zefy.data.ServiceTarget
+import app.zefy.data.ServiceVerdict
+import app.zefy.engine.NodeCheckCoordinator
+import app.zefy.engine.NodeCheckFailure
+import app.zefy.engine.NodeCheckWork
+import app.zefy.engine.NodeTester
+import app.zefy.engine.ServiceProbe
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.engine.TestFailure
+import app.zefy.data.UserSource
+import app.zefy.data.ProbeMethod
+import app.zefy.data.FullNodeCheck
+import app.zefy.ui.MainViewModel
+import app.zefy.ui.UiState
+import app.zefy.vpn.NodeCheckService
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +70,7 @@ import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, qualifiers = "ru",
     shadows = [NodeCheckServiceTest.Nodes::class, NodeCheckServiceTest.Services::class],
-    instrumentedPackages = ["app.farvater.engine.NodeTester", "app.farvater.engine.ServiceProbe"])
+    instrumentedPackages = ["app.zefy.engine.NodeTester", "app.zefy.engine.ServiceProbe"])
 class NodeCheckServiceTest {
     private lateinit var app: Application
     private val models = mutableListOf<MainViewModel>()
@@ -179,7 +179,7 @@ class NodeCheckServiceTest {
     @Test
     fun repeatedPartialHttpsChecksReachTheEndOfTheSubscription() {
         val list = nodes + LinkParser.parse("vless://test@third.example.test:443?security=tls#Third")!!
-        fun begin(settings: app.farvater.data.AppSettings) = NodeCheckCoordinator.testAll(
+        fun begin(settings: app.zefy.data.AppSettings) = NodeCheckCoordinator.testAll(
             app, list, settings, "BLACK", connected = null, exempt = emptySet(), allowServices = false, fullScope = false,
         )!!.also { NodeCheckCoordinator.ready(NodeCheckCoordinator.state.value.session) }
         val settings = App.prefs.settings.copy(probeMethod = ProbeMethod.HTTPS)
