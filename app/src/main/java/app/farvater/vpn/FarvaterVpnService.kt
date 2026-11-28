@@ -22,7 +22,7 @@ import app.farvater.engine.TunBridge
 import app.farvater.engine.XrayEngine
 import java.util.concurrent.Executors
 
-class ZefyVpnService : VpnService() {
+class FarvaterVpnService : VpnService() {
     private val main = Handler(Looper.getMainLooper())
     private class Command(val intent: Intent?, val id: Int) {
         var acknowledged = false
