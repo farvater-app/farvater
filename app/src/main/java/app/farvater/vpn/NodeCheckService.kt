@@ -1,4 +1,4 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,14 +10,14 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import app.farvater.FarvaterActivity
-import app.farvater.App
-import app.farvater.data.notificationIcon
-import app.farvater.R
-import app.farvater.data.localizedString
-import app.farvater.engine.NodeCheckCoordinator
-import app.farvater.engine.NodeCheckFailure
-import app.farvater.engine.NodeCheckWork
+import app.zefy.FarvaterActivity
+import app.zefy.App
+import app.zefy.data.notificationIcon
+import app.zefy.R
+import app.zefy.data.localizedString
+import app.zefy.engine.NodeCheckCoordinator
+import app.zefy.engine.NodeCheckFailure
+import app.zefy.engine.NodeCheckWork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -126,7 +126,7 @@ class NodeCheckService : Service() {
 
     companion object {
         const val EXTRA_SESSION = "check_session"
-        const val ACTION_STOP = "app.farvater.action.STOP_CHECK"
+        const val ACTION_STOP = "app.zefy.action.STOP_CHECK"
         private const val CHANNEL = "node_checks"
         private const val NOTIFICATION_ID = 20
     }
