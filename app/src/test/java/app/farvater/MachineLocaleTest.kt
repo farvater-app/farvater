@@ -1,9 +1,9 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.engine.TunBridge
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.engine.TunBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
