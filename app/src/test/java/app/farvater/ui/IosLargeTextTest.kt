@@ -9,7 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import app.zefy.data.UiStyle
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class IosLargeTextTest {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)
             ) {
-                FarvaterTheme(style = UiStyle.IOS) {
+                ZefyTheme(style = UiStyle.IOS) {
                     androidx.compose.foundation.layout.Column {
                         app.zefy.ui.ios.IosSearchField("", {}, hint)
                         app.zefy.ui.ios.IosSegmented(labels, selected.value, { selected.value = it })
@@ -62,7 +62,7 @@ class IosLargeTextTest {
         RuntimeEnvironment.setFontScale(2f)
         val selected = mutableStateOf(Tab.Home)
         try {
-            rule.setContent { FarvaterTheme(style = UiStyle.IOS) {
+            rule.setContent { ZefyTheme(style = UiStyle.IOS) {
                 FarvaterFrame(selected.value, { selected.value = it }) {}
             } }
             listOf("Фарватер", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
