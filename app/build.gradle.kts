@@ -18,18 +18,18 @@ val signingProps = Properties().apply {
 }
 
 android {
-    namespace = "app.farvater"
+    namespace = "app.zefy"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.farvater"
+        applicationId = "app.zefy"
         minSdk = 26
         targetSdk = 35
         val tagVersion = (findProperty("farvaterVersion") as String?)?.removePrefix("v")
         versionName = tagVersion ?: "1.0.0"
         versionCode = tagVersion?.split('.', '-')?.let { p -> p[0].toInt() * 10000 + p[1].toInt() * 100 + p[2].toInt() - if (p.size > 3) 1 else 0 } ?: 1
         buildConfigField("String", "XRAY_CORE_VERSION", "\"" + nativeVersions["xrayCore"] + "\"")
-        buildConfigField("String", "UPDATE_REPO", "\"${findProperty("farvaterUpdateRepo") ?: "farvater-app/farvater"}\"")
+        buildConfigField("String", "UPDATE_REPO", "\"${findProperty("zefyUpdateRepo") ?: findProperty("farvaterUpdateRepo") ?: "zefy-app/zefy"}\"")
     }
 
     signingConfigs {
@@ -158,5 +158,5 @@ androidComponents {
 }
 
 tasks.withType<Test>().configureEach {
-    systemProperty("farvater.screenshotDir", layout.buildDirectory.dir("outputs/roborazzi").get().asFile.absolutePath)
+    systemProperty("zefy.screenshotDir", layout.buildDirectory.dir("outputs/roborazzi").get().asFile.absolutePath)
 }
