@@ -1,8 +1,8 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.engine.TestFailure
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.engine.TestFailure
 import kotlinx.serialization.Serializable
 
 @Serializable
