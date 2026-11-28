@@ -1,14 +1,14 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.stateDescription
-import app.farvater.ui.components.rememberReduceMotion
+import app.zefy.ui.components.rememberReduceMotion
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -76,36 +76,36 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.ProxyNode
-import app.farvater.engine.TestResult
-import app.farvater.ui.LocalBottomInset
-import app.farvater.ui.UiState
-import app.farvater.ui.components.DelayLabel
-import app.farvater.ui.components.NodeAvatar
-import app.farvater.ui.components.nodeSummary
-import app.farvater.ui.ios.EdgeHaptics
-import app.farvater.ui.ios.IosActionPanel
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosButtonStyle
-import app.farvater.ui.ios.IosCircleButton
-import app.farvater.ui.ios.IosCompactBar
-import app.farvater.ui.ios.glassSource
-import app.farvater.ui.ios.rememberGlassBackdrop
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosLargeTitle
-import app.farvater.ui.ios.IosProgressBar
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.iosRowPress
-import app.farvater.ui.ios.IosSearchField
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSegmented
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ios.SectionCorner
-import app.farvater.ui.splitFlag
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
-import app.farvater.ui.theme.NothingLabel
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.ProxyNode
+import app.zefy.engine.TestResult
+import app.zefy.ui.LocalBottomInset
+import app.zefy.ui.UiState
+import app.zefy.ui.components.DelayLabel
+import app.zefy.ui.components.NodeAvatar
+import app.zefy.ui.components.nodeSummary
+import app.zefy.ui.ios.EdgeHaptics
+import app.zefy.ui.ios.IosActionPanel
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosButtonStyle
+import app.zefy.ui.ios.IosCircleButton
+import app.zefy.ui.ios.IosCompactBar
+import app.zefy.ui.ios.glassSource
+import app.zefy.ui.ios.rememberGlassBackdrop
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosLargeTitle
+import app.zefy.ui.ios.IosProgressBar
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.iosRowPress
+import app.zefy.ui.ios.IosSearchField
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSegmented
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ios.SectionCorner
+import app.zefy.ui.splitFlag
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
+import app.zefy.ui.theme.NothingLabel
 
 private val Filters: List<String>
     @Composable get() = listOf(stringResource(R.string.filter_all), stringResource(R.string.filter_alive), "Reality", "XHTTP")
@@ -135,7 +135,7 @@ fun ServersScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var serviceFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var showServiceFilter by remember { mutableStateOf(false) }
-    val serviceTargets = remember(state.settings) { app.farvater.data.ServiceChecks.targets(state.settings) }
+    val serviceTargets = remember(state.settings) { app.zefy.data.ServiceChecks.targets(state.settings) }
     val selectedService = serviceTargets.firstOrNull { it.key == serviceFilter }
     val serviceTick by androidx.compose.runtime.produceState(System.currentTimeMillis(), state.settings.serviceChecksEnabled) {
         while (state.settings.serviceChecksEnabled) {
@@ -175,9 +175,9 @@ fun ServersScreen(
             }
             val passesQuery = needle.isEmpty() || state.settings.nodeLabel(node).lowercase().contains(needle) ||
                 node.protocol.title.lowercase().contains(needle) || node.address.contains(needle)
-            val serviceCheck = selectedService?.let { serviceFilterChecks?.get(app.farvater.data.ServiceChecks.key(serviceMode, node.id, it)) }
-            val passesService = selectedService == null || app.farvater.data.ServiceChecks.fresh(serviceCheck, serviceFilterTime) &&
-                serviceCheck?.verdict == app.farvater.data.ServiceVerdict.RESPONDED
+            val serviceCheck = selectedService?.let { serviceFilterChecks?.get(app.zefy.data.ServiceChecks.key(serviceMode, node.id, it)) }
+            val passesService = selectedService == null || app.zefy.data.ServiceChecks.fresh(serviceCheck, serviceFilterTime) &&
+                serviceCheck?.verdict == app.zefy.data.ServiceVerdict.RESPONDED
             passesDead && passesFilter && passesQuery && passesService && (favorites == null || node.id in favorites)
         }
     }
@@ -222,7 +222,7 @@ fun ServersScreen(
                 }
             }
             if (winter) item(key = "winter-decoration") {
-                app.farvater.ui.components.WinterHeaderDecoration(app.farvater.ui.components.WinterDecoration.Nodes)
+                app.zefy.ui.components.WinterHeaderDecoration(app.zefy.ui.components.WinterDecoration.Nodes)
             }
             item(key = "search") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
@@ -317,8 +317,8 @@ fun ServersScreen(
                             Text(stringResource(R.string.favorites_hint), style = IosType.body, color = c.secondaryLabel)
                         }
                     } else if (selectedService != null && state.nodes.isNotEmpty() && state.nodes.none { node ->
-                        app.farvater.data.ServiceChecks.fresh(state.serviceChecks[
-                            app.farvater.data.ServiceChecks.key(serviceMode, node.id, selectedService)], serviceNow)
+                        app.zefy.data.ServiceChecks.fresh(state.serviceChecks[
+                            app.zefy.data.ServiceChecks.key(serviceMode, node.id, selectedService)], serviceNow)
                     }) {
                         Column(Modifier.padding(32.dp)) {
                             Text(stringResource(R.string.services_no_results), style = IosType.headline, color = c.label)
@@ -330,7 +330,7 @@ fun ServersScreen(
                         }
                     } else EmptyState(state.nodes.isEmpty())
                     if (query.isNotBlank() || filter != 0 || favoritesOnly || selectedService != null) {
-                        app.farvater.ui.ios.IosButton(stringResource(if (favoritesOnly && state.nodes.none { it.id in state.settings.favoriteNodeIds })
+                        app.zefy.ui.ios.IosButton(stringResource(if (favoritesOnly && state.nodes.none { it.id in state.settings.favoriteNodeIds })
                             R.string.nodes_show_all else R.string.filters_reset), onClick = {
                             query = ""
                             filter = 0
@@ -362,7 +362,7 @@ fun ServersScreen(
                     }
                     if (!collapsed) {
                         itemsIndexed(nodes, key = { _, n -> n.id }, contentType = { _, _ -> "node" }) { i, node ->
-                            val corner = app.farvater.ui.ios.sectionCorner()
+                            val corner = app.zefy.ui.ios.sectionCorner()
                             val shape = when {
                                 nodes.size == 1 -> RoundedCornerShape(corner)
                                 i == 0 -> RoundedCornerShape(topStart = corner, topEnd = corner)
@@ -386,7 +386,7 @@ fun ServersScreen(
                                     favorite = node.id in state.settings.favoriteNodeIds,
                                     onFavorite = { onToggleFavorite(node.id) },
                                 )
-                                if (serviceTargets.isNotEmpty()) app.farvater.ui.components.ServiceBadges(
+                                if (serviceTargets.isNotEmpty()) app.zefy.ui.components.ServiceBadges(
                                     node.id, serviceMode, serviceTargets, state.serviceChecks, serviceNow,
                                 )
                                 if (i != nodes.lastIndex) IosDivider(start = 68.dp)
@@ -399,11 +399,11 @@ fun ServersScreen(
         IosCompactBar(stringResource(R.string.tab_nodes), visible = collapsed, backdrop = backdrop)
     }
 
-    if (showServiceFilter) app.farvater.ui.ios.IosSheet(stringResource(R.string.services_filter), onClose = { showServiceFilter = false }) {
-        app.farvater.ui.ios.IosChoiceRow(stringResource(R.string.filter_all), selected = selectedService == null,
+    if (showServiceFilter) app.zefy.ui.ios.IosSheet(stringResource(R.string.services_filter), onClose = { showServiceFilter = false }) {
+        app.zefy.ui.ios.IosChoiceRow(stringResource(R.string.filter_all), selected = selectedService == null,
             onClick = { serviceFilter = null; showServiceFilter = false })
         serviceTargets.forEach { target ->
-            app.farvater.ui.ios.IosChoiceRow(serviceName(target.kind), selected = target.key == serviceFilter,
+            app.zefy.ui.ios.IosChoiceRow(serviceName(target.kind), selected = target.key == serviceFilter,
                 onClick = { serviceFilter = target.key; showServiceFilter = false })
         }
     }
@@ -411,13 +411,13 @@ fun ServersScreen(
     editing?.let { node ->
         var name by remember(node) { mutableStateOf(state.settings.nodeLabel(node)) }
         val hint = stringResource(R.string.node_local_name)
-        app.farvater.ui.ios.IosAlert(hint, onDismiss = { editing = null },
+        app.zefy.ui.ios.IosAlert(hint, onDismiss = { editing = null },
             content = {
-                app.farvater.ui.ios.IosTextField(name, { if (it.length <= 100 && it.none(Char::isISOControl)) name = it }, node.name)
+                app.zefy.ui.ios.IosTextField(name, { if (it.length <= 100 && it.none(Char::isISOControl)) name = it }, node.name)
             },
             actions = listOf(
-                app.farvater.ui.ios.AlertAction(stringResource(R.string.action_cancel)) { editing = null },
-                app.farvater.ui.ios.AlertAction(stringResource(R.string.action_save)) { onRename(node, name); editing = null },
+                app.zefy.ui.ios.AlertAction(stringResource(R.string.action_cancel)) { editing = null },
+                app.zefy.ui.ios.AlertAction(stringResource(R.string.action_save)) { onRename(node, name); editing = null },
             ))
     }
     qr?.let { ProfileQrDialog(it) { qr = null } }
@@ -429,7 +429,7 @@ fun ServersScreen(
             onDismiss = { menuFor = null },
         ) { close ->
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                app.farvater.ui.components.ServiceCheckDetails(node.id, serviceMode, serviceTargets, state.serviceChecks, serviceNow)
+                app.zefy.ui.components.ServiceCheckDetails(node.id, serviceMode, serviceTargets, state.serviceChecks, serviceNow)
                 IosButton(
                     stringResource(R.string.action_test),
                     onClick = { close { onTestNode(node) } },
@@ -551,7 +551,7 @@ private fun NodeRow(
         subtitle = subtitle,
         subtitleColor = if (node.isInsecure) c.red else null,
         subtitleLines = 1,
-        leading = { if (Ios.observatory) app.farvater.ui.OrbitMark(node.id.hashCode(), selected, Modifier.size(42.dp)) else NodeAvatar(flag, node) },
+        leading = { if (Ios.observatory) app.zefy.ui.OrbitMark(node.id.hashCode(), selected, Modifier.size(42.dp)) else NodeAvatar(flag, node) },
         trailing = {
             Box(
                 Modifier.size(48.dp).clip(CircleShape).toggleable(value = favorite, role = Role.Checkbox, onValueChange = { onFavorite() }),
