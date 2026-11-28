@@ -1,11 +1,11 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 
 internal val LocalShellMotionDisabled = staticCompositionLocalOf { false }
 
