@@ -1,15 +1,15 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.UpdateAsset
-import app.farvater.data.UpdateInfo
-import app.farvater.data.UpdateRepository
-import app.farvater.ui.MainViewModel
-import app.farvater.ui.UiState
-import app.farvater.ui.UpdateStage
+import app.zefy.data.UpdateAsset
+import app.zefy.data.UpdateInfo
+import app.zefy.data.UpdateRepository
+import app.zefy.ui.MainViewModel
+import app.zefy.ui.UiState
+import app.zefy.ui.UpdateStage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
