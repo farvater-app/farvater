@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -8,8 +8,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
-import app.farvater.ui.screens.BackupPage
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.ui.screens.BackupPage
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -104,7 +104,7 @@ class BackupUiTest {
     fun securityTransferRequiresSeparateConsentAndListsEachChange() {
         org.robolectric.RuntimeEnvironment.setFontScale(2f)
         var consent: Boolean? = null
-        val changes = app.farvater.data.BackupSecurityChanges(addedBypassApps = setOf("org.example.browser"),
+        val changes = app.zefy.data.BackupSecurityChanges(addedBypassApps = setOf("org.example.browser"),
             safeMode = false, encryptedDns = false, autoUpdates = false, sendHwid = true, directRuServices = true)
         rule.setContent { FarvaterTheme(dynamicColor = false) {
             BackupPage(false, 1 to 2, {}, {}, { consent = it }, {}, changes)
