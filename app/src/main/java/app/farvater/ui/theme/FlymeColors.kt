@@ -1,4 +1,4 @@
-package app.farvater.ui.theme
+package app.zefy.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
