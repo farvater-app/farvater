@@ -1,8 +1,8 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.theme.localizedFont
+import app.zefy.ui.theme.localizedFont
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -62,10 +62,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.formatSpeed
-import app.farvater.ui.theme.HyperFont
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.Numeric
+import app.zefy.ui.formatSpeed
+import app.zefy.ui.theme.HyperFont
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.Numeric
 
 private val HyperTileOn = Color(0xFF1A66E0)
 private const val SWEEPS = 2
@@ -74,7 +74,7 @@ private const val SWEEPS = 2
 fun HyperConnect(
     mode: ConnectMode,
     status: String,
-    traffic: () -> app.farvater.vpn.Traffic,
+    traffic: () -> app.zefy.vpn.Traffic,
     history: () -> List<Long>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
