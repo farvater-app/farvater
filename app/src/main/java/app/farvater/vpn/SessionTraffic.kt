@@ -1,6 +1,6 @@
-package app.farvater.vpn
+package app.zefy.vpn
 
-import app.farvater.data.DayTraffic
+import app.zefy.data.DayTraffic
 
 internal class SessionTraffic(
     private val counters: () -> LongArray?,
