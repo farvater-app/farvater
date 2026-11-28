@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
@@ -8,8 +8,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
-import app.farvater.data.UiStyle
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.UiStyle
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -37,8 +37,8 @@ class IosLargeTextTest {
             ) {
                 FarvaterTheme(style = UiStyle.IOS) {
                     androidx.compose.foundation.layout.Column {
-                        app.farvater.ui.ios.IosSearchField("", {}, hint)
-                        app.farvater.ui.ios.IosSegmented(labels, selected.value, { selected.value = it })
+                        app.zefy.ui.ios.IosSearchField("", {}, hint)
+                        app.zefy.ui.ios.IosSegmented(labels, selected.value, { selected.value = it })
                     }
                 }
             }
