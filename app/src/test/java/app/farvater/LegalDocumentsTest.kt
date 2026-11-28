@@ -1,10 +1,10 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.data.LEGAL_VERSION
-import app.farvater.data.Prefs
-import app.farvater.ui.screens.documentHeadings
+import app.zefy.data.LEGAL_VERSION
+import app.zefy.data.Prefs
+import app.zefy.ui.screens.documentHeadings
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
