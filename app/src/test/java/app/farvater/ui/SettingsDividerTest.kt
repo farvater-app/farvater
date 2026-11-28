@@ -1,13 +1,13 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import app.farvater.data.AppSettings
-import app.farvater.data.UiStyle
-import app.farvater.ui.screens.SettingsScreen
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.data.AppSettings
+import app.zefy.data.UiStyle
+import app.zefy.ui.screens.SettingsScreen
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
