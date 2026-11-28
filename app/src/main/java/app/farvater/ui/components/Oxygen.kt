@@ -1,8 +1,8 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
-import app.farvater.R
+import app.zefy.R
 import androidx.compose.ui.res.stringResource
-import app.farvater.ui.theme.localizedFont
+import app.zefy.ui.theme.localizedFont
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -50,8 +50,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.OxygenFont
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.OxygenFont
 
 @Composable
 fun OxygenConnect(mode: ConnectMode, onClick: () -> Unit, modifier: Modifier = Modifier) {
