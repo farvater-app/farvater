@@ -1,12 +1,12 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.onePerEndpoint
-import app.farvater.core.parser.XrayJsonParser
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.core.xray.XrayConfigBuilder
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.onePerEndpoint
+import app.zefy.core.parser.XrayJsonParser
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.core.xray.XrayConfigBuilder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
