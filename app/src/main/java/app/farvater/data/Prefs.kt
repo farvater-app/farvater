@@ -1,13 +1,13 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.Context
 import androidx.core.content.edit
-import app.farvater.core.catalog.BuiltInCatalog
-import app.farvater.core.model.NetMode
-import app.farvater.core.model.NetModeChoice
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.SourceMode
+import app.zefy.core.catalog.BuiltInCatalog
+import app.zefy.core.model.NetMode
+import app.zefy.core.model.NetModeChoice
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.SourceMode
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
@@ -91,13 +91,13 @@ data class AppSettings(
 }
 
 internal val AppSettings.automaticBypassApps: Set<String>
-    get() = if (directRuServices && automaticRoutes && routeRules.isEmpty()) app.farvater.core.catalog.RuApps.packages else emptySet()
+    get() = if (directRuServices && automaticRoutes && routeRules.isEmpty()) app.zefy.core.catalog.RuApps.packages else emptySet()
 
 internal val AppSettings.effectiveBypassApps: Set<String>
     get() = bypassApps + automaticBypassApps
 
 internal val AppSettings.notificationIcon: Int get() =
-    if (neutralNotification) app.farvater.R.drawable.ic_notification_arrow else app.farvater.R.drawable.ic_logo
+    if (neutralNotification) app.zefy.R.drawable.ic_notification_arrow else app.zefy.R.drawable.ic_logo
 
 @Serializable
 data class SourceConfig(val mode: SourceMode? = null, val intervalHours: Int? = null)
@@ -434,7 +434,7 @@ class Prefs(context: Context) {
             activeGalsGroupId = null,
         )
         val manual = archive.manualNodes.map {
-            app.farvater.core.parser.SubscriptionParser.parse(it, ProxyNode.MANUAL_SOURCE).nodes.single().raw
+            app.zefy.core.parser.SubscriptionParser.parse(it, ProxyNode.MANUAL_SOURCE).nodes.single().raw
         }.joinToString("\n", postfix = "\n")
         val before = sp.all
         val editor = sp.edit()
