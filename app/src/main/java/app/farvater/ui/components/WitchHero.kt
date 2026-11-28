@@ -1,4 +1,4 @@
-package app.farvater.ui.components
+package app.zefy.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,7 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.farvater.R
+import app.zefy.R
 import kotlin.math.PI
 import kotlin.math.sin
 
