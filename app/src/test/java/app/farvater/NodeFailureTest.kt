@@ -1,14 +1,14 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import android.system.ErrnoException
 import android.system.OsConstants
-import app.farvater.data.NodeCheck
-import app.farvater.data.NodeHealth
-import app.farvater.engine.TestFailure
-import app.farvater.engine.TestMethod
-import app.farvater.engine.TestResult
-import app.farvater.engine.XrayEngine
+import app.zefy.data.NodeCheck
+import app.zefy.data.NodeHealth
+import app.zefy.engine.TestFailure
+import app.zefy.engine.TestMethod
+import app.zefy.engine.TestResult
+import app.zefy.engine.XrayEngine
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
