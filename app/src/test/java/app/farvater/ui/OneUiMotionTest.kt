@@ -19,7 +19,7 @@ import app.zefy.ui.components.OneUiArcMotion
 import app.zefy.ui.components.OneUiConnect
 import app.zefy.ui.components.rememberOneUiArcMotion
 import app.zefy.ui.ios.powerSave
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.Ios
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -83,7 +83,7 @@ class OneUiMotionTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.ONEUI, dynamicColor = false) {
+            ZefyTheme(style = UiStyle.ONEUI, dynamicColor = false) {
                 tint = Ios.colors.tint
                 OneUiConnect(mode.value, {})
             }
@@ -117,7 +117,7 @@ class OneUiMotionTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.ONEUI, dynamicColor = false) { OneUiConnect(mode.value, {}) }
+            ZefyTheme(style = UiStyle.ONEUI, dynamicColor = false) { OneUiConnect(mode.value, {}) }
         }
         for (target in listOf(ConnectMode.Connecting, ConnectMode.Connected, ConnectMode.Error, ConnectMode.Idle)) {
             rule.runOnIdle { mode.value = target }
