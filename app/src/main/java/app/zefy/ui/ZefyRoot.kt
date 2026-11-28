@@ -68,7 +68,7 @@ fun ZefyRoot(vm: MainViewModel) {
     val atlas = app.zefy.ui.theme.Ios.observatory
     val still = if (shell || atlas) app.zefy.ui.components.LocalShellMotionDisabled.current else rememberReduceMotion()
     val tabMotion = if (shell) 280 else 340
-    FarvaterFrame(
+    ZefyFrame(
         tab = tab,
         onTab = {
             if (it == Tab.Settings && tab == Tab.Settings) settingsPage = null
