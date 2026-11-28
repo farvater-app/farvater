@@ -32,7 +32,7 @@ import app.zefy.ui.components.OxygenConnect
 import app.zefy.ui.ios.IosButton
 import app.zefy.ui.ios.IosLargeTitle
 import app.zefy.ui.ios.IosSegmented
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.IosLight
 import org.junit.Assert.*
 import org.junit.Rule
@@ -49,7 +49,7 @@ class AccessibilityRegressionTest {
 
     @Test
     fun filtersExposeRoleAndSelection() {
-        rule.setContent { FarvaterTheme(style = UiStyle.IOS) { IosSegmented(listOf("Все", "Живые"), 1, {}) } }
+        rule.setContent { ZefyTheme(style = UiStyle.IOS) { IosSegmented(listOf("Все", "Живые"), 1, {}) } }
         rule.onNodeWithText("Живые").assertIsSelected()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
     }
@@ -58,7 +58,7 @@ class AccessibilityRegressionTest {
     fun hiddenNodeCountIsNotClipped() {
         val subtitle = "120 в списке, отвечают 9, режим ЧС, скрыто небезопасных 1234, скрыто дублей 5678"
         rule.setContent {
-            FarvaterTheme(style = UiStyle.IOS) {
+            ZefyTheme(style = UiStyle.IOS) {
                 IosLargeTitle("Узлы", subtitle, Modifier.width(320.dp))
             }
         }
@@ -72,7 +72,7 @@ class AccessibilityRegressionTest {
         val subtitle = "120 в списке, отвечают 9, режим ЧС, скрыто небезопасных 1234, скрыто дублей 5678"
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                FarvaterTheme(style = UiStyle.ONEUI) { IosLargeTitle("Узлы", subtitle, Modifier.width(320.dp)) }
+                ZefyTheme(style = UiStyle.ONEUI) { IosLargeTitle("Узлы", subtitle, Modifier.width(320.dp)) }
             }
         }
         val layout = layout(subtitle)
@@ -83,7 +83,7 @@ class AccessibilityRegressionTest {
     @Test
     fun lightSecondaryTextAndFilledButtonsMeetContrast() {
         rule.setContent {
-            FarvaterTheme(darkTheme = false, style = UiStyle.IOS) {
+            ZefyTheme(darkTheme = false, style = UiStyle.IOS) {
                 Column {
                     IosLargeTitle("Настройки", "Подпись")
                     IosButton("Установить", {})
@@ -99,7 +99,7 @@ class AccessibilityRegressionTest {
         lateinit var view: View
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(darkTheme = true, style = UiStyle.OXYGEN) { OxygenConnect(ConnectMode.Idle, {}) }
+            ZefyTheme(darkTheme = true, style = UiStyle.OXYGEN) { OxygenConnect(ConnectMode.Idle, {}) }
         }
         val bounds = rule.onNodeWithContentDescription("Подключиться").fetchSemanticsNode().boundsInRoot
         lateinit var pixels: Bitmap
