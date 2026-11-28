@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import app.zefy.ui.screens.BackupPage
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +28,7 @@ class BackupUiTest {
     fun exportWarnsAboutSecretsAndCanBeCancelled() {
         var writes = 0
         rule.setContent {
-            FarvaterTheme(dynamicColor = false) { BackupPage(false, null, { writes++ }, {}, {}, {}) }
+            ZefyTheme(dynamicColor = false) { BackupPage(false, null, { writes++ }, {}, {}, {}) }
         }
         rule.onNodeWithText("Сохранить в файл").performClick()
         rule.onNodeWithText("Файл не зашифрован.", substring = true).assertExists()
@@ -41,7 +41,7 @@ class BackupUiTest {
     fun previewStatesReplacementAndRequiresConfirmation() {
         var restores = 0
         rule.setContent {
-            FarvaterTheme(dynamicColor = false) { BackupPage(false, 2 to 3, {}, {}, { restores++ }, {}) }
+            ZefyTheme(dynamicColor = false) { BackupPage(false, 2 to 3, {}, {}, { restores++ }, {}) }
         }
         assertEquals(0, restores)
         rule.onNodeWithText("Подписок: 2. Ручных узлов: 3.", substring = true).assertExists()
@@ -54,7 +54,7 @@ class BackupUiTest {
         org.robolectric.RuntimeEnvironment.setFontScale(2f)
         var restores = 0
         rule.setContent {
-            FarvaterTheme(dynamicColor = false) { BackupPage(false, 2 to 3, {}, {}, { restores++ }, {}) }
+            ZefyTheme(dynamicColor = false) { BackupPage(false, 2 to 3, {}, {}, { restores++ }, {}) }
         }
         rule.onAllNodes(androidx.compose.ui.test.hasText("Восстановить") and androidx.compose.ui.test.hasClickAction())[0]
             .assertIsDisplayed().performClick()
@@ -66,7 +66,7 @@ class BackupUiTest {
     fun doubleFontProvidesAnAccessibleWayToReadTheEntireWarning() {
         org.robolectric.RuntimeEnvironment.setFontScale(2f)
         try {
-            rule.setContent { FarvaterTheme(dynamicColor = false) { BackupPage(false, 3 to 12, {}, {}, {}, {}) } }
+            rule.setContent { ZefyTheme(dynamicColor = false) { BackupPage(false, 3 to 12, {}, {}, {}, {}) } }
             val next = rule.onNodeWithText("Читать дальше")
             next.assertExists()
             next.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
@@ -90,7 +90,7 @@ class BackupUiTest {
     fun persianHeadingStaysWholeAtDoubleFont() {
         org.robolectric.RuntimeEnvironment.setFontScale(2f)
         try {
-            rule.setContent { FarvaterTheme(dynamicColor = false) { BackupPage(false, 3 to 12, {}, {}, {}, {}) } }
+            rule.setContent { ZefyTheme(dynamicColor = false) { BackupPage(false, 3 to 12, {}, {}, {}, {}) } }
             val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             rule.onNode(hasText("بازیابی") and !hasClickAction())
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -106,7 +106,7 @@ class BackupUiTest {
         var consent: Boolean? = null
         val changes = app.zefy.data.BackupSecurityChanges(addedBypassApps = setOf("org.example.browser"),
             safeMode = false, encryptedDns = false, autoUpdates = false, sendHwid = true, directRuServices = true)
-        rule.setContent { FarvaterTheme(dynamicColor = false) {
+        rule.setContent { ZefyTheme(dynamicColor = false) {
             BackupPage(false, 1 to 2, {}, {}, { consent = it }, {}, changes)
         } }
         rule.onNode(hasText("Восстановить") and hasClickAction()).performClick()
