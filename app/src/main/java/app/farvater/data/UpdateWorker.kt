@@ -1,6 +1,6 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.data.localizedString
+import app.zefy.data.localizedString
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -13,11 +13,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import app.farvater.App
-import app.farvater.FarvaterActivity
-import app.farvater.R
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.App
+import app.zefy.ZefyActivity
+import app.zefy.R
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import java.util.concurrent.TimeUnit
 
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -28,7 +28,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     companion object {
         const val CHANNEL = "updates_alert"
-        const val EXTRA_OPEN_UPDATE = "app.farvater.OPEN_UPDATE"
+        const val EXTRA_OPEN_UPDATE = "app.zefy.OPEN_UPDATE"
         private const val NOTIFICATION_ID = 21
 
         suspend fun checkAndNotify(context: Context) {
@@ -56,7 +56,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         fun notify(context: Context, info: UpdateInfo) {
             val open = PendingIntent.getActivity(
                 context, 3,
-                Intent(context, FarvaterActivity::class.java).putExtra(EXTRA_OPEN_UPDATE, true)
+                Intent(context, ZefyActivity::class.java).putExtra(EXTRA_OPEN_UPDATE, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
