@@ -13,7 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.zefy.ui.screens.ShareAppPage
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +55,7 @@ class ShareAppUiTest {
                 }
             }
             CompositionLocalProvider(LocalContext provides context) {
-                FarvaterTheme(dynamicColor = false) { ShareAppPage() }
+                ZefyTheme(dynamicColor = false) { ShareAppPage() }
             }
         }
         rule.waitUntil(5_000) {
