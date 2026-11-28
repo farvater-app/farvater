@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -14,12 +14,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.farvater.core.parser.LinkParser
-import app.farvater.ui.screens.HomeScreen
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.theme.FarvaterTheme
-import app.farvater.vpn.Traffic
-import app.farvater.vpn.VpnState
+import app.zefy.core.parser.LinkParser
+import app.zefy.ui.screens.HomeScreen
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.vpn.Traffic
+import app.zefy.vpn.VpnState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -48,11 +48,11 @@ class AccessibilityExtrasTest {
         rule.onNodeWithText("Первый").assertDoesNotExist()
     }
 
-    @Test fun onlyConnectionStatusIsAPoliteLiveRegion() = connectionStatusLiveRegion(app.farvater.data.UiStyle.IOS)
+    @Test fun onlyConnectionStatusIsAPoliteLiveRegion() = connectionStatusLiveRegion(app.zefy.data.UiStyle.IOS)
 
-    @Test fun oneUiConnectionStatusIsAPoliteLiveRegion() = connectionStatusLiveRegion(app.farvater.data.UiStyle.ONEUI)
+    @Test fun oneUiConnectionStatusIsAPoliteLiveRegion() = connectionStatusLiveRegion(app.zefy.data.UiStyle.ONEUI)
 
-    private fun connectionStatusLiveRegion(style: app.farvater.data.UiStyle) {
+    private fun connectionStatusLiveRegion(style: app.zefy.data.UiStyle) {
         rule.setContent {
             FarvaterTheme(dynamicColor = false, style = style) {
                 HomeScreen(state = UiState(nodes = listOf(node)), vpn = VpnState.Idle, traffic = { Traffic() }, history = { emptyList() },
