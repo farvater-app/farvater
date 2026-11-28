@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
@@ -20,16 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.data.ApkSharing
-import app.farvater.data.LocalizedError
-import app.farvater.data.userMessage
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSpinner
-import app.farvater.ui.ltrText
-import app.farvater.ui.theme.Ios
-import app.farvater.ui.theme.IosType
+import app.zefy.R
+import app.zefy.data.ApkSharing
+import app.zefy.data.LocalizedError
+import app.zefy.data.userMessage
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSpinner
+import app.zefy.ui.ltrText
+import app.zefy.ui.theme.Ios
+import app.zefy.ui.theme.IosType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
