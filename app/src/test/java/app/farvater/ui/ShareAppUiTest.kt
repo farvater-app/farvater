@@ -1,4 +1,4 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import android.content.ContextWrapper
@@ -12,8 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.ui.screens.ShareAppPage
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.ui.screens.ShareAppPage
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
