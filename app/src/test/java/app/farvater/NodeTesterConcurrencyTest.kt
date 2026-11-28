@@ -1,13 +1,13 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.parser.LinkParser
-import app.farvater.engine.NodeTester
-import app.farvater.engine.ProbeClient
-import app.farvater.engine.DelayMeasurement
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.parser.LinkParser
+import app.zefy.engine.NodeTester
+import app.zefy.engine.ProbeClient
+import app.zefy.engine.DelayMeasurement
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, shadows = [NodeTesterConcurrencyTest.Core::class],
-    instrumentedPackages = ["app.farvater.engine.ProbeClient"] , qualifiers = "ru")
+    instrumentedPackages = ["app.zefy.engine.ProbeClient"] , qualifiers = "ru")
 class NodeTesterConcurrencyTest {
     @Test
     fun savedProfileIsAppliedToTheConfigurationMeasuredByTheCore() {
@@ -44,8 +44,8 @@ class NodeTesterConcurrencyTest {
         java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress()).use { listener ->
             val node = LinkParser.parse("vless://test@127.0.0.1:${listener.localPort}?security=tls")!!
             val result = NodeTester.userCheck(listOf(node), "https://unused.example.test/", 1, emptyMap(),
-                app.farvater.data.ProbeMethod.TCP).toList().single()
-            assertEquals(app.farvater.engine.TestMethod.TCP, result.method)
+                app.zefy.data.ProbeMethod.TCP).toList().single()
+            assertEquals(app.zefy.engine.TestMethod.TCP, result.method)
             assertTrue(result.alive)
         }
         assertTrue(Core.configurations.isEmpty())
@@ -55,7 +55,7 @@ class NodeTesterConcurrencyTest {
     fun udpNodeDoesNotGetATcpVerdictOrLoseHealth() = runBlocking {
         Core.reset(1)
         val result = NodeTester.userCheck(nodes(false, false).take(1), "https://unused.example.test/", 1,
-            emptyMap(), app.farvater.data.ProbeMethod.TCP).toList().single()
+            emptyMap(), app.zefy.data.ProbeMethod.TCP).toList().single()
         assertFalse(result.evaluated)
         assertFalse(result.alive)
         assertTrue(Core.configurations.isEmpty())
@@ -67,8 +67,8 @@ class NodeTesterConcurrencyTest {
         Core.release.countDown()
         val node = LinkParser.parse("vless://test@unresolved.invalid:443?security=tls")!!
         val result = NodeTester.userCheck(listOf(node), "https://probe.example.test/", 1,
-            mapOf(node.id to NodeProfile(fingerprint = "firefox")), app.farvater.data.ProbeMethod.HTTPS).toList().single()
-        assertEquals(app.farvater.engine.TestMethod.REAL, result.method)
+            mapOf(node.id to NodeProfile(fingerprint = "firefox")), app.zefy.data.ProbeMethod.HTTPS).toList().single()
+        assertEquals(app.zefy.engine.TestMethod.REAL, result.method)
         assertTrue(Core.configurations.single().contains("firefox"))
     }
 
@@ -110,7 +110,7 @@ class NodeTesterConcurrencyTest {
         val good = nodes(false, false).first()
         val stale = good.copy(id = "stale", raw = """{"outbounds":[]}""")
         val checked = NodeTester.userCheck(listOf(stale, good), "https://probe.example.test/", 1, emptyMap(),
-            app.farvater.data.ProbeMethod.HTTPS).toList().associateBy { it.nodeId }
+            app.zefy.data.ProbeMethod.HTTPS).toList().associateBy { it.nodeId }
         assertFalse(checked.getValue(stale.id).evaluated)
         assertTrue(checked.getValue(good.id).alive)
     }
@@ -120,7 +120,7 @@ class NodeTesterConcurrencyTest {
         Core.reset(1)
         val checked = async(Dispatchers.Default) {
             NodeTester.userCheck(nodes(false, false), "https://probe.example.test/", 32, emptyMap(),
-                app.farvater.data.ProbeMethod.HTTPS).toList()
+                app.zefy.data.ProbeMethod.HTTPS).toList()
         }
         try {
             assertTrue(Core.entered.await(5, TimeUnit.SECONDS))
