@@ -1,6 +1,6 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.net.await
+import app.zefy.net.await
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.ConnectionPool
