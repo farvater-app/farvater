@@ -1,6 +1,6 @@
-package app.farvater.data
+package app.zefy.data
 
-import app.farvater.R
+import app.zefy.R
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -10,8 +10,8 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
-import app.farvater.BuildConfig
-import app.farvater.core.xray.XrayConfigBuilder
+import app.zefy.BuildConfig
+import app.zefy.core.xray.XrayConfigBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
