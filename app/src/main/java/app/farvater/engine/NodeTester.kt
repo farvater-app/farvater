@@ -1,13 +1,13 @@
-package app.farvater.engine
+package app.zefy.engine
 
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.xray.LocalProxyAuth
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.net.await
-import app.farvater.net.orDefault
-import app.farvater.data.ProbeMethod
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.net.await
+import app.zefy.net.orDefault
+import app.zefy.data.ProbeMethod
 import android.os.Process
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
