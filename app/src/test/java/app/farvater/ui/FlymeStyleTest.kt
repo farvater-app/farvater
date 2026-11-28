@@ -29,7 +29,7 @@ import app.zefy.ui.ios.IosSegmented
 import app.zefy.ui.ios.IosSwitch
 import app.zefy.ui.ios.IosRow
 import app.zefy.ui.ios.powerSave
-import app.zefy.ui.theme.FarvaterTheme
+import app.zefy.ui.theme.ZefyTheme
 import app.zefy.ui.theme.flymeColors
 import org.junit.After
 import org.junit.Assert.*
@@ -56,7 +56,7 @@ class FlymeStyleTest {
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
-                FarvaterTheme(style = UiStyle.FLYME) {
+                ZefyTheme(style = UiStyle.FLYME) {
                     FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
@@ -84,7 +84,7 @@ class FlymeStyleTest {
         var density = 1f
         rule.setContent {
             density = androidx.compose.ui.platform.LocalDensity.current.density
-            FarvaterTheme(style = UiStyle.FLYME) {
+            ZefyTheme(style = UiStyle.FLYME) {
                 IosSegmented(listOf("Все", "Живые", "Reality", "XHTTP"), 0, {})
             }
         }
@@ -106,7 +106,7 @@ class FlymeStyleTest {
         }
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides haptics) {
-                FarvaterTheme(style = UiStyle.FLYME) {
+                ZefyTheme(style = UiStyle.FLYME) {
                     androidx.compose.foundation.layout.Column {
                         IosSwitch(standalone.value, { standalone.value = it; changes++ }, androidx.compose.ui.Modifier.testTag("standalone"))
                         IosRow("Строка", checked = row.value, onCheckedChange = { row.value = it; changes++ })
@@ -128,7 +128,7 @@ class FlymeStyleTest {
         rule.mainClock.autoAdvance = false
         val mode = mutableStateOf(ConnectMode.Idle)
         var clicks = 0
-        rule.setContent { FarvaterTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, { clicks++ }) } }
+        rule.setContent { ZefyTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, value ->
             rule.runOnIdle { mode.value = value }
@@ -148,7 +148,7 @@ class FlymeStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
+            ZefyTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
         }
         applyChanges()
         rule.mainClock.advanceTimeBy(600)
@@ -171,7 +171,7 @@ class FlymeStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
+            ZefyTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
         }
         for (target in listOf(ConnectMode.Searching, ConnectMode.Connecting)) {
             rule.runOnIdle { mode.value = target }
@@ -199,7 +199,7 @@ class FlymeStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            FarvaterTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
+            ZefyTheme(style = UiStyle.FLYME) { FlymeConnect(mode.value, {}) }
         }
         applyChanges()
         rule.mainClock.advanceTimeBy(500)
