@@ -1,6 +1,6 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.catalog.RuApps
+import app.zefy.core.catalog.RuApps
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
