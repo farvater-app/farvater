@@ -1,13 +1,13 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.parser.SubscriptionLimitException
-import app.farvater.core.parser.SubscriptionParser
-import app.farvater.data.Prefs
-import app.farvater.data.SubscriptionRepository
-import app.farvater.data.UserSource
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.SubscriptionParser
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
+import app.zefy.data.UserSource
 import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
@@ -25,18 +25,18 @@ class ProfileStorageTest {
     @Test fun aNewInstallationCanRetryAfterKeystoreBecomesAvailable() {
         val prefs = Prefs(context)
         val disk = context.getSharedPreferences("farvater", 0)
-        app.farvater.storage.TestDeviceKey.unavailable = true
+        app.zefy.storage.TestDeviceKey.unavailable = true
         try {
             assertFalse(prefs.prepareProtectedData())
             assertTrue(prefs.hwid.isEmpty())
-            assertFalse(prefs.saveSettings(prefs.settings.copy(acceptedLegalVersion = app.farvater.data.LEGAL_VERSION)))
+            assertFalse(prefs.saveSettings(prefs.settings.copy(acceptedLegalVersion = app.zefy.data.LEGAL_VERSION)))
             assertFalse(prefs.saveUserSources(listOf(UserSource("user-test", "https://example.test/$marker", "test"))))
             assertFalse(disk.contains("sealed.v1.user_sources"))
             assertFalse(disk.contains("hwid"))
             assertFalse(disk.contains("sealed.v1.hwid"))
             assertEquals(0, prefs.settings.acceptedLegalVersion)
         } finally {
-            app.farvater.storage.TestDeviceKey.unavailable = false
+            app.zefy.storage.TestDeviceKey.unavailable = false
         }
         assertTrue(prefs.prepareProtectedData())
         val id = prefs.hwid
@@ -104,7 +104,7 @@ class ProfileStorageTest {
 
     @Test fun unreadableRoutingSettingsCannotSilentlyUseTheDefaultRoutes() {
         val prefs = context.getSharedPreferences("farvater", 0)
-        app.farvater.data.ProfileStorage.put(prefs.edit(), "settings", "{").commit()
+        app.zefy.data.ProfileStorage.put(prefs.edit(), "settings", "{").commit()
         val reopened = Prefs(context)
         assertFalse(reopened.prepareProtectedData())
         assertTrue(reopened.protectedDataUnavailable)
@@ -113,16 +113,16 @@ class ProfileStorageTest {
 
     @Test fun encryptedFieldsAuthenticateTheirLocationAndContents() {
         val original = marker.toByteArray()
-        val first = app.farvater.storage.ProfileCipher.seal("pref/settings", original)
-        val second = app.farvater.storage.ProfileCipher.seal("pref/settings", original)
+        val first = app.zefy.storage.ProfileCipher.seal("pref/settings", original)
+        val second = app.zefy.storage.ProfileCipher.seal("pref/settings", original)
         assertFalse(first.contentEquals(second))
-        assertArrayEquals(original, app.farvater.storage.ProfileCipher.open("pref/settings", first))
+        assertArrayEquals(original, app.zefy.storage.ProfileCipher.open("pref/settings", first))
         assertThrows(java.security.GeneralSecurityException::class.java) {
-            app.farvater.storage.ProfileCipher.open("file/settings", first)
+            app.zefy.storage.ProfileCipher.open("file/settings", first)
         }
         second[second.lastIndex] = (second.last().toInt() xor 1).toByte()
         assertThrows(java.security.GeneralSecurityException::class.java) {
-            app.farvater.storage.ProfileCipher.open("pref/settings", second)
+            app.zefy.storage.ProfileCipher.open("pref/settings", second)
         }
     }
 
