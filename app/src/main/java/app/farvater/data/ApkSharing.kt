@@ -1,10 +1,10 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import app.farvater.BuildConfig
-import app.farvater.R
+import app.zefy.BuildConfig
+import app.zefy.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
