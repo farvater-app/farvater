@@ -1,8 +1,8 @@
-package app.farvater.ui.ios
+package app.zefy.ui.ios
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.animateColorAsState
-import app.farvater.ui.components.shellSpring
+import app.zefy.ui.components.shellSpring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import app.farvater.ui.theme.Ios
+import app.zefy.ui.theme.Ios
 
 @Composable
 internal fun ColorOsSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
