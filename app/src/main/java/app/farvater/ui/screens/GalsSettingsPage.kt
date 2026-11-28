@@ -1,4 +1,4 @@
-package app.farvater.ui.screens
+package app.zefy.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,22 +17,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.farvater.R
-import app.farvater.core.model.ProxyNode
-import app.farvater.data.AppSettings
-import app.farvater.data.GalsGroup
-import app.farvater.data.GalsGroups
-import app.farvater.data.GalsStrategy
-import app.farvater.data.ServiceChecks
-import app.farvater.data.ServiceKind
-import app.farvater.ui.SourceUi
-import app.farvater.ui.ios.IosButton
-import app.farvater.ui.ios.IosChoiceRow
-import app.farvater.ui.ios.IosDivider
-import app.farvater.ui.ios.IosRow
-import app.farvater.ui.ios.IosSection
-import app.farvater.ui.ios.IosSheet
-import app.farvater.ui.ios.IosTextField
+import app.zefy.R
+import app.zefy.core.model.ProxyNode
+import app.zefy.data.AppSettings
+import app.zefy.data.GalsGroup
+import app.zefy.data.GalsGroups
+import app.zefy.data.GalsStrategy
+import app.zefy.data.ServiceChecks
+import app.zefy.data.ServiceKind
+import app.zefy.ui.SourceUi
+import app.zefy.ui.ios.IosButton
+import app.zefy.ui.ios.IosChoiceRow
+import app.zefy.ui.ios.IosDivider
+import app.zefy.ui.ios.IosRow
+import app.zefy.ui.ios.IosSection
+import app.zefy.ui.ios.IosSheet
+import app.zefy.ui.ios.IosTextField
 import java.util.UUID
 
 @Composable
