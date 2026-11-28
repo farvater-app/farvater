@@ -9,7 +9,7 @@
 | Plain text or Base64 subscription | Parses the supported node links in the list. Base64 is an encoding and does not conceal credentials. |
 | Xray JSON | Imports supported configurations or arrays, including supported outbound chains and balancers. Other clients' JSON formats may use a different schema. |
 | QR code | Scan with the camera or choose an image. Review the node or subscription before confirming. |
-| Import deep link | A website can offer a subscription with `farvater://import?url=` followed by the percent-encoded URL. The user confirms the import. |
+| Import deep link | A website can offer a subscription with `zefy://import?url=` followed by the percent-encoded URL. The user confirms the import. |
 
 ## Refresh a source
 
