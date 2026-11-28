@@ -1,8 +1,8 @@
-package app.farvater
+package app.zefy
 
-import app.farvater.core.parser.LinkParser
-import app.farvater.core.xray.XrayConfigBuilder
-import app.farvater.data.*
+import app.zefy.core.parser.LinkParser
+import app.zefy.core.xray.XrayConfigBuilder
+import app.zefy.data.*
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -11,7 +11,7 @@ class RoutingPolicyTest {
     @Test fun automaticAndManualAppExclusionsMatchTheActivePolicy() {
         val manual = setOf("test.manual")
         val baseline = AppSettings(bypassApps = manual)
-        assertEquals(app.farvater.core.catalog.RuApps.packages + manual, baseline.effectiveBypassApps)
+        assertEquals(app.zefy.core.catalog.RuApps.packages + manual, baseline.effectiveBypassApps)
         val explicit = baseline.copy(routeRules = listOf(RouteRule("example.test", RouteAction.VPN)))
         for (settings in listOf(explicit, baseline.copy(automaticRoutes = false), baseline.copy(directRuServices = false))) {
             assertEquals(emptySet<String>(), settings.automaticBypassApps)
@@ -28,7 +28,7 @@ class RoutingPolicyTest {
 
     @Test fun rejectedProviderBalancerKeepsExplicitVpnAheadOfDirect() {
         val raw = """{"outbounds":[{"tag":"di","protocol":"trojan","settings":{"servers":[{"address":"vpn.example.test","port":443,"password":"test"}]},"streamSettings":{"security":"tls"}}],"routing":{"balancers":[{"tag":"pool","selector":["di"]}],"rules":[{"balancerTag":"pool"}]}}"""
-        val node = app.farvater.core.parser.XrayJsonParser.parse(raw, "manual")!!.single()
+        val node = app.zefy.core.parser.XrayJsonParser.parse(raw, "manual")!!.single()
         val routes = listOf(RouteRule("private.example.test", RouteAction.VPN), RouteRule("example.test", RouteAction.DIRECT))
         val cfg = Json.parseToJsonElement(XrayConfigBuilder.build(node, false, encryptedDns = false, routeRules = routes)).jsonObject
         val rules = cfg.getValue("routing").jsonObject.getValue("rules").jsonArray
