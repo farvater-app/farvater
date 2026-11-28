@@ -76,7 +76,7 @@ object XrayEngine {
     }
 
     private val cleanup = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { task ->
-        Thread(task, "farvater-probe-release").apply { isDaemon = true }
+        Thread(task, "zefy-probe-release").apply { isDaemon = true }
     }
 
     internal fun releaseProbe(core: NativeProbeHandle<*>) {
@@ -113,7 +113,7 @@ object XrayEngine {
             when (method.name) {
                 "hashCode" -> System.identityHashCode(proxy)
                 "equals" -> proxy === args?.getOrNull(0)
-                "toString" -> "FarvaterCoreCallback"
+                "toString" -> "ZefyCoreCallback"
                 else -> when (method.returnType) {
                     java.lang.Long.TYPE -> 0L
                     java.lang.Integer.TYPE -> 0
