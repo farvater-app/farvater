@@ -13,17 +13,17 @@ interface LocalizedError {
 class LocalizedIOException(
     @param:StringRes override val textId: Int,
     override vararg val arguments: Any,
-) : IOException("Farvater error $textId"), LocalizedError
+) : IOException("Zefy error $textId"), LocalizedError
 
 class LocalizedHostException(
     @param:StringRes override val textId: Int,
     override vararg val arguments: Any,
-) : UnknownHostException("Farvater DNS error $textId"), LocalizedError
+) : UnknownHostException("Zefy DNS error $textId"), LocalizedError
 
 class LocalizedStateException(
     @param:StringRes override val textId: Int,
     override vararg val arguments: Any,
-) : IllegalStateException("Farvater state error $textId"), LocalizedError
+) : IllegalStateException("Zefy state error $textId"), LocalizedError
 
 fun Throwable.userMessage(context: Context): String = if (this is LocalizedError) {
     context.localizedString(textId, *arguments)
