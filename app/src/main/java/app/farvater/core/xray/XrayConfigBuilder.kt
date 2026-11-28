@@ -1,16 +1,16 @@
-package app.farvater.core.xray
+package app.zefy.core.xray
 
-import app.farvater.data.RouteRule
-import app.farvater.data.RouteAction
+import app.zefy.data.RouteRule
+import app.zefy.data.RouteAction
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.JsonPrimitive
-import app.farvater.core.model.NodeProfile
-import app.farvater.core.model.Protocol
-import app.farvater.core.model.canFragment
-import app.farvater.core.model.canMux
-import app.farvater.core.model.ProxyNode
-import app.farvater.core.parser.XrayJsonParser
+import app.zefy.core.model.NodeProfile
+import app.zefy.core.model.Protocol
+import app.zefy.core.model.canFragment
+import app.zefy.core.model.canMux
+import app.zefy.core.model.ProxyNode
+import app.zefy.core.parser.XrayJsonParser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
