@@ -1,13 +1,13 @@
-package app.farvater
+package app.zefy
 
 import android.app.Application
-import app.farvater.core.model.NetModeChoice
-import app.farvater.data.Prefs
-import app.farvater.data.SubscriptionRepository
-import app.farvater.data.UpdateRepository
-import app.farvater.ui.MainViewModel
-import app.farvater.vpn.VpnBus
-import app.farvater.vpn.VpnState
+import app.zefy.core.model.NetModeChoice
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
+import app.zefy.data.UpdateRepository
+import app.zefy.ui.MainViewModel
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnState
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal fun prepareRuntime(app: Application) {
