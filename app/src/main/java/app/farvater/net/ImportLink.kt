@@ -1,6 +1,6 @@
-package app.farvater.net
+package app.zefy.net
 
-import app.farvater.core.parser.SubscriptionLimitException
+import app.zefy.core.parser.SubscriptionLimitException
 
 object ImportLink {
     private val schemes = setOf("http", "https", "vless", "vmess", "trojan", "ss", "hysteria2", "hy2")
@@ -13,7 +13,7 @@ object ImportLink {
     fun preview(text: String): String? {
         endpoint(text)?.let { return it }
         val nodes = try {
-            app.farvater.core.parser.SubscriptionParser.parse(text, app.farvater.core.model.ProxyNode.MANUAL_SOURCE).nodes
+            app.zefy.core.parser.SubscriptionParser.parse(text, app.zefy.core.model.ProxyNode.MANUAL_SOURCE).nodes
         } catch (_: SubscriptionLimitException) {
             return null
         }
