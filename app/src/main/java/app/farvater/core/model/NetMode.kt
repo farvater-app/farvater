@@ -1,4 +1,4 @@
-package app.farvater.core.model
+package app.zefy.core.model
 
 import kotlinx.serialization.Serializable
 
