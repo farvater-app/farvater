@@ -1,14 +1,14 @@
-package app.farvater.ui
+package app.zefy.ui
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import app.farvater.core.parser.LinkParser
-import app.farvater.data.*
-import app.farvater.ui.screens.ServiceSettings
-import app.farvater.ui.screens.ServersScreen
-import app.farvater.ui.theme.FarvaterTheme
+import app.zefy.core.parser.LinkParser
+import app.zefy.data.*
+import app.zefy.ui.screens.ServiceSettings
+import app.zefy.ui.screens.ServersScreen
+import app.zefy.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +24,7 @@ class ServiceUiTest {
     @Test
     fun groupEditorPresentsBuiltInsFirstAndOptimizationAboveIntervals() {
         rule.setContent { FarvaterTheme(dynamicColor = false) {
-            app.farvater.ui.screens.GalsSettingsPage(AppSettings(), emptyList()) {}
+            app.zefy.ui.screens.GalsSettingsPage(AppSettings(), emptyList()) {}
         } }
         rule.onNodeWithText("Добавить").performClick()
         fun order(first: String, second: String) {
