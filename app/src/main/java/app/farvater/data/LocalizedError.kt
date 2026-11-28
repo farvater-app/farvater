@@ -1,4 +1,4 @@
-package app.farvater.data
+package app.zefy.data
 
 import android.content.Context
 import androidx.annotation.StringRes
