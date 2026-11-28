@@ -1,6 +1,6 @@
-package app.farvater.core.model
+package app.zefy.core.model
 
-import app.farvater.core.parser.XrayJsonParser
+import app.zefy.core.parser.XrayJsonParser
 import kotlinx.serialization.Serializable
 
 @Serializable
