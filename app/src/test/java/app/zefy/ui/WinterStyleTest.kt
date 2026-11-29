@@ -98,7 +98,7 @@ class WinterStyleTest {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
                 ZefyTheme(style = UiStyle.WINTER) {
-                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
+                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
         }
@@ -178,7 +178,7 @@ class WinterStyleTest {
         rule.setContent {
             view = LocalView.current
             ZefyTheme(style = UiStyle.WINTER, darkTheme = true) {
-                FarvaterFrame(Tab.Home, {}) {
+                ZefyFrame(Tab.Home, {}) {
                     androidx.compose.runtime.SideEffect { compositions++ }
                     androidx.compose.material3.Text("Содержимое списка", modifier = androidx.compose.ui.Modifier.drawWithContent {
                         contentDraws++
