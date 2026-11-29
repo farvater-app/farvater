@@ -57,7 +57,7 @@ class ColorOsStyleTest {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
                 ZefyTheme(style = UiStyle.COLOROS) {
-                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
+                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
         }
