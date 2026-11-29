@@ -779,7 +779,7 @@ class ScreenshotTest {
         encryptedDns = false, autoUpdates = false, sendHwid = true, directRuServices = true)
 
     @Composable
-    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges()) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges()) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.zefy.ui.ios.IosPushedPage(
                 title = androidx.compose.ui.res.stringResource(app.zefy.R.string.backup_title),
@@ -935,7 +935,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Home(vpn: VpnState, state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Home, onTab = {}) { p ->
+    private fun Home(vpn: VpnState, state: UiState = Fake.state) = ZefyFrame(tab = Tab.Home, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             HomeScreen(
                 state = state, vpn = vpn, traffic = { Fake.traffic }, history = { Fake.history },
@@ -945,7 +945,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Share(split: Boolean = false) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Share(split: Boolean = false) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.zefy.ui.ios.IosPushedPage(
                 title = androidx.compose.ui.res.stringResource(app.zefy.R.string.share_app),
@@ -961,7 +961,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Traffic() = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Traffic() = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         val today = java.time.LocalDate.of(2026, 10, 28)
         val days = (29 downTo 0).map { app.zefy.data.DayTraffic(today.minusDays(it.toLong()).toEpochDay(), ((it * 37L + 13) % 200) * 8_000_000) }
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
@@ -971,7 +971,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Servers(state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Servers, onTab = {}) { p ->
+    private fun Servers(state: UiState = Fake.state) = ZefyFrame(tab = Tab.Servers, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             ServersScreen(
                 state = state, onSelect = {}, onTestAll = {}, onCancelTest = {},
@@ -985,7 +985,7 @@ class ScreenshotTest {
     })
 
     @Composable
-    private fun Sources(state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Sources, onTab = {}) { p ->
+    private fun Sources(state: UiState = Fake.state) = ZefyFrame(tab = Tab.Sources, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             SourcesScreen(
                 state = state, onRefresh = {}, onToggle = { _, _ -> }, onAddSubscription = {},
@@ -995,7 +995,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Settings(settings: AppSettings = Fake.state.settings, page: String? = null) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Settings(settings: AppSettings = Fake.state.settings, page: String? = null) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             SettingsScreen(settings = settings.copy(uiStyle = LocalUiStyle.current), onChange = {}, onOpenDocument = {},
                 pageName = page, onPageName = if (page == null) null else ({}))
