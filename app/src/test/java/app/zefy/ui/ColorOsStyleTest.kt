@@ -61,7 +61,7 @@ class ColorOsStyleTest {
                 }
             }
         }
-        listOf("Длинный заголовок", "Фарватер", "Узлы", "Источники", "Настройки").forEach { title ->
+        listOf("Длинный заголовок", "Zefy", "Узлы", "Источники", "Настройки").forEach { title ->
             val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             rule.onNodeWithText(title).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertFalse("$title size=${layouts.single().size} lines=${layouts.single().lineCount} width=${layouts.single().didOverflowWidth} height=${layouts.single().didOverflowHeight} paragraphWidth=${layouts.single().multiParagraph.width} maxIntrinsic=${layouts.single().multiParagraph.intrinsics.maxIntrinsicWidth} constraints=${layouts.single().layoutInput.constraints} font=${layouts.single().layoutInput.density}", layouts.single().hasVisualOverflow)
