@@ -184,7 +184,7 @@ jobs:
           cp dist/zefy-update.json upd/zefy-update.json
           cd upd
           git add zefy-update.json
-          git commit -q -m "update.json ${TAG}" || exit 0
+          git commit -q -m "zefy-update.json ${TAG}" || exit 0
           git push origin updates
 
       - name: Тестовая сборка в ветку test-build
