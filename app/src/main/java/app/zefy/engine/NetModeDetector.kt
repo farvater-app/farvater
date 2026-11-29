@@ -27,7 +27,7 @@ object NetModeDetector {
     private val foreign = listOf(
         "https://dl.google.com/chrome/install/latest/chrome_installer.exe",
         "https://speed.cloudflare.com/__down?bytes=$SAMPLE",
-        "https://raw.githubusercontent.com/zefy-app/zefy/main/README.md",
+        "https://raw.githubusercontent.com/zefy-dev/zefy/main/README.md",
     )
     private val domestic = listOf(
         "https://ya.ru/",
