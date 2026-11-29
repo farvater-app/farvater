@@ -37,13 +37,13 @@ data class UpdateAsset(val url: String, val sha256: String, val size: Long = 0)
 
 @Serializable
 data class UpdateInfo(
-    val applicationId: String = "",
     val versionCode: Int,
     val versionName: String,
     val published: String = "",
     val critical: Boolean = false,
     val notes: List<String> = emptyList(),
     val assets: Map<String, UpdateAsset> = emptyMap(),
+    val applicationId: String = "",
 ) {
     internal fun isForApplication(expectedApplicationId: String): Boolean = applicationId == expectedApplicationId
 
