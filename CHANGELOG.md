@@ -4,6 +4,13 @@
 
 ## [Не выпущено]
 
+## [1.0.34] — 2026-11-29
+
+### Изменено
+
+- Первый самостоятельный выпуск Zefy после отделения от Farvater. Приложение использует отдельный идентификатор пакета `app.zefy`, устанавливается рядом с Farvater и не переносит его настройки или подписки.
+
+
 ## [1.0.33] — 2026-11-22
 
 ### Изменено
@@ -496,7 +503,8 @@
 - Интерфейс в стиле iOS, светлая и тёмная темы.
 - Импорт подписки по ссылке `zefy://import`.
 
-[Не выпущено]: https://github.com/zefy-dev/zefy/compare/v1.0.33...HEAD
+[Не выпущено]: https://github.com/zefy-dev/zefy/compare/v1.0.34...HEAD
+[1.0.34]: https://github.com/zefy-dev/zefy/compare/v1.0.33...v1.0.34
 [1.0.33]: https://github.com/zefy-dev/zefy/compare/v1.0.32...v1.0.33
 [1.0.32]: https://github.com/zefy-dev/zefy/compare/v1.0.31...v1.0.32
 [1.0.31]: https://github.com/lutzashl290788-cell/farvater/compare/v1.0.30...v1.0.31
