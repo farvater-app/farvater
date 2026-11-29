@@ -34,13 +34,13 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystore = env("FARVATER_KEYSTORE") ?: signingProps.getProperty("storeFile")
+            val keystore = env("ZEFY_KEYSTORE") ?: signingProps.getProperty("storeFile")
             if (keystore != null) {
                 storeFile = file(keystore)
-                val password = env("FARVATER_KEYSTORE_PASSWORD") ?: signingProps.getProperty("storePassword")
+                val password = env("ZEFY_KEYSTORE_PASSWORD") ?: signingProps.getProperty("storePassword")
                 storePassword = password
-                keyAlias = env("FARVATER_KEY_ALIAS") ?: signingProps.getProperty("keyAlias") ?: "farvater"
-                keyPassword = env("FARVATER_KEY_PASSWORD") ?: signingProps.getProperty("keyPassword") ?: password
+                keyAlias = env("ZEFY_KEY_ALIAS") ?: signingProps.getProperty("keyAlias") ?: "zefy.release.v1"
+                keyPassword = env("ZEFY_KEY_PASSWORD") ?: signingProps.getProperty("keyPassword") ?: password
             }
             enableV1Signing = true
             enableV2Signing = true
