@@ -46,7 +46,7 @@ class NavigationHapticTest {
                 }
             }
         }
-        val titles = mapOf(Tab.Home to "Фарватер", Tab.Servers to "Узлы",
+        val titles = mapOf(Tab.Home to "Zefy", Tab.Servers to "Узлы",
             Tab.Sources to "Источники", Tab.Settings to "Настройки")
         for (ui in UiStyle.entries) {
             rule.runOnIdle {
