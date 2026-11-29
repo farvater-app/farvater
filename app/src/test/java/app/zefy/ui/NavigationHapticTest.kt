@@ -39,7 +39,7 @@ class NavigationHapticTest {
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
                 ZefyTheme(style = style.value) {
-                    FarvaterFrame(selected.value, {
+                    ZefyFrame(selected.value, {
                         selected.value = it
                         selections += it
                     }) {}
