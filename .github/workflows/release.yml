@@ -69,19 +69,19 @@ jobs:
 
       - name: Ключ подписи
         env:
-          KEYSTORE_BASE64: ${{ secrets.FARVATER_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.ZEFY_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "Нет секрета FARVATER_KEYSTORE_BASE64 — релиз без подписи выпускать нельзя"; exit 1
+            echo "Нет секрета ZEFY_KEYSTORE_BASE64 — релиз без подписи выпускать нельзя"; exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          echo "FARVATER_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "ZEFY_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Проверка паролей, alias и сертификата ключа подписи
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD || secrets.FARVATER_KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.ZEFY_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ZEFY_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ZEFY_KEY_PASSWORD }}
         run: |
           for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
@@ -89,13 +89,13 @@ jobs:
               exit 1
             fi
           done
-          keytool -certreq -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+          keytool -certreq -alias "$KEY_ALIAS" -keystore "$ZEFY_KEYSTORE" \
             -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
             -file "$RUNNER_TEMP/zefy-signing-check.csr" >/dev/null
-          keytool -list -v -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+          keytool -list -v -alias "$KEY_ALIAS" -keystore "$ZEFY_KEYSTORE" \
             -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/zefy-keystore.txt"
           actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/zefy-keystore.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          expected="d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f"
+          expected="4ec7621c31527a5496a50e7a52a489b4ec692282d5dbd99204e3524f99f70571"
           rm -f "$RUNNER_TEMP/zefy-signing-check.csr" "$RUNNER_TEMP/zefy-keystore.txt"
           if [[ "$actual" != "$expected" ]]; then
             echo "::error::Сертификат keystore не совпадает с закреплённым отпечатком"
@@ -111,9 +111,9 @@ jobs:
       - name: Тесты и release-сборка
         env:
           UPDATE_REPO: zefy-dev/zefy
-          FARVATER_KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
-          FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
-          FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD || secrets.FARVATER_KEYSTORE_PASSWORD }}
+          ZEFY_KEYSTORE_PASSWORD: ${{ secrets.ZEFY_KEYSTORE_PASSWORD }}
+          ZEFY_KEY_ALIAS: ${{ secrets.ZEFY_KEY_ALIAS }}
+          ZEFY_KEY_PASSWORD: ${{ secrets.ZEFY_KEY_PASSWORD }}
         run: >
           gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.zefy.ParserTest' :app:assembleRelease
           "-PzefyVersion=$TAG"
@@ -129,7 +129,7 @@ jobs:
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -1)apksigner
-          expected_cert=d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f
+          expected_cert=4ec7621c31527a5496a50e7a52a489b4ec692282d5dbd99204e3524f99f70571
           python3 scripts/check-release-apk.py dist/*universal*.apk "$(dirname "$APKSIGNER")"
           for apk in dist/*.apk; do
             files="$(unzip -l "$apk")"
