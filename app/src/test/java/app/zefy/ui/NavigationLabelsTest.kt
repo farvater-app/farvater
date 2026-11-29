@@ -67,7 +67,7 @@ class NavigationLabelsTest {
             ) {
                 Box(Modifier.width(width.value.dp).fillMaxHeight()) {
                     ZefyTheme(style = style.value) {
-                        FarvaterFrame(Tab.Home, {}) {}
+                        ZefyFrame(Tab.Home, {}) {}
                     }
                 }
             }
