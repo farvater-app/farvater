@@ -53,11 +53,11 @@ class UpdateStateTest {
         shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
-            if (request.url.encodedPath.endsWith("/update.json")) {
+            if (request.url.encodedPath.endsWith("/zefy-update.json")) {
                 checkStarted.countDown()
                 if (!releaseCheck.await(8, TimeUnit.SECONDS)) throw IOException("bounded manifest fixture timed out")
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("fixture")
-                    .body("""{"versionCode":$version,"versionName":"audit-refreshed","assets":{"universal":{"url":"${asset.url}","sha256":"${asset.sha256}","size":1}}}""".toResponseBody())
+                    .body("""{"applicationId":"app.zefy","versionCode":$version,"versionName":"audit-refreshed","assets":{"universal":{"url":"${asset.url}","sha256":"${asset.sha256}","size":1}}}""".toResponseBody())
                     .build()
             } else {
                 downloads.incrementAndGet()
