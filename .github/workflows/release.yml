@@ -84,7 +84,7 @@ jobs:
 
       - name: Тесты и release-сборка
         env:
-          UPDATE_REPO: zefy-app/zefy
+          UPDATE_REPO: zefy-dev/zefy
           FARVATER_KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
           FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
           FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
