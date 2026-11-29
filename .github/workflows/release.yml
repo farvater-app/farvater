@@ -77,6 +77,32 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "FARVATER_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: Проверка паролей, alias и сертификата ключа подписи
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Не задан обязательный секрет подписи: $name"
+              exit 1
+            fi
+          done
+          keytool -certreq -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            -file "$RUNNER_TEMP/zefy-signing-check.csr" >/dev/null
+          keytool -list -v -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+            -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/zefy-keystore.txt"
+          actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/zefy-keystore.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f"
+          rm -f "$RUNNER_TEMP/zefy-signing-check.csr" "$RUNNER_TEMP/zefy-keystore.txt"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Сертификат keystore не совпадает с закреплённым отпечатком"
+            exit 1
+          fi
+          echo "Пароли, alias и отпечаток сертификата проверены."
+
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
         with:
           gradle-version: "9.8.2"
