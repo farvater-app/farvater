@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      FARVATER_TEST_NATIVE: "1"
+      ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
@@ -69,9 +69,20 @@ jobs:
 
       - name: Тесты и debug-сборка
         env:
-          FARVATER_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
-          FARVATER_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
+          ZEFY_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
+          ZEFY_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
         run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Отчёт UI-тестов
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zefy-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Состав APK
         run: |
@@ -89,7 +100,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !github.event.repository.private }}
         with:
-          name: farvater-debug
+          name: zefy-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
@@ -99,7 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      FARVATER_TEST_NATIVE: "1"
+      ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 

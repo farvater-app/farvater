@@ -40,7 +40,7 @@ chmod -R u+w "$work/mobile-tools"
     go install ./cmd/gomobile ./cmd/gobind
 )
 export GOCACHE="$work/go-build"
-if [[ "${FARVATER_TEST_NATIVE:-0}" == 1 ]]; then
+if [[ "${ZEFY_TEST_NATIVE:-0}" == 1 ]]; then
     mkdir "$work/host-tests"
     cp "$work"/go.mod "$work"/go.sum "$work"/*.go "$root"/native/xray/*_test.go "$work/host-tests/"
     (cd "$work/host-tests" && go test -mod=readonly -tags=xrayintegration \

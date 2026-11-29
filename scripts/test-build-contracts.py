@@ -121,8 +121,8 @@ class BuildContractsTest(unittest.TestCase):
 
     def test_release_version_is_validated_as_data(self):
         text = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('"-PfarvaterVersion=$TAG"', text)
-        self.assertNotIn("-PfarvaterVersion=${{", text)
+        self.assertIn('"-PzefyVersion=$TAG"', text)
+        self.assertNotIn("-PzefyVersion=${{", text)
         self.assertIn("TAG: ${{ needs.check.outputs.tag }}", text)
         lines = text.splitlines()
         start = next(i for i, line in enumerate(lines) if 'TAG="${GITHUB_REF_NAME##*/}"' in line)
@@ -188,6 +188,27 @@ class BuildContractsTest(unittest.TestCase):
             manifest.write_text(json.dumps({"../../outside": "00" * 32}))
             with self.assertRaises(ValueError):
                 natives.verify(root)
+
+
+    def test_zefy_update_feed_is_package_scoped_and_keeps_legacy_feed_separate(self):
+        generator = (ROOT / "scripts/make-update-json.py").read_text()
+        updates = (ROOT / "app/src/main/java/app/zefy/data/Updates.kt").read_text()
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn('\"applicationId\": \"app.zefy\"', generator)
+        self.assertIn('isForApplication(BuildConfig.APPLICATION_ID)', updates)
+        self.assertIn('releases/latest/download/zefy-update.json', updates)
+        self.assertIn('/updates/zefy-update.json', updates)
+        self.assertIn('dist/zefy-update.json', release)
+        self.assertIn('cp dist/zefy-update.json upd/zefy-update.json', release)
+        self.assertNotIn('dist/update.json', release)
+
+    def test_release_signing_preflight_checks_secrets_and_pinned_certificate(self):
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn('KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD', release)
+        self.assertIn('keytool -certreq', release)
+        self.assertIn('keytool -list -v', release)
+        self.assertIn('d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f', release)
+        self.assertIn('[[ \"$signer\" == \"$expected_cert\" ]]', release)
 
 
 if __name__ == "__main__":

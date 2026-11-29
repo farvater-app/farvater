@@ -1,4 +1,4 @@
-Farvater connects your phone to your own server or to one from a subscription and routes all app traffic through it. All you need is a subscription link: the app finds the fastest responding node by itself. Russian government, banking, Yandex and VK services are routed directly.
+Zefy connects your phone to your own server or to one from a subscription and routes all app traffic through it. All you need is a subscription link: the app finds the fastest responding node by itself. Russian government, banking, Yandex and VK services are routed directly.
 
 <b>Connection</b>
 <ul>
@@ -37,4 +37,4 @@ Farvater connects your phone to your own server or to one from a subscription an
 
 Protocols: VLESS (including Reality and XHTTP), VMess, Trojan, Shadowsocks, Hysteria2. Core: Xray-core, tunnel: hev-socks5-tunnel.
 
-Farvater does not provide any servers. The source code is available under GPL-3.0. The interface is in Russian.
+Zefy does not provide any servers. The source code is available under GPL-3.0. The interface is in Russian.

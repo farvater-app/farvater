@@ -32,7 +32,7 @@
         android:supportsRtl="true"
         android:localeConfig="@xml/locales_config"
         tools:targetApi="33"
-        android:theme="@style/Theme.Farvater">
+        android:theme="@style/Theme.Zefy">
 
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
@@ -40,10 +40,16 @@
             android:screenOrientation="unspecified"
             tools:replace="android:screenOrientation" />
         <activity
-            android:name=".FarvaterActivity"
+            android:name=".ZefyActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="zefy" android:host="import" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -62,7 +68,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -75,7 +81,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_night"
             android:roundIcon="@mipmap/ic_launcher_night"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -88,7 +94,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_day"
             android:roundIcon="@mipmap/ic_launcher_day"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -101,7 +107,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_orange"
             android:roundIcon="@mipmap/ic_launcher_orange"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -114,7 +120,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
             android:roundIcon="@mipmap/ic_launcher_blue"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -127,7 +133,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_nothing"
             android:roundIcon="@mipmap/ic_launcher_nothing"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -140,7 +146,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sumie"
             android:roundIcon="@mipmap/ic_launcher_sumie"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -153,7 +159,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_letter"
             android:roundIcon="@mipmap/ic_launcher_letter"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -166,7 +172,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_origin"
             android:roundIcon="@mipmap/ic_launcher_origin"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -179,7 +185,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_hyper"
             android:roundIcon="@mipmap/ic_launcher_hyper"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -192,7 +198,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_harmony"
             android:roundIcon="@mipmap/ic_launcher_harmony"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -205,7 +211,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oneui"
             android:roundIcon="@mipmap/ic_launcher_oneui"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -218,7 +224,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oxygen"
             android:roundIcon="@mipmap/ic_launcher_oxygen"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -230,7 +236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pumpkin"
             android:roundIcon="@mipmap/ic_launcher_pumpkin"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -242,7 +248,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ghost"
             android:roundIcon="@mipmap/ic_launcher_ghost"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -254,7 +260,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_witch"
             android:roundIcon="@mipmap/ic_launcher_witch"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -267,7 +273,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_tree"
             android:roundIcon="@mipmap/ic_launcher_tree"
-            android:targetActivity=".FarvaterActivity">
+            android:targetActivity=".ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -275,7 +281,7 @@
         </activity-alias>
 
         <service
-            android:name=".vpn.FarvaterVpnService"
+            android:name=".vpn.ZefyVpnService"
             android:process=":vpn"
             android:exported="false"
             android:foregroundServiceType="specialUse"
@@ -321,7 +327,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Theme.Farvater.Toggle" />
+            android:theme="@style/Theme.Zefy.Toggle" />
 
         <receiver android:name=".vpn.AutomationReceiver" android:exported="true" />
 

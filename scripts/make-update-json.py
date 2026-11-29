@@ -20,7 +20,7 @@ if os.path.exists(notes_file):
 
 assets = {}
 for name in sorted(os.listdir(dist)):
-    m = re.fullmatch(rf"Farvater-{re.escape(version)}-(.+)\.apk", name)
+    m = re.fullmatch(rf"Zefy-{re.escape(version)}-(.+)\.apk", name)
     if not m:
         continue
     path = os.path.join(dist, name)
@@ -32,6 +32,7 @@ for name in sorted(os.listdir(dist)):
     }
 
 print(json.dumps({
+    "applicationId": "app.zefy",
     "versionCode": major * 10000 + minor * 100 + patch,
     "versionName": version,
     "published": datetime.datetime.now(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y"),

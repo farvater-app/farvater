@@ -2,14 +2,14 @@
 
 ## Choose an input
 
-| Input | How Farvater uses it |
+| Input | How Zefy uses it |
 | --- | --- |
 | HTTP or HTTPS subscription URL | Fetches the provider's current list. Prefer HTTPS, especially if the URL includes an access token. |
 | Node link | Adds a manual node. Supported schemes are `vless://`, `vmess://`, `trojan://`, `ss://`, `hysteria2://`, and `hy2://`. |
 | Plain text or Base64 subscription | Parses the supported node links in the list. Base64 is an encoding and does not conceal credentials. |
 | Xray JSON | Imports supported configurations or arrays, including supported outbound chains and balancers. Other clients' JSON formats may use a different schema. |
 | QR code | Scan with the camera or choose an image. Review the node or subscription before confirming. |
-| Import deep link | A website can offer a subscription with `farvater://import?url=` followed by the percent-encoded URL. The user confirms the import. |
+| Import deep link | A website can offer a subscription with `zefy://import?url=` followed by the percent-encoded URL. The user confirms the import. |
 
 ## Refresh a source
 

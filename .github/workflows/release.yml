@@ -28,7 +28,7 @@ jobs:
           TAG="${GITHUB_REF_NAME##*/}"
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta[1-9][0-9]*)?$ ]] || exit 1
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx update.json; then
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx zefy-update.json; then
             echo "Релиз $TAG уже выпущен, повторная сборка не нужна"
             echo "done=true" >> "$GITHUB_OUTPUT"
           fi
@@ -77,6 +77,32 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "FARVATER_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: Проверка паролей, alias и сертификата ключа подписи
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Не задан обязательный секрет подписи: $name"
+              exit 1
+            fi
+          done
+          keytool -certreq -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            -file "$RUNNER_TEMP/zefy-signing-check.csr" >/dev/null
+          keytool -list -v -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
+            -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/zefy-keystore.txt"
+          actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/zefy-keystore.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f"
+          rm -f "$RUNNER_TEMP/zefy-signing-check.csr" "$RUNNER_TEMP/zefy-keystore.txt"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Сертификат keystore не совпадает с закреплённым отпечатком"
+            exit 1
+          fi
+          echo "Пароли, alias и отпечаток сертификата проверены."
+
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
         with:
           gradle-version: "9.8.2"
@@ -84,22 +110,22 @@ jobs:
 
       - name: Тесты и release-сборка
         env:
-          UPDATE_REPO: ${{ github.repository }}
+          UPDATE_REPO: zefy-dev/zefy
           FARVATER_KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
           FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
           FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
         run: >
-          gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.farvater.ParserTest' :app:assembleRelease
-          "-PfarvaterVersion=$TAG"
-          "-PfarvaterUpdateRepo=$UPDATE_REPO"
+          gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.zefy.ParserTest' :app:assembleRelease
+          "-PzefyVersion=$TAG"
+          "-PzefyUpdateRepo=$UPDATE_REPO"
 
-      - name: Файлы релиза, update.json и отпечаток ключа
+      - name: Файлы релиза, zefy-update.json и отпечаток ключа
         run: |
           VERSION="${TAG#v}"
           mkdir dist
           for apk in app/build/outputs/apk/release/*.apk; do
             abi=$(basename "$apk" .apk | sed -E 's/^app-(.*)-release$/\1/')
-            cp "$apk" "dist/Farvater-${VERSION}-${abi}.apk"
+            cp "$apk" "dist/Zefy-${VERSION}-${abi}.apk"
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -1)apksigner
@@ -119,11 +145,11 @@ jobs:
           CERT=$("$APKSIGNER" verify --print-certs dist/*universal*.apk | grep -m1 'SHA-256' | awk '{print toupper($NF)}' | sed 's/../&:/g; s/:$//')
           echo "Отпечаток сертификата: $CERT"
           [[ "$GITHUB_REF_NAME" == test/* ]] && exit 0
-          python3 scripts/make-update-json.py "$VERSION" "$GITHUB_REPOSITORY" "$TAG" release-notes.txt dist > dist/update.json
-          cat dist/update.json
+          python3 scripts/make-update-json.py "$VERSION" "$GITHUB_REPOSITORY" "$TAG" release-notes.txt dist > dist/zefy-update.json
+          cat dist/zefy-update.json
           {
             echo "Что нового:"
-            python3 -c "import json;[print('- '+n) for n in json.load(open('dist/update.json'))['notes']]"
+            python3 -c "import json;[print('- '+n) for n in json.load(open('dist/zefy-update.json'))['notes']]"
             echo
             echo "Какой файл скачать: почти всем телефонам подходит arm64-v8a. Если не уверены, universal."
             echo
@@ -136,14 +162,14 @@ jobs:
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         if: ${{ !startsWith(github.ref_name, 'test/') }}
         with:
-          name: Фарватер ${{ env.TAG }}
+          name: Zefy ${{ env.TAG }}
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           body_path: dist/NOTES.md
           files: |
             dist/*.apk
             dist/SHA256SUMS.txt
-            dist/update.json
+            dist/zefy-update.json
 
       - name: Ветка updates
         if: ${{ !startsWith(github.ref_name, 'test/') }}
@@ -155,10 +181,10 @@ jobs:
           else
             git worktree add --orphan -b updates upd
           fi
-          cp dist/update.json upd/update.json
+          cp dist/zefy-update.json upd/zefy-update.json
           cd upd
-          git add update.json
-          git commit -q -m "update.json ${TAG}" || exit 0
+          git add zefy-update.json
+          git commit -q -m "zefy-update.json ${TAG}" || exit 0
           git push origin updates
 
       - name: Тестовая сборка в ветку test-build

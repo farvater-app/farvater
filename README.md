@@ -1,10 +1,10 @@
-# Farvater
+# Zefy
 
-Фарватер — открытый VPN-клиент для Android на базе Xray-core.
+Zefy — открытый VPN-клиент для Android на базе Xray-core.
 
-## Что такое Фарватер
+## Что такое Zefy
 
-Сервер выбираете вы. Фарватер не предоставляет серверы и не продаёт доступ.
+Сервер выбираете вы. Zefy не предоставляет серверы и не продаёт доступ.
 
 ## Возможности
 
@@ -15,9 +15,9 @@
 
 ## Установка
 
-Android 8.0+. APK скачивайте только из [GitHub Releases](https://github.com/farvater-app/farvater/releases/latest). Большинство телефонов: `arm64-v8a`, 32-битный ARM: `armeabi-v7a`, Intel: `x86` или `x86_64`. Универсальный вариант: `universal`.
+Android 8.0+. Zefy устанавливается как отдельное приложение с package ID `app.zefy`: оно не обновляет Farvater и не переносит его настройки автоматически. APK скачивайте только из [GitHub Releases](https://github.com/zefy-dev/zefy/releases/latest). Большинство телефонов: `arm64-v8a`, 32-битный ARM: `armeabi-v7a`, Intel: `x86` или `x86_64`. Универсальный вариант: `universal`.
 
-Возьмите APK и `SHA256SUMS.txt` одного выпуска. Пример для [v1.0.33](https://github.com/farvater-app/farvater/releases/tag/v1.0.33):
+Возьмите APK и `SHA256SUMS.txt` одного выпуска. Пример для исторического [v1.0.33](https://github.com/zefy-dev/zefy/releases/tag/v1.0.33) (имя APK из этого выпуска):
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS.txt
