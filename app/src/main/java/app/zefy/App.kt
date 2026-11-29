@@ -1,0 +1,115 @@
+package app.zefy
+
+import app.zefy.data.localizedString
+import app.zefy.data.AppLanguages
+import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
+import androidx.core.content.ContextCompat
+import app.zefy.core.xray.LocalProxyAuth
+import app.zefy.data.Prefs
+import app.zefy.data.SubscriptionRepository
+import app.zefy.data.UpdateRepository
+import app.zefy.data.UpdateWorker
+import app.zefy.engine.XrayEngine
+import app.zefy.ui.ios.powerSave
+import app.zefy.vpn.TunnelCoordinator
+import app.zefy.vpn.VpnBus
+import app.zefy.vpn.VpnWidget
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import java.net.Authenticator
+import java.net.PasswordAuthentication
+
+class App : Application() {
+    private var vpnProcess = false
+
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(AppLanguages.wrap(base))
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        val process = if (android.os.Build.VERSION.SDK_INT >= 28) getProcessName()
+            else java.io.File("/proc/self/cmdline").inputStream().buffered().use { input ->
+                buildString { while (true) { val next = input.read(); if (next <= 0) break; append(next.toChar()) } }
+            }
+        vpnProcess = process == "$packageName:vpn"
+        if (vpnProcess) {
+            XrayEngine.init(this)
+            return
+        }
+        app.zefy.storage.ProfileCipher.initialize(noBackupFilesDir)
+        app.zefy.engine.ProbeClient.init(this)
+        AppLanguages.migrate(this)
+        MainScope().launch { app.zefy.data.ApkSharing.clearLegacyCache(this@App) }
+        instance = this
+        prefs = Prefs(this)
+        repo = SubscriptionRepository(this)
+        MainScope().launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                java.nio.file.Files.deleteIfExists(filesDir.resolve("hev.yml").toPath())
+                repo.migrateStoredProfiles()
+            } catch (_: java.security.GeneralSecurityException) {
+                android.util.Log.w("Zefy", "Profile migration postponed")
+            } catch (_: java.io.IOException) {
+                android.util.Log.w("Zefy", "Profile migration postponed")
+            }
+        }
+        Authenticator.setDefault(object : Authenticator() {
+            override fun getPasswordAuthentication(): PasswordAuthentication? =
+                if (requestingProtocol?.startsWith("SOCKS") == true &&
+                    (requestingHost == "127.0.0.1" || requestingSite?.isLoopbackAddress == true)
+                ) {
+                    LocalProxyAuth.account(requestingPort)?.let { PasswordAuthentication(it.user, it.pass.toCharArray()) }
+                } else {
+                    null
+                }
+        })
+        updates = UpdateRepository(this)
+        refreshChannels()
+        UpdateWorker.schedule(this)
+        MainScope().launch { VpnBus.state.collect { VpnWidget.refresh(this@App, it) } }
+        val power = getSystemService(PowerManager::class.java)
+        powerSave = power.isPowerSaveMode
+        ContextCompat.registerReceiver(
+            this,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    powerSave = power.isPowerSaveMode
+                }
+            },
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!vpnProcess) AppLanguages.refresh(this)
+    }
+
+    fun refreshChannels() {
+        getSystemService(NotificationManager::class.java).apply {
+            createNotificationChannel(NotificationChannel(TunnelCoordinator.CHANNEL, localizedString(R.string.settings_connection), NotificationManager.IMPORTANCE_LOW))
+            createNotificationChannel(NotificationChannel(UpdateWorker.CHANNEL, localizedString(R.string.settings_updates), NotificationManager.IMPORTANCE_HIGH))
+            deleteNotificationChannel("updates")
+        }
+    }
+
+    companion object {
+        lateinit var instance: App
+            private set
+        lateinit var prefs: Prefs
+            private set
+        lateinit var repo: SubscriptionRepository
+            private set
+        lateinit var updates: UpdateRepository
+            private set
+    }
+}

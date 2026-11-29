@@ -1,0 +1,306 @@
+Лицензии открытого ПО
+
+Фарватер сам распространяется по лицензии GNU GPL версии 3 и построен на чужом открытом коде. Ниже — всё, что входит в приложение, с авторами и лицензиями. Полные тексты лицензий открываются по ссылкам.
+
+1. Ядро подключения
+
+Xray-core — Project X. Mozilla Public License 2.0.
+https://github.com/XTLS/Xray-core
+
+AndroidLibXrayLite — 2dust. GNU Lesser General Public License 3.0. В Фарватере используется без изменений; исходный код доступен по ссылке.
+https://github.com/2dust/AndroidLibXrayLite
+
+hev-socks5-tunnel — hev (heiher). MIT License.
+Copyright (c) 2022 hev
+https://github.com/heiher/hev-socks5-tunnel
+
+Внутри hev-socks5-tunnel собраны ещё четыре компонента:
+• hev-socks5-core, hev-task-system и yaml — hev (heiher). MIT License. Copyright (c) 2022 hev
+• lwIP — Swedish Institute of Computer Science. BSD 3-Clause License. Copyright (c) 2001, 2002 Swedish Institute of Computer Science. All rights reserved.
+
+2. Библиотеки Android и Kotlin
+
+Android Jetpack: Compose, Material 3, Activity, Lifecycle, Core — Google и проект Android Open Source Project. Apache License 2.0.
+https://developer.android.com/jetpack
+
+Значки Material Symbols — Google. Apache License 2.0.
+https://github.com/google/material-design-icons
+
+Kotlin, kotlinx.coroutines, kotlinx.serialization — JetBrains. Apache License 2.0.
+https://github.com/JetBrains/kotlin
+
+OkHttp и Okio — Square, Inc. Apache License 2.0.
+https://github.com/square/okhttp
+
+Распознавание и создание QR-кодов — ZXing Core (проект ZXing). Экран сканирования на Android — ZXing Android Embedded (JourneyApps). Оба компонента распространяются по Apache License 2.0.
+https://github.com/zxing/zxing
+https://github.com/journeyapps/zxing-android-embedded
+
+Шрифт Farvater Dot для стиля Nothing — изменённая версия шрифта Tiny5 (The Tiny5 Project Authors): в нём оставлены латиница и кириллица, а пиксели скруглены в точки. SIL Open Font License 1.1.
+https://github.com/Gissio/font_tiny5
+
+Шрифт Manrope (The Manrope Project Authors) для стиля Origin: оставлены латиница и кириллица. SIL Open Font License 1.1.
+https://github.com/googlefonts/manrope
+
+Шрифт Onest (The Onest Project Authors) для стиля Hyper: оставлены латиница и кириллица. SIL Open Font License 1.1.
+https://github.com/googlefonts/onest
+
+Шрифт Inter (The Inter Project Authors) для стиля Harmony: оставлены латиница и кириллица. SIL Open Font License 1.1.
+https://github.com/rsms/inter
+
+Шрифт Rubik (The Rubik Project Authors) для стиля One UI: оставлены латиница и кириллица. SIL Open Font License 1.1.
+https://github.com/googlefonts/rubik
+
+Шрифт Jost (The Jost Project Authors) для стиля Oxygen: оставлены латиница и кириллица. SIL Open Font License 1.1.
+https://github.com/indestructible-type/Jost
+
+3. Тексты лицензий
+
+GNU GPL 3.0 и GNU LGPL 3.0: https://www.gnu.org/licenses/
+
+Mozilla Public License 2.0: https://www.mozilla.org/MPL/2.0/
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+MIT License: https://opensource.org/license/mit
+
+SIL Open Font License 1.1: https://openfontlicense.org
+
+4. Условия лицензий MIT, BSD и OFL
+
+Эти лицензии требуют приводить их текст вместе с программой, поэтому он здесь целиком, на английском, как в оригинале.
+
+Для hev-socks5-tunnel, hev-socks5-core, hev-task-system и yaml — MIT License:
+
+Copyright (c) 2022 hev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Для lwIP — BSD 3-Clause License:
+
+Copyright (c) 2001, 2002 Swedish Institute of Computer Science. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Для шрифтов Farvater Dot (основан на Tiny5), Manrope, Onest, Inter, Rubik и Jost — SIL Open Font License 1.1:
+
+Copyright 2022-2024 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5)
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+5. Подписки в каталоге
+
+Списки серверов в каталоге принадлежат их авторам. Фарватер хранит только ссылки на них, а имя автора и лицензия видны на вкладке «Источники».
+
+6. Логотип #РКП
+
+Логотип #РКП в стиле оформления «#РосКомПозор» принадлежит РКП и используется с их разрешения. Лицензия GPL на него не распространяется.
+https://hub.mos.ru/rkp/sub-roskompozor
+
+7. Логотипы систем
+
+Логотипы iOS, Material Design, Nothing OS, OriginOS, Xiaomi HyperOS, HarmonyOS, One UI и OxygenOS на странице «Оформление» — товарные знаки их владельцев: Apple, Google, Nothing Technology, vivo, Xiaomi, Huawei, Samsung и OnePlus. Они только подписывают стили, похожие на эти системы. Фарватер с этими компаниями не связан, и лицензия GPL на логотипы не распространяется. Логотипы взяты из Simple Icons и Wikimedia Commons, символ HyperOS и надпись originOS перерисованы в векторы с картинок.
+
+Спасибо всем этим людям. Без них Фарватера бы не было.
+
+Мурлыканье кота в стиле «Ведьмин кот» — фрагмент записи «Whiskers' purr» (Adam Cuerden, правка X!) с Wikimedia Commons, общественное достояние. Фрагмент обрезан, очищен от низкого гула и выровнен по громкости.
+https://commons.wikimedia.org/wiki/File:Whiskers'_purr_edit.ogg
+
+Шрифт Farvater Witch для стиля «Ведьмин кот» — подмножество Underdog: оставлены латиница и кириллица, имя изменено согласно условию Reserved Font Name. Авторы: Sergey Steblina и Jovanny Lemonad. SIL Open Font License 1.1.
+https://github.com/google/fonts/tree/main/ofl/underdog
+
+Copyright (c) 2012, Sergey Steblina (sergey@steblina.com), Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name 'Underdog'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
