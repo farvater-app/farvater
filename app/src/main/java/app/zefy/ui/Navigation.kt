@@ -943,7 +943,8 @@ private fun MaterialFrame(
                             onTab(t)
                         },
                         icon = { Icon(if (t == tab) t.icon else t.iconIdle, contentDescription = null) },
-                        label = { Text(t.title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1) },
+                        label = { Text(t.title, modifier = Modifier.fillMaxWidth().semantics { selected = t == tab },
+                             textAlign = TextAlign.Center, maxLines = 1) },
                     )
                 }
             }
