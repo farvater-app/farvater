@@ -177,7 +177,7 @@ fun ServersScreen(
                 node.protocol.title.lowercase().contains(needle) || node.address.contains(needle)
             val serviceCheck = selectedService?.let { serviceFilterChecks?.get(app.zefy.data.ServiceChecks.key(serviceMode, node.id, it)) }
             val passesService = selectedService == null || app.zefy.data.ServiceChecks.fresh(serviceCheck, serviceFilterTime) &&
-                serviceCheck?.verdict == app.zefy.data.ServiceVerdict.RESPONDED
+                serviceCheck.verdict == app.zefy.data.ServiceVerdict.RESPONDED
             passesDead && passesFilter && passesQuery && passesService && (favorites == null || node.id in favorites)
         }
     }
