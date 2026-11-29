@@ -496,9 +496,9 @@
 - Интерфейс в стиле iOS, светлая и тёмная темы.
 - Импорт подписки по ссылке `zefy://import`.
 
-[Не выпущено]: https://github.com/zefy-app/zefy/compare/v1.0.33...HEAD
-[1.0.33]: https://github.com/zefy-app/zefy/compare/v1.0.32...v1.0.33
-[1.0.32]: https://github.com/zefy-app/zefy/compare/v1.0.31...v1.0.32
+[Не выпущено]: https://github.com/zefy-dev/zefy/compare/v1.0.33...HEAD
+[1.0.33]: https://github.com/zefy-dev/zefy/compare/v1.0.32...v1.0.33
+[1.0.32]: https://github.com/zefy-dev/zefy/compare/v1.0.31...v1.0.32
 [1.0.31]: https://github.com/lutzashl290788-cell/farvater/compare/v1.0.30...v1.0.31
 [1.0.30]: https://github.com/lutzashl290788-cell/farvater/compare/v1.0.29...v1.0.30
 [1.0.29]: https://github.com/lutzashl290788-cell/farvater/compare/v1.0.28...v1.0.29
