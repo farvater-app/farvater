@@ -81,7 +81,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD || secrets.FARVATER_KEYSTORE_PASSWORD }}
         run: |
           for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
@@ -113,7 +113,7 @@ jobs:
           UPDATE_REPO: zefy-dev/zefy
           FARVATER_KEYSTORE_PASSWORD: ${{ secrets.FARVATER_KEYSTORE_PASSWORD }}
           FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
-          FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
+          FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD || secrets.FARVATER_KEYSTORE_PASSWORD }}
         run: >
           gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.zefy.ParserTest' :app:assembleRelease
           "-PzefyVersion=$TAG"
