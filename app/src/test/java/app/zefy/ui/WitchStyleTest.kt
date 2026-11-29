@@ -65,7 +65,7 @@ class WitchStyleTest {
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
                 ZefyTheme(style = UiStyle.WITCH) {
-                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") { Text("Выключен") } }
+                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") { Text("Выключен") } }
                 }
             }
         }
