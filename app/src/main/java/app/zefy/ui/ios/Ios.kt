@@ -279,6 +279,32 @@ fun IosLargeTitle(
         }
         return
     }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(
+            modifier.fillMaxWidth().padding(
+                start = 20.dp,
+                end = if (material) 12.dp else 16.dp,
+                top = if (material) 28.dp else 12.dp,
+                bottom = if (material) 14.dp else 10.dp,
+            ),
+        ) {
+            Text(
+                title,
+                style = if (material) MaterialTheme.typography.headlineLarge else IosType.largeTitle,
+                color = c.label,
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = if (material) MaterialTheme.typography.bodyMedium else IosType.subheadline,
+                    color = c.secondaryLabel,
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically, content = trailing)
+        }
+        return
+    }
     Row(
         modifier
             .fillMaxWidth()
