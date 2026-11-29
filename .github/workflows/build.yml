@@ -73,6 +73,17 @@ jobs:
           ZEFY_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
         run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
+      - name: Отчёт UI-тестов
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zefy-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Состав APK
         run: |
           for apk in app/build/outputs/apk/debug/*.apk; do
