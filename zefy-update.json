@@ -1,0 +1,39 @@
+{
+  "applicationId": "app.zefy",
+  "versionCode": 10034,
+  "versionName": "1.0.34",
+  "published": "29.11.2026",
+  "critical": false,
+  "notes": [
+    "Первый самостоятельный выпуск Zefy после отделения от Farvater.",
+    "Zefy использует отдельный идентификатор приложения `app.zefy`: его можно установить рядом с Farvater. Он не обновляет Farvater и не переносит его настройки или подписки.",
+    "APK подписаны прежним закреплённым сертификатом проекта; контрольные суммы опубликованы в `SHA256SUMS.txt`."
+  ],
+  "assets": {
+    "arm64-v8a": {
+      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-arm64-v8a.apk",
+      "sha256": "01e6656db11b189c0beef87cd3912068bd235483d65074643c1463ea32d33449",
+      "size": 22610751
+    },
+    "armeabi-v7a": {
+      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-armeabi-v7a.apk",
+      "sha256": "351231cb52fb8c2f5ed29017090ef8b660eee3a747571e90cfcdcd053dd95144",
+      "size": 23203585
+    },
+    "universal": {
+      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-universal.apk",
+      "sha256": "d2854286c4a10666681626346a1dc1497c79f15c6df990c0ac9f7c520160341e",
+      "size": 61266166
+    },
+    "x86": {
+      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-x86.apk",
+      "sha256": "65f710698e90094260c540f0c0e021ea7b0f4a99c9462a010a4540323192013b",
+      "size": 24185897
+    },
+    "x86_64": {
+      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-x86_64.apk",
+      "sha256": "985cb3afee3dcb2cf973772d348011f4485d3dcd9e84faa53b2b9f2bc0ade300",
+      "size": 23652272
+    }
+  }
+}
