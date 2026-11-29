@@ -73,7 +73,7 @@ class UpdateSizeLimitTest {
 
     @Test
     fun manifestExactlyAtLimitIsAcceptedWithUnknownLength() = runBlocking {
-        val json = "{\"versionCode\":10031,\"versionName\":\"1.0.31\"}"
+        val json = "{\"applicationId\":\"app.zefy\",\"versionCode\":10031,\"versionName\":\"1.0.31\"}"
         val bytes = json.padEnd(limits.manifestBytes.toInt()).toByteArray()
         val info = repository(-1, bytes).check(false).getOrThrow()
         assertEquals(10031, info?.versionCode)
