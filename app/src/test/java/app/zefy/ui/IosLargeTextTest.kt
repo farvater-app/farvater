@@ -63,7 +63,7 @@ class IosLargeTextTest {
         val selected = mutableStateOf(Tab.Home)
         try {
             rule.setContent { ZefyTheme(style = UiStyle.IOS) {
-                FarvaterFrame(selected.value, { selected.value = it }) {}
+                ZefyFrame(selected.value, { selected.value = it }) {}
             } }
             listOf("Фарватер", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
                 val node = rule.onNodeWithText(title)
