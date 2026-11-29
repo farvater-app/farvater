@@ -37,6 +37,7 @@ data class UpdateAsset(val url: String, val sha256: String, val size: Long = 0)
 
 @Serializable
 data class UpdateInfo(
+    val applicationId: String = "",
     val versionCode: Int,
     val versionName: String,
     val published: String = "",
@@ -44,6 +45,8 @@ data class UpdateInfo(
     val notes: List<String> = emptyList(),
     val assets: Map<String, UpdateAsset> = emptyMap(),
 ) {
+    internal fun isForApplication(expectedApplicationId: String): Boolean = applicationId == expectedApplicationId
+
     fun assetForDevice(): UpdateAsset? =
         Build.SUPPORTED_ABIS.firstNotNullOfOrNull { assets[it] } ?: assets["universal"]
 }
@@ -80,9 +83,9 @@ class UpdateRepository internal constructor(
         get() {
             val repo = BuildConfig.UPDATE_REPO
             return listOf(
-                "https://github.com/$repo/releases/latest/download/update.json",
-                "https://raw.githubusercontent.com/$repo/updates/update.json",
-                "https://cdn.jsdelivr.net/gh/$repo@updates/update.json",
+                "https://github.com/$repo/releases/latest/download/zefy-update.json",
+                "https://raw.githubusercontent.com/$repo/updates/zefy-update.json",
+                "https://cdn.jsdelivr.net/gh/$repo@updates/zefy-update.json",
             )
         }
 
@@ -103,6 +106,9 @@ class UpdateRepository internal constructor(
                     }
                     currentCoroutineContext().ensureActive()
                     val info = json.decodeFromString(UpdateInfo.serializer(), body?.string().orEmpty())
+                    require(info.isForApplication(BuildConfig.APPLICATION_ID)) {
+                        "Update manifest applicationId does not match this app"
+                    }
                     return@withContext Result.success(info.takeIf { it.versionCode > BuildConfig.VERSION_CODE })
                 }
             } catch (e: CancellationException) {
