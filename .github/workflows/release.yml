@@ -96,9 +96,10 @@ jobs:
             -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/zefy-keystore.txt"
           actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/zefy-keystore.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           expected="1eb2c4ebe1d88bae9458d1119118dc14d01352d5002a0b0e512158553fe4957c"
+          echo "Отпечаток keystore: $actual"
           rm -f "$RUNNER_TEMP/zefy-signing-check.csr" "$RUNNER_TEMP/zefy-keystore.txt"
           if [[ "$actual" != "$expected" ]]; then
-            echo "::error::Сертификат keystore не совпадает с закреплённым отпечатком"
+            echo "::error::Сертификат keystore $actual не совпадает с закреплённым $expected"
             exit 1
           fi
           echo "Пароли, alias и отпечаток сертификата проверены."
