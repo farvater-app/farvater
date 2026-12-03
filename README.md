@@ -1,33 +1,32 @@
-# Zefy
+# Farvater
 
-Zefy — открытый VPN-клиент для Android на базе Xray-core.
-
-## Что такое Zefy
-
-Сервер выбираете вы. Zefy не предоставляет серверы и не продаёт доступ.
+Farvater — открытый VPN-клиент для Android на базе Xray-core. Сервер выбираете вы: приложение не предоставляет узлы и не продаёт доступ.
 
 ## Возможности
 
 - VLESS, VMess, Trojan, Shadowsocks и Hysteria2.
-- Тестирование узлов, автопереключение при сбое.
+- Тестирование узлов, автопереключение при сбое, выбор рабочего узла по качеству.
 - [Импорт подписок](#подписки-и-узлы), [раздельное туннелирование](#маршрутизация).
-- Интерфейс: русский, английский, персидский.
+- Определение режима сети и блокировок, защита от включения поверх чужого VPN.
+- Интерфейс: русский, английский, персидский; палитры Ocean, Forest, Berry, Midnight и AMOLED.
 
 ## Установка
 
-Android 8.0+. Zefy устанавливается как отдельное приложение с package ID `app.farvater.vpn`: оно не обновляет Farvater и не переносит его настройки автоматически. APK скачивайте только из [GitHub Releases](https://github.com/farvater-app/farvater/releases/latest). Большинство телефонов: `arm64-v8a`, 32-битный ARM: `armeabi-v7a`, Intel: `x86` или `x86_64`. Универсальный вариант: `universal`.
+Android 8.0+. Идентификатор приложения — `app.farvater.vpn`. Если у вас установлен Zefy 1.0.34 (`app.zefy`), это отдельное приложение: Farvater не заменяет его и не переносит его настройки автоматически.
 
-Возьмите APK и `SHA256SUMS.txt` одного выпуска. Пример для исторического [v1.0.33](https://github.com/farvater-app/farvater/releases/tag/v1.0.33) (имя APK из этого выпуска):
+APK скачивайте только из [GitHub Releases](https://github.com/farvater-app/farvater/releases/latest). Большинство телефонов: `arm64-v8a`, 32-битный ARM: `armeabi-v7a`, Intel: `x86` или `x86_64`. Универсальный вариант: `universal`.
+
+Возьмите APK и `SHA256SUMS.txt` одного выпуска. Пример для [v1.0.35](https://github.com/farvater-app/farvater/releases/tag/v1.0.35) (имя APK из этого выпуска):
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS.txt
-apksigner verify --print-certs Farvater-1.0.33-arm64-v8a.apk
+apksigner verify --print-certs Farvater-1.0.35-arm64-v8a.apk
 ```
 
 Ожидаемый результат: `OK`. Сверьте SHA-256 сертификата подписанта без учёта двоеточий и регистра:
 
 ```text
-D8:80:FC:FE:51:D4:A3:06:A5:0F:B8:67:40:83:9D:74:75:37:53:D4:88:06:6B:27:E1:54:00:B5:42:BC:68:0F
+1E:B2:C4:EB:E1:D8:8B:AE:94:58:D1:11:91:18:DC:14:D0:13:52:D5:00:2A:0B:0E:51:21:58:55:3F:E4:95:7C
 ```
 
 ## Быстрый старт

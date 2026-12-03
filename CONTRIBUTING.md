@@ -4,7 +4,7 @@
 
 ## Ошибки
 
-Перед тем как создать issue, проверьте две вещи: стоит ли у вас последняя версия и нет ли уже такого же сообщения в [списке issues](https://github.com/zefy-dev/zefy/issues).
+Перед тем как создать issue, проверьте две вещи: стоит ли у вас последняя версия и нет ли уже такого же сообщения в [списке issues](https://github.com/farvater-app/farvater/issues).
 
 Создайте issue по шаблону «Ошибка». Самое полезное в нём — шаги, по которым ошибку можно повторить. Не публикуйте ссылки на свои подписки, ключи узлов и HWID: это открытый репозиторий.
 
@@ -30,7 +30,7 @@
 Установите JDK 17, Android SDK Platform 36, NDK `27.2.12479018` и Go `1.27.3`. Нативные скрипты используют Bash, Git, Python 3, curl, unzip, patch и GNU Coreutils. Задайте `ANDROID_SDK_ROOT` для установленного SDK.
 
 ```sh
-git clone https://github.com/zefy-dev/zefy.git
+git clone https://github.com/farvater-app/farvater.git
 cd zefy
 export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
 ```

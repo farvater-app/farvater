@@ -94,7 +94,7 @@ class UpdateRepository internal constructor(
         var lastError: Throwable? = null
         for (client in clients) for (url in manifestUrls) {
             try {
-                val request = Request.Builder().url(url).header("User-Agent", "Zefy/${BuildConfig.VERSION_NAME}").build()
+                val request = Request.Builder().url(url).header("User-Agent", "Farvater/${BuildConfig.VERSION_NAME}").build()
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) error("HTTP ${response.code}")
                     val body = response.body
@@ -131,7 +131,7 @@ class UpdateRepository internal constructor(
                 target = file
                 dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
                 val clients = if (viaTunnel) listOf(tunnelClient, baseClient) else listOf(baseClient)
-                val request = Request.Builder().url(asset.url).header("User-Agent", "Zefy/${BuildConfig.VERSION_NAME}").build()
+                val request = Request.Builder().url(asset.url).header("User-Agent", "Farvater/${BuildConfig.VERSION_NAME}").build()
                 for ((index, client) in clients.withIndex()) {
                     currentCoroutineContext().ensureActive()
                     check(!file.exists() || file.delete()) { context.localizedString(R.string.error_update_file) }

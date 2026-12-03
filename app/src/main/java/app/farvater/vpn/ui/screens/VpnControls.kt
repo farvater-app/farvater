@@ -58,7 +58,7 @@ internal fun VpnControls() {
                 runCatching {
                     val key = AutomationAccess.issue(context)
                     try {
-                        val clip = ClipData.newPlainText("Zefy", key)
+                        val clip = ClipData.newPlainText("Farvater", key)
                         clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
                         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
                     } catch (e: RuntimeException) {

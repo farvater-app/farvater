@@ -56,7 +56,7 @@ def check(apk, build_tools):
             classes.update(dex_classes(dump))
     contracts = {
         "androidx/work/impl/WorkDatabase_Impl": [("<init>", "()V")],
-        "app/zefy/data/UpdateWorker": [("<init>", "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")],
+        "app/farvater/vpn/data/UpdateWorker": [("<init>", "(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")],
         "go/Seq": [("setContext", "(Landroid/content/Context;)V")],
         "libv2ray/Libv2ray": [("configureMobileRuntime", "(JZ)V")],
         "hev/sockstun/TProxyService": [("TProxyStartServiceFromConfig", "([BI)Z"),
@@ -64,7 +64,7 @@ def check(apk, build_tools):
     }
     for component in ("App", "ZefyActivity", "vpn/ToggleActivity", "vpn/ZefyVpnService",
                       "vpn/TunnelCoordinator", "engine/ProbeProvider", "vpn/AutomationReceiver", "vpn/QsTileService", "vpn/NodeCheckService", "vpn/VpnWidget", "vpn/BootReceiver", "data/ApkProvider"):
-        contracts["app/zefy/" + component] = [("<init>", "()V")]
+        contracts["app/farvater/vpn/" + component] = [("<init>", "()V")]
     for name, methods in contracts.items():
         present = classes.get(f"L{name};", [])
         for method, signature in methods:

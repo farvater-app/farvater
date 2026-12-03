@@ -86,7 +86,7 @@ class SubscriptionRepository(context: Context, private val ioDispatcher: Corouti
                     val target = if (asJson) base.jsonVariant() ?: continue else base
                     SafeHttp.execute(
                         client, target,
-                        headers = mapOf("User-Agent" to "Zefy/${BuildConfig.VERSION_NAME}"),
+                        headers = mapOf("User-Agent" to "Farvater/${BuildConfig.VERSION_NAME}"),
                         privateHeaders = extraHeaders,
                     ).use { response ->
                         if (!response.isSuccessful) {
