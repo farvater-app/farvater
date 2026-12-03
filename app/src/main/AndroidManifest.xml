@@ -24,7 +24,7 @@
     </queries>
 
     <application
-        android:name="app.zefy.App"
+        android:name="app.farvater.vpn.App"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -40,7 +40,7 @@
             android:screenOrientation="unspecified"
             tools:replace="android:screenOrientation" />
         <activity
-            android:name="app.zefy.ZefyActivity"
+            android:name="app.farvater.vpn.ZefyActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
@@ -63,12 +63,12 @@
         </activity>
 
         <activity-alias
-            android:name="app.zefy.MainActivity"
+            android:name="app.farvater.vpn.MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -76,12 +76,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconNight"
+            android:name="app.farvater.vpn.IconNight"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_night"
             android:roundIcon="@mipmap/ic_launcher_night"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -89,12 +89,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconDay"
+            android:name="app.farvater.vpn.IconDay"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_day"
             android:roundIcon="@mipmap/ic_launcher_day"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -102,12 +102,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconOrange"
+            android:name="app.farvater.vpn.IconOrange"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_orange"
             android:roundIcon="@mipmap/ic_launcher_orange"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -115,12 +115,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconBlue"
+            android:name="app.farvater.vpn.IconBlue"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
             android:roundIcon="@mipmap/ic_launcher_blue"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -128,12 +128,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconNothing"
+            android:name="app.farvater.vpn.IconNothing"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_nothing"
             android:roundIcon="@mipmap/ic_launcher_nothing"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -141,12 +141,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconSumie"
+            android:name="app.farvater.vpn.IconSumie"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sumie"
             android:roundIcon="@mipmap/ic_launcher_sumie"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -154,12 +154,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconLetter"
+            android:name="app.farvater.vpn.IconLetter"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_letter"
             android:roundIcon="@mipmap/ic_launcher_letter"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -167,12 +167,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconOrigin"
+            android:name="app.farvater.vpn.IconOrigin"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_origin"
             android:roundIcon="@mipmap/ic_launcher_origin"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -180,12 +180,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconHyper"
+            android:name="app.farvater.vpn.IconHyper"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_hyper"
             android:roundIcon="@mipmap/ic_launcher_hyper"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -193,12 +193,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconHarmony"
+            android:name="app.farvater.vpn.IconHarmony"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_harmony"
             android:roundIcon="@mipmap/ic_launcher_harmony"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -206,12 +206,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconOneUi"
+            android:name="app.farvater.vpn.IconOneUi"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oneui"
             android:roundIcon="@mipmap/ic_launcher_oneui"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -219,48 +219,48 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconOxygen"
+            android:name="app.farvater.vpn.IconOxygen"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oxygen"
             android:roundIcon="@mipmap/ic_launcher_oxygen"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name="app.zefy.IconPumpkin"
+            android:name="app.farvater.vpn.IconPumpkin"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pumpkin"
             android:roundIcon="@mipmap/ic_launcher_pumpkin"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name="app.zefy.IconGhost"
+            android:name="app.farvater.vpn.IconGhost"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ghost"
             android:roundIcon="@mipmap/ic_launcher_ghost"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name="app.zefy.IconWitch"
+            android:name="app.farvater.vpn.IconWitch"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_witch"
             android:roundIcon="@mipmap/ic_launcher_witch"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -268,12 +268,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name="app.zefy.IconTree"
+            android:name="app.farvater.vpn.IconTree"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_tree"
             android:roundIcon="@mipmap/ic_launcher_tree"
-            android:targetActivity="app.zefy.ZefyActivity">
+            android:targetActivity="app.farvater.vpn.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -281,7 +281,7 @@
         </activity-alias>
 
         <service
-            android:name="app.zefy.vpn.ZefyVpnService"
+            android:name="app.farvater.vpn.vpn.ZefyVpnService"
             android:process=":vpn"
             android:exported="false"
             android:foregroundServiceType="specialUse"
@@ -297,17 +297,17 @@
                 android:value="vpn" />
         </service>
 
-        <service android:name="app.zefy.vpn.TunnelCoordinator" android:exported="false" />
-        <provider android:name="app.zefy.engine.ProbeProvider" android:authorities="${applicationId}.probes"
+        <service android:name="app.farvater.vpn.vpn.TunnelCoordinator" android:exported="false" />
+        <provider android:name="app.farvater.vpn.engine.ProbeProvider" android:authorities="${applicationId}.probes"
             android:process=":vpn" android:exported="false" />
 
         <service
-            android:name="app.zefy.vpn.NodeCheckService"
+            android:name="app.farvater.vpn.vpn.NodeCheckService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <provider
-            android:name="app.zefy.data.ApkProvider"
+            android:name="app.farvater.vpn.data.ApkProvider"
             android:authorities="${applicationId}.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
@@ -323,16 +323,16 @@
         </provider>
 
         <activity
-            android:name="app.zefy.vpn.ToggleActivity"
+            android:name="app.farvater.vpn.vpn.ToggleActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Zefy.Toggle" />
 
-        <receiver android:name="app.zefy.vpn.AutomationReceiver" android:exported="true" />
+        <receiver android:name="app.farvater.vpn.vpn.AutomationReceiver" android:exported="true" />
 
         <receiver
-            android:name="app.zefy.vpn.VpnWidget"
+            android:name="app.farvater.vpn.vpn.VpnWidget"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
@@ -344,7 +344,7 @@
         </receiver>
 
         <receiver
-            android:name="app.zefy.vpn.BootReceiver"
+            android:name="app.farvater.vpn.vpn.BootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -353,7 +353,7 @@
         </receiver>
 
         <service
-            android:name="app.zefy.vpn.QsTileService"
+            android:name="app.farvater.vpn.vpn.QsTileService"
             android:exported="true"
             android:icon="@drawable/ic_logo"
             android:label="@string/app_name"

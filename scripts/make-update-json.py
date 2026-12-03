@@ -32,7 +32,7 @@ for name in sorted(os.listdir(dist)):
     }
 
 print(json.dumps({
-    "applicationId": "app.zefy",
+    "applicationId": "app.farvater.vpn",
     "versionCode": major * 10000 + minor * 100 + patch,
     "versionName": version,
     "published": datetime.datetime.now(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y"),

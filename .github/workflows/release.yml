@@ -115,7 +115,7 @@ jobs:
           FARVATER_KEY_ALIAS: ${{ secrets.FARVATER_KEY_ALIAS }}
           FARVATER_KEY_PASSWORD: ${{ secrets.FARVATER_KEY_PASSWORD }}
         run: >
-          gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.zefy.ParserTest' :app:assembleRelease
+          gradle --no-build-cache :app:testReleaseUnitTest --tests 'app.farvater.vpn.ParserTest' :app:assembleRelease
           "-PzefyVersion=$TAG"
           "-PzefyUpdateRepo=$UPDATE_REPO"
 

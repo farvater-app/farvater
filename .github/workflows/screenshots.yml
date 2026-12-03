@@ -34,7 +34,7 @@ jobs:
           gradle-version: "9.8.2"
 
       - name: Снимки
-        run: gradle :app:recordRoborazziDebug --tests 'app.zefy.ui.ScreenshotTest'
+        run: gradle :app:recordRoborazziDebug --tests 'app.farvater.vpn.ui.ScreenshotTest'
 
       - name: В ветку screenshots
         run: |

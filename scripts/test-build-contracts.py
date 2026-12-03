@@ -194,7 +194,7 @@ class BuildContractsTest(unittest.TestCase):
         generator = (ROOT / "scripts/make-update-json.py").read_text()
         updates = (ROOT / "app/src/main/java/app/zefy/data/Updates.kt").read_text()
         release = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('\"applicationId\": \"app.zefy\"', generator)
+        self.assertIn('\"applicationId\": \"app.farvater.vpn\"', generator)
         self.assertIn('isForApplication(BuildConfig.APPLICATION_ID)', updates)
         self.assertIn('releases/latest/download/zefy-update.json', updates)
         self.assertIn('/updates/zefy-update.json', updates)
