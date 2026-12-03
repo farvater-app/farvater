@@ -1,6 +1,6 @@
 package app.zefy.ui.screens
 
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.content.pm.PackageManager

@@ -1,5 +1,8 @@
 package app.zefy
 
+import app.farvater.vpn.BuildConfig
+import app.farvater.vpn.R
+
 import android.app.Application
 import android.content.Intent
 import android.net.Uri

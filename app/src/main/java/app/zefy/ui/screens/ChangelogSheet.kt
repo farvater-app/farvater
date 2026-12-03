@@ -1,6 +1,6 @@
 package app.zefy.ui.screens
 
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import app.zefy.ui.ios.IosSheet
 import app.zefy.ui.ios.IosSpinner
 import app.zefy.ui.ios.SectionCorner

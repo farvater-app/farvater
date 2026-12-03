@@ -2,7 +2,6 @@ package app.zefy.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.LocalRippleConfiguration
@@ -39,9 +38,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.Accent
 import app.zefy.data.AppFont
+import app.zefy.data.Palette
 import app.zefy.data.UiStyle
 
 @Immutable
@@ -1004,10 +1004,10 @@ object IosMotion {
     const val SnappyStiffness = 520f
 }
 
-val EaseOutQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-val EaseInOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+val EaseOutQuint: androidx.compose.animation.core.Easing get() = MotionEasing.EaseOutQuint
+val EaseInOut: androidx.compose.animation.core.Easing get() = MotionEasing.EaseInOut
 
-private val ThemeFade = tween<Float>(durationMillis = 350, easing = EaseInOut)
+private val ThemeFade = tween<Float>(durationMillis = MotionDuration.THEME_FADE, easing = MotionEasing.EaseInOut)
 
 @Composable
 private fun <T> fadeTo(target: T, lerp: (T, T, Float) -> T): T {
@@ -1079,6 +1079,8 @@ fun ZefyTheme(
     dynamicColor: Boolean = true,
     accent: Accent = Accent.THEME,
     font: AppFont = AppFont.THEME,
+    palette: Palette = Palette.THEME,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1091,7 +1093,7 @@ fun ZefyTheme(
         AppFont.MONO -> FontFamily.Monospace
     }
     val tint = when (accent) {
-        Accent.THEME -> null
+        Accent.THEME -> paletteTint(palette, dark)
         Accent.OCEAN -> if (dark) Color(0xFF99CCFF) else Color(0xFF005B91)
         Accent.FOREST -> if (dark) Color(0xFF8ADAB4) else Color(0xFF006545)
         Accent.BERRY -> if (dark) Color(0xFFFFAECC) else Color(0xFF963057)
@@ -1137,8 +1139,26 @@ fun ZefyTheme(
             OrangeLight
         }
     }
-    val targetScheme = remember(baseScheme, tint, dark) {
-        if (tint == null) baseScheme else baseScheme.copy(primary = tint, onPrimary = if (dark) Color.Black else Color.White)
+    val targetScheme = remember(baseScheme, tint, dark, amoled) {
+        var result = baseScheme
+        if (amoled && dark) {
+            result = result.copy(
+                background = PaletteTokens.AmoledBlack,
+                onBackground = Color.White,
+                surface = PaletteTokens.AmoledSurface,
+                onSurface = Color.White,
+                surfaceContainerLowest = PaletteTokens.AmoledBlack,
+                surfaceContainerLow = PaletteTokens.AmoledSurface,
+                surfaceContainer = PaletteTokens.AmoledRaised,
+                surfaceContainerHigh = PaletteTokens.AmoledFill,
+                surfaceContainerHighest = PaletteTokens.AmoledHighlight,
+                surfaceDim = PaletteTokens.AmoledSurface,
+                surfaceBright = PaletteTokens.AmoledRaised,
+                scrim = PaletteTokens.AmoledBlack,
+            )
+        }
+        if (tint != null) result = result.copy(primary = tint, onPrimary = if (dark) Color.Black else Color.White)
+        result
     }
     val baseIos = remember(targetScheme, dark, style) {
         when {
@@ -1159,7 +1179,14 @@ fun ZefyTheme(
             else -> IosLight
         }
     }
-    val targetIos = remember(baseIos, tint) { if (tint == null) baseIos else baseIos.copy(tint = tint) }
+    val paletteGreen = paletteGreen(palette, dark)
+    val targetIos = remember(baseIos, tint, paletteGreen, amoled, dark) {
+        var result = baseIos
+        if (paletteGreen != null && accent == Accent.THEME) result = result.copy(green = paletteGreen)
+        if (tint != null) result = result.copy(tint = tint)
+        if (amoled && dark) result = result.amoled()
+        result
+    }
     val colorScheme = if (style == UiStyle.WITCH) targetScheme else fadeTo(targetScheme) { a, b, t -> a.lerpTo(b, t) }
     val ios = if (style == UiStyle.WITCH) targetIos else fadeTo(targetIos) { a, b, t -> a.lerpTo(b, t) }
     val shellStill = if (style in setOf(UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) app.zefy.ui.components.rememberWinterStill() else false

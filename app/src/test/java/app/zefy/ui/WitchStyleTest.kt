@@ -69,7 +69,7 @@ class WitchStyleTest {
                 }
             }
         }
-        listOf("Длинный заголовок", "Zefy", "Узлы", "Источники", "Настройки").forEach { text ->
+        listOf("Длинный заголовок", "Farvater", "Узлы", "Источники", "Настройки").forEach { text ->
             val layouts = mutableListOf<TextLayoutResult>()
             rule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val layout = layouts.single()

@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.ui.components.ConnectMode
 import app.zefy.ui.components.LocalShellMotionDisabled
 import app.zefy.ui.theme.Ios

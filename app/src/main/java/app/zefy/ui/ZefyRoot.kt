@@ -1,6 +1,6 @@
 package app.zefy.ui
 
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -35,7 +35,8 @@ import app.zefy.ui.screens.ServersScreen
 import app.zefy.ui.screens.SettingsScreen
 import app.zefy.ui.screens.SourcesScreen
 import app.zefy.ui.screens.UpdateSheet
-import app.zefy.ui.theme.EaseOutQuint
+import app.zefy.ui.theme.MotionDuration
+import app.zefy.ui.theme.MotionEasing
 import app.zefy.vpn.VpnBus
 
 @Composable
@@ -67,7 +68,7 @@ fun ZefyRoot(vm: MainViewModel) {
     val shell = app.zefy.ui.theme.Ios.shell
     val atlas = app.zefy.ui.theme.Ios.observatory
     val still = if (shell || atlas) app.zefy.ui.components.LocalShellMotionDisabled.current else rememberReduceMotion()
-    val tabMotion = if (shell) 280 else 340
+    val tabMotion = if (shell) MotionDuration.SHELL_TAB else MotionDuration.TAB
     ZefyFrame(
         tab = tab,
         onTab = {
@@ -81,13 +82,18 @@ fun ZefyRoot(vm: MainViewModel) {
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             transitionSpec = {
                 if (still) {
-                    fadeIn(tween(if (shell || atlas) 0 else 160)) togetherWith fadeOut(tween(if (shell || atlas) 0 else 100))
+                    fadeIn(tween(if (shell || atlas) 0 else MotionDuration.REDUCED_ENTER)) togetherWith
+                        fadeOut(tween(if (shell || atlas) 0 else MotionDuration.REDUCED_EXIT))
                 } else if (atlas) {
-                    (androidx.compose.animation.scaleIn(tween(340), initialScale = 0.96f) + fadeIn(tween(240))) togetherWith fadeOut(tween(110))
+                    (androidx.compose.animation.scaleIn(tween(MotionDuration.LONG, easing = MotionEasing.EmphasizedDecelerate), initialScale = 0.96f) +
+                        fadeIn(tween(MotionDuration.SCALE_ENTER, easing = MotionEasing.EmphasizedDecelerate))) togetherWith
+                        fadeOut(tween(MotionDuration.SCALE_EXIT, easing = MotionEasing.EmphasizedAccelerate))
                 } else {
                     val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                    (slideInHorizontally(tween(tabMotion, easing = EaseOutQuint)) { it * dir } + fadeIn(tween(200))) togetherWith
-                        (slideOutHorizontally(tween(tabMotion, easing = EaseOutQuint)) { -it * dir } + fadeOut(tween(200)))
+                    (slideInHorizontally(tween(tabMotion, easing = MotionEasing.EmphasizedDecelerate)) { it * dir } +
+                        fadeIn(tween(MotionDuration.EXIT, easing = MotionEasing.EmphasizedDecelerate))) togetherWith
+                        (slideOutHorizontally(tween(tabMotion, easing = MotionEasing.EmphasizedAccelerate)) { -it * dir } +
+                            fadeOut(tween(MotionDuration.EXIT, easing = MotionEasing.EmphasizedAccelerate)))
                 }
             },
             label = "tabs",

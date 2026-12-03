@@ -8,7 +8,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import java.io.File
 import java.io.FileNotFoundException
 

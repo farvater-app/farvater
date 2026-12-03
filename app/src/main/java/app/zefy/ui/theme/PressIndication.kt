@@ -1,5 +1,7 @@
 package app.zefy.ui.theme
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
@@ -28,6 +30,7 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
     private val presses = mutableSetOf<PressInteraction.Press>()
     private val focuses = mutableSetOf<FocusInteraction.Focus>()
     private val hovers = mutableSetOf<HoverInteraction.Enter>()
+    private val scaleFactor = Animatable(FeedbackTokens.REST_SCALE)
 
     override fun onAttach() {
         coroutineScope.launch {
@@ -41,6 +44,18 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
                     is HoverInteraction.Enter -> hovers.add(event)
                     is HoverInteraction.Exit -> hovers.remove(event.enter)
                 }
+                val target = when {
+                    presses.isNotEmpty() -> FeedbackTokens.PRESS_SCALE
+                    hovers.isNotEmpty() -> FeedbackTokens.HOVER_SCALE
+                    else -> FeedbackTokens.REST_SCALE
+                }
+                scaleFactor.animateTo(
+                    targetValue = target,
+                    animationSpec = spring(
+                        dampingRatio = IosMotion.SoftDamping,
+                        stiffness = IosMotion.SoftStiffness,
+                    ),
+                )
                 invalidateDraw()
             }
         }
@@ -53,17 +68,17 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
     }
 
     override fun ContentDrawScope.draw() {
-        scale(if (presses.isNotEmpty()) 0.97f else if (hovers.isNotEmpty()) 0.99f else 1f) {
+        scale(scaleFactor.value) {
             this@draw.drawContent()
         }
         if (focuses.isNotEmpty()) {
-            val inset = 2.dp.toPx()
+            val inset = FeedbackTokens.FOCUS_INSET_DP.dp.toPx()
             drawRoundRect(
                 color = currentValueOf(LocalIos).tint,
                 topLeft = Offset(inset, inset),
                 size = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f)),
-                cornerRadius = CornerRadius(12.dp.toPx()),
-                style = Stroke(2.dp.toPx()),
+                cornerRadius = CornerRadius(FeedbackTokens.FOCUS_CORNER_DP.dp.toPx()),
+                style = Stroke(FeedbackTokens.FOCUS_STROKE_DP.dp.toPx()),
             )
         }
     }

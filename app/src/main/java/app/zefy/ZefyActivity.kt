@@ -1,4 +1,5 @@
 package app.zefy
+import app.farvater.vpn.R
 
 import app.zefy.data.AppLanguages
 import android.Manifest
@@ -106,7 +107,7 @@ class ZefyActivity : ComponentActivity() {
             }
             LaunchedEffect(dark) { applySystemBars(dark) }
             ZefyTheme(darkTheme = dark, style = settings.uiStyle, dynamicColor = settings.dynamicColor,
-                accent = settings.accent, font = settings.font) {
+                accent = settings.accent, font = settings.font, palette = settings.palette, amoled = settings.amoled) {
                 ZefyRoot(vm)
             }
         }

@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.DayTraffic
 import app.zefy.data.TrafficHistory
 import app.zefy.ui.formatBytes

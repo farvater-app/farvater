@@ -114,8 +114,14 @@ fun Modifier.liquidGlass(
     val surface = if (tint.isSpecified) tint else glassTint(c.dark)
     val solid = if (fallback.isSpecified) fallback else c.bar
     val rim = glassRim(c.dark)
-    val sheen = if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.28f)
-    val shadowColor = Color.Black.copy(alpha = if (c.dark) 0.5f else 0.26f)
+    val sheen = if (c.dark) {
+        Color.White.copy(alpha = GlassTokens.SHEEN_DARK_ALPHA)
+    } else {
+        Color.White.copy(alpha = GlassTokens.SHEEN_LIGHT_ALPHA)
+    }
+    val shadowColor = Color.Black.copy(
+        alpha = if (c.dark) GlassTokens.SHADOW_DARK_ALPHA else GlassTokens.SHADOW_LIGHT_ALPHA,
+    )
 
     this
         .then(
@@ -144,15 +150,19 @@ fun Modifier.liquidGlass(
                 }.getOrNull()
             }
             val rimBrush = Brush.linearGradient(rim, start = Offset.Zero, end = Offset(size.width, size.height))
-            val sheenBrush = Brush.verticalGradient(listOf(sheen, Color.Transparent), endY = size.height * 0.55f)
-            val stroke = Stroke(width = 1.dp.toPx())
+            val sheenBrush = Brush.verticalGradient(
+                listOf(sheen, Color.Transparent),
+                endY = size.height * GlassTokens.SHEEN_END_FRACTION,
+            )
+            val stroke = Stroke(width = GlassTokens.STROKE_WIDTH_DP.dp.toPx())
             onDrawBehind {
                 val source = backdrop?.layer
                 val from = backdrop?.coordinates
                 val to = own
                 clipPath(path) {
                     if (layer != null && source != null && from != null && to != null &&
-                        from.isAttached && to.isAttached && size.width >= 1f && size.height >= 1f
+                        from.isAttached && to.isAttached &&
+                        size.width >= GlassTokens.MIN_DRAW_DIMENSION && size.height >= GlassTokens.MIN_DRAW_DIMENSION
                     ) {
                         val offset = from.localPositionOf(to, Offset.Zero)
                         layer.record(IntSize(size.width.toInt() + pad * 2, size.height.toInt() + pad * 2)) {
@@ -172,27 +182,20 @@ fun Modifier.liquidGlass(
 }
 
 fun glassTint(dark: Boolean): Color =
-    if (dark) Color(0xFF1C1C1E).copy(alpha = 0.5f) else Color.White.copy(alpha = 0.66f)
+    if (dark) {
+        Color(0xFF1C1C1E).copy(alpha = GlassTokens.TINT_DARK_ALPHA)
+    } else {
+        Color.White.copy(alpha = GlassTokens.TINT_LIGHT_ALPHA)
+    }
 
 fun glassControlFill(dark: Boolean): Color =
-    if (dark) Color.White.copy(alpha = 0.13f) else Color.White.copy(alpha = 0.92f)
-
-fun glassRim(dark: Boolean): List<Color> =
     if (dark) {
-        listOf(
-            Color.White.copy(alpha = 0.42f),
-            Color.White.copy(alpha = 0.08f),
-            Color.White.copy(alpha = 0.04f),
-            Color.White.copy(alpha = 0.24f),
-        )
+        Color.White.copy(alpha = GlassTokens.CONTROL_DARK_ALPHA)
     } else {
-        listOf(
-            Color.White,
-            Color.White.copy(alpha = 0.55f),
-            Color.Black.copy(alpha = 0.05f),
-            Color.Black.copy(alpha = 0.09f),
-        )
+        Color.White.copy(alpha = GlassTokens.CONTROL_LIGHT_ALPHA)
     }
+
+fun glassRim(dark: Boolean): List<Color> = if (dark) GlassTokens.RimDark else GlassTokens.RimLight
 
 private fun cornerRadius(shape: Shape, size: Size, density: Density): Float = when (shape) {
     is CornerBasedShape -> shape.topStart.toPx(size, density).coerceAtMost(size.minDimension / 2f)
@@ -232,36 +235,4 @@ private fun lensEffect(size: Size, origin: Offset, radius: Float, height: Float,
     return RenderEffect.createRuntimeShaderEffect(shader, "content")
 }
 
-private const val LensShader = """
-uniform shader content;
-uniform float2 size;
-uniform float2 origin;
-uniform float radius;
-uniform float height;
-uniform float amount;
-
-float box(float2 p, float2 h, float r) {
-    float2 q = abs(p) - h + float2(r);
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-half4 main(float2 coord) {
-    float2 h = size * 0.5;
-    float2 p = coord - origin - h;
-    float inner = -box(p, h, radius);
-    if (inner <= 0.0 || inner >= height) {
-        return content.eval(coord);
-    }
-    float dx = box(p + float2(1.0, 0.0), h, radius) - box(p - float2(1.0, 0.0), h, radius);
-    float dy = box(p + float2(0.0, 1.0), h, radius) - box(p - float2(0.0, 1.0), h, radius);
-    float2 n = float2(dx, dy);
-    float len = length(n);
-    if (len < 0.0001) {
-        return content.eval(coord);
-    }
-    n = n / len;
-    float t = 1.0 - inner / height;
-    float k = 1.0 - sqrt(max(1.0 - t * t, 0.0));
-    return content.eval(coord - n * k * amount);
-}
-"""
+private const val LensShader = GlassShaderTokens.SOURCE

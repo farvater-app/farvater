@@ -1,4 +1,5 @@
 package app.zefy
+import app.farvater.vpn.R
 
 import app.zefy.data.localizedString
 import app.zefy.data.AppLanguages

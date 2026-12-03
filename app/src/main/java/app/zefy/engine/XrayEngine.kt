@@ -1,6 +1,6 @@
 package app.zefy.engine
 
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.LocalizedStateException
 import android.content.Context
 import android.app.ActivityManager

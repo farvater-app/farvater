@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.ui.ios.IosRow
 import app.zefy.ui.ios.IosSheet
 import app.zefy.ui.theme.Ios

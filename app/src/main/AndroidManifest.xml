@@ -24,7 +24,7 @@
     </queries>
 
     <application
-        android:name=".App"
+        android:name="app.zefy.App"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -40,7 +40,7 @@
             android:screenOrientation="unspecified"
             tools:replace="android:screenOrientation" />
         <activity
-            android:name=".ZefyActivity"
+            android:name="app.zefy.ZefyActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
@@ -63,12 +63,12 @@
         </activity>
 
         <activity-alias
-            android:name=".MainActivity"
+            android:name="app.zefy.MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -76,12 +76,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconNight"
+            android:name="app.zefy.IconNight"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_night"
             android:roundIcon="@mipmap/ic_launcher_night"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -89,12 +89,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconDay"
+            android:name="app.zefy.IconDay"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_day"
             android:roundIcon="@mipmap/ic_launcher_day"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -102,12 +102,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconOrange"
+            android:name="app.zefy.IconOrange"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_orange"
             android:roundIcon="@mipmap/ic_launcher_orange"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -115,12 +115,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconBlue"
+            android:name="app.zefy.IconBlue"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
             android:roundIcon="@mipmap/ic_launcher_blue"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -128,12 +128,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconNothing"
+            android:name="app.zefy.IconNothing"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_nothing"
             android:roundIcon="@mipmap/ic_launcher_nothing"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -141,12 +141,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconSumie"
+            android:name="app.zefy.IconSumie"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sumie"
             android:roundIcon="@mipmap/ic_launcher_sumie"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -154,12 +154,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconLetter"
+            android:name="app.zefy.IconLetter"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_letter"
             android:roundIcon="@mipmap/ic_launcher_letter"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -167,12 +167,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconOrigin"
+            android:name="app.zefy.IconOrigin"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_origin"
             android:roundIcon="@mipmap/ic_launcher_origin"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -180,12 +180,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconHyper"
+            android:name="app.zefy.IconHyper"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_hyper"
             android:roundIcon="@mipmap/ic_launcher_hyper"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -193,12 +193,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconHarmony"
+            android:name="app.zefy.IconHarmony"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_harmony"
             android:roundIcon="@mipmap/ic_launcher_harmony"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -206,12 +206,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconOneUi"
+            android:name="app.zefy.IconOneUi"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oneui"
             android:roundIcon="@mipmap/ic_launcher_oneui"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -219,48 +219,48 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconOxygen"
+            android:name="app.zefy.IconOxygen"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_oxygen"
             android:roundIcon="@mipmap/ic_launcher_oxygen"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconPumpkin"
+            android:name="app.zefy.IconPumpkin"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pumpkin"
             android:roundIcon="@mipmap/ic_launcher_pumpkin"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconGhost"
+            android:name="app.zefy.IconGhost"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ghost"
             android:roundIcon="@mipmap/ic_launcher_ghost"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconWitch"
+            android:name="app.zefy.IconWitch"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_witch"
             android:roundIcon="@mipmap/ic_launcher_witch"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -268,12 +268,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconTree"
+            android:name="app.zefy.IconTree"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_tree"
             android:roundIcon="@mipmap/ic_launcher_tree"
-            android:targetActivity=".ZefyActivity">
+            android:targetActivity="app.zefy.ZefyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -281,7 +281,7 @@
         </activity-alias>
 
         <service
-            android:name=".vpn.ZefyVpnService"
+            android:name="app.zefy.vpn.ZefyVpnService"
             android:process=":vpn"
             android:exported="false"
             android:foregroundServiceType="specialUse"
@@ -297,17 +297,17 @@
                 android:value="vpn" />
         </service>
 
-        <service android:name=".vpn.TunnelCoordinator" android:exported="false" />
-        <provider android:name=".engine.ProbeProvider" android:authorities="${applicationId}.probes"
+        <service android:name="app.zefy.vpn.TunnelCoordinator" android:exported="false" />
+        <provider android:name="app.zefy.engine.ProbeProvider" android:authorities="${applicationId}.probes"
             android:process=":vpn" android:exported="false" />
 
         <service
-            android:name=".vpn.NodeCheckService"
+            android:name="app.zefy.vpn.NodeCheckService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <provider
-            android:name=".data.ApkProvider"
+            android:name="app.zefy.data.ApkProvider"
             android:authorities="${applicationId}.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
@@ -323,16 +323,16 @@
         </provider>
 
         <activity
-            android:name=".vpn.ToggleActivity"
+            android:name="app.zefy.vpn.ToggleActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Zefy.Toggle" />
 
-        <receiver android:name=".vpn.AutomationReceiver" android:exported="true" />
+        <receiver android:name="app.zefy.vpn.AutomationReceiver" android:exported="true" />
 
         <receiver
-            android:name=".vpn.VpnWidget"
+            android:name="app.zefy.vpn.VpnWidget"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
@@ -344,7 +344,7 @@
         </receiver>
 
         <receiver
-            android:name=".vpn.BootReceiver"
+            android:name="app.zefy.vpn.BootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -353,7 +353,7 @@
         </receiver>
 
         <service
-            android:name=".vpn.QsTileService"
+            android:name="app.zefy.vpn.QsTileService"
             android:exported="true"
             android:icon="@drawable/ic_logo"
             android:label="@string/app_name"

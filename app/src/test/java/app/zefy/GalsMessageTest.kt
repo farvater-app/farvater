@@ -1,4 +1,5 @@
 package app.zefy
+import app.farvater.vpn.R
 
 import android.app.Application
 import android.content.res.Configuration

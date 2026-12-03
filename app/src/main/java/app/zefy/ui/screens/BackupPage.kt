@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.ui.ios.IosAlert
 import app.zefy.ui.ios.IosButton
 import app.zefy.ui.ios.IosButtonStyle

@@ -81,7 +81,7 @@ import app.zefy.ui.components.Sparkline
 import app.zefy.ui.components.StatusIsland
 import app.zefy.ui.components.WitchHero
 import androidx.compose.ui.res.stringResource
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.ui.components.SumieHero
 import app.zefy.ui.components.nodeSummary
 import app.zefy.ui.formatBytes

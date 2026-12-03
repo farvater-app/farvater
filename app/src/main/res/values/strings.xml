@@ -50,7 +50,7 @@
     <string name="import_reality_key">REALITY: отсутствует публичный ключ</string>
     <string name="import_hysteria_obfs">Hysteria2: способ обфускации не поддерживается</string>
     <string name="import_rejected">Узлы не добавлены: %1$s. Запросите у поставщика совместимую ссылку.</string>
-    <string name="app_name">Zefy</string>
+    <string name="app_name">Farvater</string>
     <string name="widget_description">"Включает и выключает VPN одним нажатием"</string>
     <string name="style_witch">"Ведьмин кот"</string>
     <string name="style_witch_description">"Ночная сцена с луной, котом на метле и котлом для подключения"</string>
@@ -601,4 +601,14 @@
     <string name="legal_contents">Содержание</string>
     <string name="legal_back_text">К тексту</string>
     <string name="profile_storage_unavailable">Защищённое хранилище недоступно. Разблокируйте устройство и попробуйте ещё раз.</string>
+
+    <string name="palette_title">Цветовая палитра</string>
+    <string name="palette_theme">Как в теме</string>
+    <string name="palette_ocean">Океан</string>
+    <string name="palette_forest">Лес</string>
+    <string name="palette_berry">Ягода</string>
+    <string name="palette_midnight">Полночь</string>
+    <string name="amoled_title">AMOLED</string>
+    <string name="amoled_hint">Чистый чёрный фон для экономии энергии.</string>
+    <string name="node_best">Лучший</string>
 </resources>

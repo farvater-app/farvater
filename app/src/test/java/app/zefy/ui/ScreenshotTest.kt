@@ -782,8 +782,8 @@ class ScreenshotTest {
     private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.zefy.data.BackupSecurityChanges = app.zefy.data.BackupSecurityChanges()) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.zefy.ui.ios.IosPushedPage(
-                title = androidx.compose.ui.res.stringResource(app.zefy.R.string.backup_title),
-                backTitle = androidx.compose.ui.res.stringResource(app.zefy.R.string.settings_title), onBack = {},
+                title = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.backup_title),
+                backTitle = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.settings_title), onBack = {},
             ) {
                 app.zefy.ui.screens.BackupPage(false, preview, {}, {}, {}, {}, securityChanges)
             }
@@ -948,12 +948,12 @@ class ScreenshotTest {
     private fun Share(split: Boolean = false) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.zefy.ui.ios.IosPushedPage(
-                title = androidx.compose.ui.res.stringResource(app.zefy.R.string.share_app),
-                backTitle = androidx.compose.ui.res.stringResource(app.zefy.R.string.settings_title), onBack = {},
+                title = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.share_app),
+                backTitle = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.settings_title), onBack = {},
             ) {
                 app.zefy.ui.screens.ShareAppContent(
                     architectures = if (split) null else listOf("arm64-v8a"), preparing = false,
-                    error = if (split) androidx.compose.ui.res.stringResource(app.zefy.R.string.share_apk_split) else null,
+                    error = if (split) androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.share_apk_split) else null,
                     onShare = {},
                 )
             }

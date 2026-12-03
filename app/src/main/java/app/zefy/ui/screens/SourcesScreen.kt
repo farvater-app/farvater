@@ -1,7 +1,7 @@
 package app.zefy.ui.screens
 
 import androidx.compose.ui.platform.LocalContext
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween

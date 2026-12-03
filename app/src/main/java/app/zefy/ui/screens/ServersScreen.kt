@@ -8,7 +8,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -102,6 +102,7 @@ import app.zefy.ui.ios.IosSection
 import app.zefy.ui.ios.IosSegmented
 import app.zefy.ui.ios.IosSpinner
 import app.zefy.ui.ios.SectionCorner
+import app.zefy.ui.normalizeSearch
 import app.zefy.ui.splitFlag
 import app.zefy.ui.theme.Ios
 import app.zefy.ui.theme.IosType
@@ -163,7 +164,7 @@ fun ServersScreen(
         selectedService, serviceFilterChecks, serviceFilterTime, serviceMode, state.settings.nodeNames) {
         if (filter == 0 && !state.settings.hideDead && query.isBlank() && favorites == null && selectedService == null)
             return@remember state.nodes
-        val needle = query.trim().lowercase()
+        val needle = normalizeSearch(query)
         state.nodes.filter { node ->
             val r = relevantResults?.get(node.id)
             val passesDead = !state.settings.hideDead || r == null || !r.evaluated || r.alive
@@ -173,17 +174,23 @@ fun ServersScreen(
                 3 -> node.transport == "xhttp"
                 else -> true
             }
-            val passesQuery = needle.isEmpty() || state.settings.nodeLabel(node).lowercase().contains(needle) ||
-                node.protocol.title.lowercase().contains(needle) || node.address.contains(needle)
+            val passesQuery = needle.isEmpty() || normalizeSearch(state.settings.nodeLabel(node)).contains(needle) ||
+                normalizeSearch(node.protocol.title).contains(needle) || normalizeSearch(node.address).contains(needle)
             val serviceCheck = selectedService?.let { serviceFilterChecks?.get(app.zefy.data.ServiceChecks.key(serviceMode, node.id, it)) }
             val passesService = selectedService == null || serviceCheck?.let {
                 app.zefy.data.ServiceChecks.fresh(it, serviceFilterTime) &&
                     it.verdict == app.zefy.data.ServiceVerdict.RESPONDED
             } == true
             passesDead && passesFilter && passesQuery && passesService && (favorites == null || node.id in favorites)
+        }.let { matched ->
+            if (needle.isEmpty() || state.results.isEmpty()) matched
+            else matched.sortedByDescending { node ->
+                state.results[node.id]?.let { app.zefy.engine.NodeQuality.score(it) } ?: Long.MIN_VALUE
+            }
         }
     }
     val alive = remember(state.nodes, state.results) { state.nodes.count { state.results[it.id]?.alive == true } }
+    val bestNodeId = remember(visible, state.results) { app.zefy.engine.NodeQuality.bestId(state.results) }
     val groups = remember(visible, state.sources, state.groupedDead, state.settings.flatNodes) {
         if (state.settings.flatNodes) return@remember listOf(FlatGroup to visible)
         val order = (state.sources.map { it.id } + ProxyNode.MANUAL_SOURCE).withIndex().associate { it.value to it.index }
@@ -386,6 +393,7 @@ fun ServersScreen(
                                     selected = node.id == state.selectedId,
                                     checking = node.id in state.checking,
                                     favorite = node.id in state.settings.favoriteNodeIds,
+                                    best = searching && node.id == bestNodeId,
                                     onFavorite = { onToggleFavorite(node.id) },
                                 )
                                 if (serviceTargets.isNotEmpty()) app.zefy.ui.components.ServiceBadges(
@@ -542,6 +550,7 @@ private fun NodeRow(
     selected: Boolean,
     checking: Boolean,
     favorite: Boolean,
+    best: Boolean = false,
     onFavorite: () -> Unit,
 ) {
     val c = Ios.colors
@@ -565,6 +574,12 @@ private fun NodeRow(
                     tint = if (favorite) c.tint else c.secondaryLabel,
                     modifier = Modifier.size(22.dp),
                 )
+            }
+            if (best) {
+                val bestLabel = stringResource(R.string.node_best)
+                Text(bestLabel, style = IosType.caption2, color = c.green,
+                    modifier = Modifier.semantics { contentDescription = bestLabel })
+                Spacer(Modifier.width(4.dp))
             }
             if (checking) IosSpinner(size = 16.dp) else DelayLabel(result)
             AnimatedVisibility(

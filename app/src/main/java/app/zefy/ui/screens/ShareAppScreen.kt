@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.ApkSharing
 import app.zefy.data.LocalizedError
 import app.zefy.data.userMessage

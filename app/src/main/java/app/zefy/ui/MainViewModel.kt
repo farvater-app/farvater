@@ -1,7 +1,7 @@
 package app.zefy.ui
 
 import app.zefy.data.userMessage
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.localizedString
 import app.zefy.data.importReason
 import app.zefy.data.importReasons
@@ -48,6 +48,8 @@ import app.zefy.engine.NetModeDetector
 import app.zefy.engine.NodeTester
 import app.zefy.engine.NodeCheckCoordinator
 import app.zefy.engine.NodeCheckFailure
+import app.zefy.engine.NodeQuality
+import app.zefy.engine.VpnExclusivity
 import app.zefy.engine.Pathfinder
 import app.zefy.engine.TestMethod
 import app.zefy.engine.TestResult
@@ -1008,14 +1010,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 return true
             }
 
+            val since = System.currentTimeMillis()
+            val fails = NodeQuality.failsByNode(prefs.nodeHealth, modeKey())
             try {
-                val since = System.currentTimeMillis()
                 checkNodes(_state.value.nodes.filter(prefs::allowedForAuto), fullScope = prefs.settings.excludedAutoNodeIds.isEmpty(), method = ProbeMethod.AUTO)
                 var scanned = 0
                 while (scanned + deferred.size < PATH_CANDIDATES && network.current() && stopEpoch == VpnBus.stopEpoch.get()) {
                     val running = testJob?.isActive == true
                     val node = GalsPlan.next(_state.value.nodes.filter(::eligible), results.value,
-                        _state.value.dead, tried + deferred, failedKinds, failedHosts, since)
+                        _state.value.dead, tried + deferred, failedKinds, failedHosts, since, fails, useQuality = true)
                     if (node == null) {
                         if (!running) break
                         delay(SCOUT_MS)
@@ -1053,7 +1056,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val target = GalsPlan.fallback(_state.value.nodes.filter(::eligible), results.value,
-                _state.value.dead, tried, partial)
+                _state.value.dead, tried, partial, since, fails, useQuality = true)
             if (target == null) {
                 toast(
                     when {
@@ -1247,7 +1250,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val history = NodeHealth.record(prefs.nodeHealth, mode, batch, exempt = exempt)
                 prefs.nodeHealth = history
                 val dead = deadFor(history, mode)
-                prefs.backupNodes = BackupNodes(mode, Failover.pick(_state.value.nodes.filter(prefs::allowedForAuto), results.value, dead))
+                val fails = NodeQuality.failsByNode(history, mode)
+                prefs.backupNodes = BackupNodes(mode, Failover.pick(_state.value.nodes.filter(prefs::allowedForAuto),
+                    results.value, dead, now = System.currentTimeMillis(), fails = fails, useQuality = true))
                 dead
             }
         }
@@ -1414,6 +1419,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 (expectedRevision != automaticRevision || !eligibleAutomaticNode(node, automaticPolicy)))) return
         val checked = if (automatic) AutomaticContext.capture(network ?: return, node, prefs, repo, effectiveMode(prefs.settings),
             automaticPolicy ?: return) ?: return else null
+        if (VpnExclusivity.activeVpn(getApplication())) {
+            toast(messageText(R.string.vpn_interface_failed))
+            return
+        }
         val permission = VpnService.prepare(getApplication())
         if (permission != null) {
             pendingNode = node

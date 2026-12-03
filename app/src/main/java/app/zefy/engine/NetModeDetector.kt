@@ -3,7 +3,7 @@ package app.zefy.engine
 import app.zefy.core.model.NetMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import okhttp3.OkHttpClient
@@ -12,8 +12,8 @@ import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
 object NetModeDetector {
-    private const val SAMPLE = 64 * 1024
-    private const val ENOUGH = 32 * 1024
+    private const val SAMPLE = ProbeTokens.SAMPLE_BYTES
+    private const val ENOUGH = ProbeTokens.ENOUGH_BYTES
 
     private val client = OkHttpClient.Builder()
         .proxy(Proxy.NO_PROXY)
@@ -35,25 +35,27 @@ object NetModeDetector {
         "https://www.gosuslugi.ru/",
     )
 
-    suspend fun detect(): NetMode? = when {
-        anyPasses(foreign, ::downloads) -> NetMode.BLACK
-        anyPasses(domestic, ::reachable) -> NetMode.WHITE
-        else -> null
+    suspend fun detect(): NetMode? = detectVerdict().mode
+
+    internal suspend fun detectVerdict(): BlockingVerdict {
+        val foreignSignals = probeAll(foreign, ::downloadSignal)
+        val domesticSignals = probeAll(domestic, ::reachableSignal)
+        return BlockingDetector.resolve(foreignSignals, domesticSignals)
     }
 
-    private suspend fun anyPasses(urls: List<String>, check: (String) -> Boolean): Boolean = channelFlow {
+    private suspend fun probeAll(urls: List<String>, check: (String) -> BlockSignal): List<BlockSignal> = channelFlow {
         urls.forEach { url -> launch { send(runInterruptible(Dispatchers.IO) { check(url) }) } }
-    }.firstOrNull { it } != null
+    }.toList()
 
-    private fun reachable(url: String): Boolean = runCatching {
-        client.newCall(Request.Builder().url(url).head().build()).execute().use { true }
-    }.getOrDefault(false)
+    private fun reachableSignal(url: String): BlockSignal = runCatching {
+        client.newCall(Request.Builder().url(url).head().build()).execute().use { BlockSignal.PASS }
+    }.getOrElse { BlockingDetector.signalOf(it) }
 
-    private fun downloads(url: String): Boolean = runCatching {
+    private fun downloadSignal(url: String): BlockSignal = runCatching {
         val request = Request.Builder().url(url).header("Range", "bytes=0-${SAMPLE - 1}").build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return@use false
-            val source = response.body?.byteStream() ?: return@use false
+            if (!response.isSuccessful) return@use BlockSignal.REJECTED
+            val source = response.body?.byteStream() ?: return@use BlockSignal.REJECTED
             val buffer = ByteArray(16 * 1024)
             var total = 0
             while (total < ENOUGH) {
@@ -61,7 +63,7 @@ object NetModeDetector {
                 if (n < 0) break
                 total += n
             }
-            total >= ENOUGH
+            if (total >= ENOUGH) BlockSignal.PASS else BlockSignal.REJECTED
         }
-    }.getOrDefault(false)
+    }.getOrElse { BlockingDetector.signalOf(it) }
 }

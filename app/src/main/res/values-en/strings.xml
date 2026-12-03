@@ -50,7 +50,7 @@
     <string name="import_reality_key">REALITY: public key is missing</string>
     <string name="import_hysteria_obfs">Hysteria2: unsupported obfuscation method</string>
     <string name="import_rejected">Nodes were not added: %1$s. Ask your provider for a compatible link.</string>
-    <string name="app_name">Zefy</string>
+    <string name="app_name">Farvater</string>
     <string name="widget_description">"Turn VPN on or off with one tap"</string>
     <string name="style_witch">"Witch’s cat"</string>
     <string name="style_witch_description">"A night scene with a moon, a cat on a broom and a cauldron to connect"</string>
@@ -601,4 +601,14 @@
     <string name="legal_contents">Contents</string>
     <string name="legal_back_text">Back to text</string>
     <string name="profile_storage_unavailable">Protected storage is unavailable. Unlock the device and try again.</string>
+
+    <string name="palette_title">Color palette</string>
+    <string name="palette_theme">Match theme</string>
+    <string name="palette_ocean">Ocean</string>
+    <string name="palette_forest">Forest</string>
+    <string name="palette_berry">Berry</string>
+    <string name="palette_midnight">Midnight</string>
+    <string name="amoled_title">AMOLED</string>
+    <string name="amoled_hint">True black background to save power.</string>
+    <string name="node_best">Best</string>
 </resources>

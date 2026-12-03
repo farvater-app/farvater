@@ -40,14 +40,14 @@ class QsTileService : TileService() {
         val requested = VpnBus.request.value
         tile.state = if (isActive(state)) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.icon = android.graphics.drawable.Icon.createWithResource(this, app.zefy.data.AppIcons.current(this).monochrome)
-        tile.label = localizedString(app.zefy.R.string.app_name)
+        tile.label = localizedString(app.farvater.vpn.R.string.app_name)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
-                requested?.active == true -> localizedString(app.zefy.R.string.settings_connection)
-                requested?.active == false -> localizedString(app.zefy.R.string.vpn_state_off)
+                requested?.active == true -> localizedString(app.farvater.vpn.R.string.settings_connection)
+                requested?.active == false -> localizedString(app.farvater.vpn.R.string.vpn_state_off)
                 state is VpnState.Connected -> App.prefs.settings.nodeLabel(state.node)
-                state is VpnState.Connecting -> localizedString(app.zefy.R.string.settings_connection)
-                else -> localizedString(app.zefy.R.string.vpn_state_off)
+                state is VpnState.Connecting -> localizedString(app.farvater.vpn.R.string.settings_connection)
+                else -> localizedString(app.farvater.vpn.R.string.vpn_state_off)
             }
         }
         tile.updateTile()
@@ -62,7 +62,7 @@ class QsTileService : TileService() {
                 TunnelCoordinator.start(this, node)
             } else {
                 if (node == null) {
-                    android.widget.Toast.makeText(this, localizedString(app.zefy.R.string.choose_node_first), android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(this, localizedString(app.farvater.vpn.R.string.choose_node_first), android.widget.Toast.LENGTH_LONG).show()
                 }
                 openApp()
             }

@@ -50,7 +50,7 @@
     <string name="import_reality_key">REALITY: کلید عمومی مشخص نشده است</string>
     <string name="import_hysteria_obfs">Hysteria2: روش مبهم‌سازی پشتیبانی نمی‌شود</string>
     <string name="import_rejected">گره‌ها اضافه نشدند: %1$s. از ارائه‌دهنده پیوند سازگار بخواهید.</string>
-    <string name="app_name">Zefy</string>
+    <string name="app_name">Farvater</string>
     <string name="widget_description">"VPN را با یک ضربه روشن یا خاموش کنید"</string>
     <string name="style_witch">"گربهٔ جادوگر"</string>
     <string name="style_witch_description">"منظره‌ای شبانه با ماه، گربه‌ای روی جارو و دیگی برای اتصال"</string>
@@ -601,4 +601,14 @@
     <string name="legal_contents">فهرست مطالب</string>
     <string name="legal_back_text">بازگشت به متن</string>
     <string name="profile_storage_unavailable">فضای ذخیره‌سازی محافظت‌شده در دسترس نیست. قفل دستگاه را باز کنید و دوباره تلاش کنید.</string>
+
+    <string name="palette_title">رنگ‌یار</string>
+    <string name="palette_theme">همسان با پوسته</string>
+    <string name="palette_ocean">اقیانوس</string>
+    <string name="palette_forest">جنگل</string>
+    <string name="palette_berry">توت</string>
+    <string name="palette_midnight">نیمه‌شب</string>
+    <string name="amoled_title">AMOLED</string>
+    <string name="amoled_hint">پسزمینه کاملاً مشکی برای صرفهجویی در انرژی.</string>
+    <string name="node_best">بهترین</string>
 </resources>

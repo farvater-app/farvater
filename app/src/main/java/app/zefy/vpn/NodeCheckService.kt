@@ -13,7 +13,7 @@ import android.os.PowerManager
 import app.zefy.ZefyActivity
 import app.zefy.App
 import app.zefy.data.notificationIcon
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.localizedString
 import app.zefy.engine.NodeCheckCoordinator
 import app.zefy.engine.NodeCheckFailure

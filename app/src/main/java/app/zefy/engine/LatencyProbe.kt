@@ -9,9 +9,9 @@ import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 internal object LatencyProbe {
-    private const val MAX_BODY = 256 * 1024
+    private const val MAX_BODY = ProbeTokens.MAX_BODY_BYTES
 
-    suspend fun measure(base: OkHttpClient, url: String, timeoutMs: Long = 8_000): DelayMeasurement {
+    suspend fun measure(base: OkHttpClient, url: String, timeoutMs: Long = ProbeTokens.LATENCY_TIMEOUT_MS): DelayMeasurement {
         val pool = ConnectionPool(1, 1, TimeUnit.MINUTES)
         val client = base.newBuilder().connectionPool(pool).followSslRedirects(false)
             .retryOnConnectionFailure(false).build()
@@ -19,7 +19,7 @@ internal object LatencyProbe {
         var failure = TestFailure.UNKNOWN
         try {
             val completed = withTimeoutOrNull(timeoutMs) {
-                repeat(2) {
+                repeat(ProbeTokens.ATTEMPTS) {
                     try {
                         val start = System.nanoTime()
                         val ok = client.newCall(Request.Builder().url(url).build()).await { response ->
@@ -27,7 +27,7 @@ internal object LatencyProbe {
                             val body = response.body ?: return@await true
                             if (body.contentLength() > MAX_BODY) return@await false
                             val stream = body.byteStream()
-                            val buffer = ByteArray(8 * 1024)
+                            val buffer = ByteArray(ProbeTokens.BUFFER_BYTES)
                             var total = 0
                             while (total <= MAX_BODY) {
                                 val count = stream.read(buffer, 0, minOf(buffer.size, MAX_BODY + 1 - total))
@@ -37,7 +37,7 @@ internal object LatencyProbe {
                             total <= MAX_BODY
                         }
                         if (ok) {
-                            val elapsed = ((System.nanoTime() - start) / 1_000_000).coerceAtLeast(1)
+                            val elapsed = ((System.nanoTime() - start) / 1_000_000).coerceAtLeast(ProbeTokens.MIN_DELAY_MS)
                             best = minOf(best ?: Long.MAX_VALUE, elapsed)
                         }
                     } catch (error: CancellationException) {

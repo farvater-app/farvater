@@ -1,7 +1,7 @@
 package app.zefy.ui.ios
 
 import app.zefy.ui.components.shellSpring
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.view.WindowManager

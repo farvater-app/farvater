@@ -111,7 +111,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import app.zefy.data.automaticBypassApps
 import app.zefy.data.effectiveBypassApps
 import app.zefy.data.AppIcon
@@ -144,7 +144,8 @@ import app.zefy.ui.ios.IosSpinner
 import app.zefy.ui.ios.SheetCorner
 import app.zefy.data.Accent
 import app.zefy.data.AppFont
-import app.zefy.R
+import app.zefy.data.Palette
+import app.farvater.vpn.R
 import app.zefy.data.ProbeMethod
 import app.zefy.ui.theme.Ios
 import app.zefy.ui.theme.IosType
@@ -739,6 +740,31 @@ private fun AppearancePage(
             if (index > 0) IosDivider()
             IosChoiceRow(stringResource(label), selected = settings.accent == accent, onClick = { onChange { it.copy(accent = accent) } })
         }
+    }
+    IosSection(header = stringResource(R.string.palette_title)) {
+        val choices = listOf(
+            Palette.THEME to R.string.palette_theme,
+            Palette.OCEAN to R.string.palette_ocean,
+            Palette.FOREST to R.string.palette_forest,
+            Palette.BERRY to R.string.palette_berry,
+            Palette.MIDNIGHT to R.string.palette_midnight,
+        )
+        choices.forEachIndexed { index, (option, label) ->
+            if (index > 0) IosDivider()
+            IosChoiceRow(
+                stringResource(label),
+                selected = settings.palette == option,
+                onClick = { onChange { it.copy(palette = option) } },
+            )
+        }
+    }
+    IosSection {
+        IosRow(
+            stringResource(R.string.amoled_title),
+            checked = settings.amoled,
+            onCheckedChange = { value -> onChange { it.copy(amoled = value) } },
+            subtitle = stringResource(R.string.amoled_hint),
+        )
     }
     IosSection(header = stringResource(R.string.font_title)) {
         val choices = listOf(AppFont.THEME to R.string.theme_default, AppFont.SANS to R.string.font_sans,

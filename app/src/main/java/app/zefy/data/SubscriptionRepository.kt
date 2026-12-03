@@ -1,8 +1,8 @@
 package app.zefy.data
 
-import app.zefy.R
+import app.farvater.vpn.R
 import android.content.Context
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import app.zefy.core.model.ProxyNode
 import app.zefy.core.parser.SubscriptionLimitException
 import app.zefy.core.parser.SubscriptionParser

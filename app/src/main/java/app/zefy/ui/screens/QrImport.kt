@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.core.model.ProxyNode
 import app.zefy.core.parser.LinkParser
 import app.zefy.core.parser.SubscriptionLimitException

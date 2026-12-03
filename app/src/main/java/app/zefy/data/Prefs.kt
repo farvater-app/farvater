@@ -30,6 +30,9 @@ enum class Accent { THEME, OCEAN, FOREST, BERRY }
 enum class AppFont { THEME, SANS, SERIF, MONO }
 
 @Serializable
+enum class Palette { THEME, OCEAN, FOREST, BERRY, MIDNIGHT }
+
+@Serializable
 data class AppSettings(
     val directRuServices: Boolean = true,
     val hideDead: Boolean = false,
@@ -39,6 +42,8 @@ data class AppSettings(
     val neutralNotification: Boolean = false,
     val accent: Accent = Accent.THEME,
     val font: AppFont = AppFont.THEME,
+    val palette: Palette = Palette.THEME,
+    val amoled: Boolean = false,
     val dropDuplicates: Boolean = false,
     val duplicatesAsked: Boolean = false,
     val testUrl: String = ProbeUrls.GOOGLE,
@@ -97,7 +102,7 @@ internal val AppSettings.effectiveBypassApps: Set<String>
     get() = bypassApps + automaticBypassApps
 
 internal val AppSettings.notificationIcon: Int get() =
-    if (neutralNotification) app.zefy.R.drawable.ic_notification_arrow else app.zefy.R.drawable.ic_logo
+    if (neutralNotification) app.farvater.vpn.R.drawable.ic_notification_arrow else app.farvater.vpn.R.drawable.ic_logo
 
 @Serializable
 data class SourceConfig(val mode: SourceMode? = null, val intervalHours: Int? = null)

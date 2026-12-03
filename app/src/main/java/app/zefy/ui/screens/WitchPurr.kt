@@ -7,7 +7,7 @@ import android.media.SoundPool
 import android.os.SystemClock
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import app.zefy.R
+import app.farvater.vpn.R
 
 internal class WitchPurr(
     private val context: Context,

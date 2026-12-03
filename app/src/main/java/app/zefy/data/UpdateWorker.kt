@@ -15,7 +15,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.zefy.App
 import app.zefy.ZefyActivity
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.vpn.VpnBus
 import app.zefy.vpn.VpnState
 import java.util.concurrent.TimeUnit

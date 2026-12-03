@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.ServiceCheck
 import app.zefy.data.ServiceChecks
 import app.zefy.data.ServiceReason

@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.vpn.VpnBus
 import app.zefy.vpn.VpnWidget
 

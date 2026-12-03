@@ -1,5 +1,6 @@
 package app.zefy
 
+import app.farvater.vpn.BuildConfig
 import android.app.Application
 import android.os.Looper
 import androidx.lifecycle.viewModelScope

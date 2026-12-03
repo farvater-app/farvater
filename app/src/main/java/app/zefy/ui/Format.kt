@@ -3,7 +3,7 @@ package app.zefy.ui
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import app.zefy.R
+import app.farvater.vpn.R
 import java.util.Locale
 
 @Composable
@@ -50,6 +50,12 @@ fun formatAgo(timestamp: Long, now: Long = System.currentTimeMillis()): String {
         else -> androidx.compose.ui.res.stringResource(R.string.updated_days, minutes / 60 / 24)
     }
 }
+
+private val SearchSeparators = Regex("[-_.]+")
+private val SearchWhitespace = Regex("\\s+")
+
+fun normalizeSearch(value: String): String =
+    SearchWhitespace.replace(SearchSeparators.replace(value.trim().lowercase(Locale.ROOT), " "), " ").trim()
 
 private val LeadingFlag = Regex("""^\s*([\x{1F1E6}-\x{1F1FF}]{2})\s*""")
 

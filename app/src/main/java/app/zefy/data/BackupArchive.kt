@@ -1,6 +1,6 @@
 package app.zefy.data
 
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import app.zefy.core.catalog.BuiltInCatalog
 import app.zefy.core.model.ProxyNode
 import app.zefy.core.parser.SubscriptionParser

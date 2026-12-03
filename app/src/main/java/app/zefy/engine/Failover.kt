@@ -13,6 +13,14 @@ object Failover {
             .sortedWith(compareBy({ results.getValue(it.id).method != TestMethod.REAL }, { results.getValue(it.id).delayMs }))
             .take(limit)
 
+    fun pick(nodes: List<ProxyNode>, results: Map<String, TestResult>, dead: Set<String>, limit: Int = BACKUPS,
+        now: Long, fails: Map<String, Int>, useQuality: Boolean): List<ProxyNode> {
+        if (!useQuality) return pick(nodes, results, dead, limit)
+        return nodes.filter { it.id !in dead && results[it.id]?.alive == true }
+            .sortedByDescending { node -> NodeQuality.score(results.getValue(node.id), now, fails[node.id] ?: 0) }
+            .take(limit)
+    }
+
     const val SAME_FIRST = 2
 
     fun order(backups: List<ProxyNode>, current: ProxyNode, skip: Set<String> = emptySet()): List<ProxyNode> {

@@ -8,7 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.AppIcons
 
 class VpnWidget : AppWidgetProvider() {

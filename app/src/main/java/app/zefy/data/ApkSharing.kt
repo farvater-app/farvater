@@ -3,8 +3,8 @@ package app.zefy.data
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import app.zefy.BuildConfig
-import app.zefy.R
+import app.farvater.vpn.BuildConfig
+import app.farvater.vpn.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

@@ -23,7 +23,7 @@ import androidx.core.content.ContextCompat
 import app.zefy.App
 import app.zefy.ZefyActivity
 import app.zefy.data.notificationIcon
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.effectiveBypassApps
 import app.zefy.core.model.NetMode
 import app.zefy.core.model.NetModeChoice

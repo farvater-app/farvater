@@ -65,7 +65,7 @@ class IosLargeTextTest {
             rule.setContent { ZefyTheme(style = UiStyle.IOS) {
                 ZefyFrame(selected.value, { selected.value = it }) {}
             } }
-            listOf("Zefy", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
+            listOf("Farvater", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
                 val node = rule.onNodeWithText(title)
                 val layouts = mutableListOf<TextLayoutResult>()
                 node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }

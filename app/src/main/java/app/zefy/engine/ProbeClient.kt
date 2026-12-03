@@ -5,7 +5,7 @@ import android.content.ContentProviderClient
 import android.content.Context
 import android.os.Binder
 import android.os.Bundle
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import java.io.File
 
 internal object ProbeClient {

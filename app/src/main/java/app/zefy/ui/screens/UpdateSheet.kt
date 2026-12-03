@@ -1,6 +1,6 @@
 package app.zefy.ui.screens
 
-import app.zefy.R
+import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.zefy.ui.components.AppLogo
-import app.zefy.BuildConfig
+import app.farvater.vpn.BuildConfig
 import app.zefy.data.UpdateInfo
 import app.zefy.ui.UpdateStage
 import app.zefy.ui.ios.IosButton

@@ -15,7 +15,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.localizedString
 import app.zefy.engine.CorePayload
 import app.zefy.engine.TunBridge

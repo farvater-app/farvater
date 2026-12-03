@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.AppSettings
 import app.zefy.data.RouteAction
 import app.zefy.data.RouteRule

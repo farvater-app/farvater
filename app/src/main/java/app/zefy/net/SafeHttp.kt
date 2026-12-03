@@ -1,6 +1,6 @@
 package app.zefy.net
 
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.LocalizedIOException
 import app.zefy.data.LocalizedHostException
 import okhttp3.Dns

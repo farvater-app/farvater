@@ -59,7 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.zefy.R
+import app.farvater.vpn.R
 import app.zefy.data.UiStyle
 import app.zefy.ui.ios.glassRim
 import app.zefy.ui.theme.Ios
