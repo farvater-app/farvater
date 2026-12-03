@@ -207,7 +207,7 @@ class BuildContractsTest(unittest.TestCase):
         self.assertIn('KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD', release)
         self.assertIn('keytool -certreq', release)
         self.assertIn('keytool -list -v', release)
-        self.assertIn('1eb2c4ebe1d88bae9458d1119118dc14d01352d5002a0b0e512158553fe4957c', release)
+        self.assertIn('b0a472bf916a9eafa914b8b15040f72ca5b394bcf75d99e2bf39e7e0934336e0', release)
         self.assertIn('[[ \"$signer\" == \"$expected_cert\" ]]', release)
 
 
