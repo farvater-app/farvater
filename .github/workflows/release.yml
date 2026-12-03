@@ -95,7 +95,7 @@ jobs:
           keytool -list -v -alias "$KEY_ALIAS" -keystore "$FARVATER_KEYSTORE" \
             -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/zefy-keystore.txt"
           actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/zefy-keystore.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          expected="d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f"
+          expected="1eb2c4ebe1d88bae9458d1119118dc14d01352d5002a0b0e512158553fe4957c"
           rm -f "$RUNNER_TEMP/zefy-signing-check.csr" "$RUNNER_TEMP/zefy-keystore.txt"
           if [[ "$actual" != "$expected" ]]; then
             echo "::error::Сертификат keystore не совпадает с закреплённым отпечатком"
@@ -129,7 +129,7 @@ jobs:
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -1)apksigner
-          expected_cert=d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f
+          expected_cert=1eb2c4ebe1d88bae9458d1119118dc14d01352d5002a0b0e512158553fe4957c
           python3 scripts/check-release-apk.py dist/*universal*.apk "$(dirname "$APKSIGNER")"
           for apk in dist/*.apk; do
             files="$(unzip -l "$apk")"

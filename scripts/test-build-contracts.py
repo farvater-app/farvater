@@ -192,7 +192,7 @@ class BuildContractsTest(unittest.TestCase):
 
     def test_zefy_update_feed_is_package_scoped_and_keeps_legacy_feed_separate(self):
         generator = (ROOT / "scripts/make-update-json.py").read_text()
-        updates = (ROOT / "app/src/main/java/app/zefy/data/Updates.kt").read_text()
+        updates = (ROOT / "app/src/main/java/app/farvater/vpn/data/Updates.kt").read_text()
         release = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn('\"applicationId\": \"app.farvater.vpn\"', generator)
         self.assertIn('isForApplication(BuildConfig.APPLICATION_ID)', updates)
@@ -207,7 +207,7 @@ class BuildContractsTest(unittest.TestCase):
         self.assertIn('KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD', release)
         self.assertIn('keytool -certreq', release)
         self.assertIn('keytool -list -v', release)
-        self.assertIn('d880fcfe51d4a306a50fb86740839d74753753d488066b27e15400b542bc680f', release)
+        self.assertIn('1eb2c4ebe1d88bae9458d1119118dc14d01352d5002a0b0e512158553fe4957c', release)
         self.assertIn('[[ \"$signer\" == \"$expected_cert\" ]]', release)
 
 
