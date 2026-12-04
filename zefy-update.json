@@ -1,39 +1,43 @@
 {
-  "applicationId": "app.zefy",
-  "versionCode": 10034,
-  "versionName": "1.0.34",
-  "published": "29.11.2026",
+  "applicationId": "app.farvater.vpn",
+  "versionCode": 10035,
+  "versionName": "1.0.35",
+  "published": "04.12.2026",
   "critical": false,
   "notes": [
-    "Первый самостоятельный выпуск Zefy после отделения от Farvater.",
-    "Zefy использует отдельный идентификатор приложения `app.zefy`: его можно установить рядом с Farvater. Он не обновляет Farvater и не переносит его настройки или подписки.",
-    "APK подписаны прежним закреплённым сертификатом проекта; контрольные суммы опубликованы в `SHA256SUMS.txt`."
+    "The app now uses `app.farvater.vpn` everywhere: package, sources and update feed. If Zefy 1.0.34 (`app.zefy`) is installed, it stays a separate app; settings are not migrated automatically.",
+    "Search ranks nodes by quality: alive, fast, recently checked and with fewer past failures. The best node gets a badge.",
+    "Node checks use consensus across control endpoints to distinguish ordinary blocking, whitelist and blacklist modes.",
+    "Farvater refuses to start on top of another VPN, including after a device reboot.",
+    "New looks: Ocean, Forest, Berry and Midnight palettes plus a true-black AMOLED theme. Transitions use shared motion tokens, so switching themes stays smooth.",
+    "User-facing text and the update User-Agent now say Farvater.",
+    "Release builds are pinned to a new signing certificate; see the fingerprint in the release body and README."
   ],
   "assets": {
     "arm64-v8a": {
-      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-arm64-v8a.apk",
-      "sha256": "01e6656db11b189c0beef87cd3912068bd235483d65074643c1463ea32d33449",
-      "size": 22610751
+      "url": "https://github.com/farvater-app/farvater/releases/download/v1.0.35/Farvater-1.0.35-arm64-v8a.apk",
+      "sha256": "3c2234f25409f0a259b657be070688d5e52b6690c7a8b267a2c1a9602f10119b",
+      "size": 22621457
     },
     "armeabi-v7a": {
-      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-armeabi-v7a.apk",
-      "sha256": "351231cb52fb8c2f5ed29017090ef8b660eee3a747571e90cfcdcd053dd95144",
-      "size": 23203585
+      "url": "https://github.com/farvater-app/farvater/releases/download/v1.0.35/Farvater-1.0.35-armeabi-v7a.apk",
+      "sha256": "e66b073b7ed71d74a2a25005a0b6a126dbb36ea2968708d70164cfb211b06876",
+      "size": 23214297
     },
     "universal": {
-      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-universal.apk",
-      "sha256": "d2854286c4a10666681626346a1dc1497c79f15c6df990c0ac9f7c520160341e",
-      "size": 61266166
+      "url": "https://github.com/farvater-app/farvater/releases/download/v1.0.35/Farvater-1.0.35-universal.apk",
+      "sha256": "a22c1715b9cd6bb52a57274c3099359102772fa4f015a4e0185c9d096970df7e",
+      "size": 61276869
     },
     "x86": {
-      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-x86.apk",
-      "sha256": "65f710698e90094260c540f0c0e021ea7b0f4a99c9462a010a4540323192013b",
-      "size": 24185897
+      "url": "https://github.com/farvater-app/farvater/releases/download/v1.0.35/Farvater-1.0.35-x86.apk",
+      "sha256": "fa4d536cf584c597b712ec22d2f7c3ae5003901859a2e7f0f72050a54a1b39fd",
+      "size": 24196612
     },
     "x86_64": {
-      "url": "https://github.com/zefy-dev/zefy/releases/download/v1.0.34/Zefy-1.0.34-x86_64.apk",
-      "sha256": "985cb3afee3dcb2cf973772d348011f4485d3dcd9e84faa53b2b9f2bc0ade300",
-      "size": 23652272
+      "url": "https://github.com/farvater-app/farvater/releases/download/v1.0.35/Farvater-1.0.35-x86_64.apk",
+      "sha256": "c9ab79d7aadb0ed52330ae3537f4781b2ceb913f4d36621921a32c0a42645602",
+      "size": 23662982
     }
   }
 }
