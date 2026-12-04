@@ -505,6 +505,7 @@
     <string name="services_no_results">No check results</string>
     <string name="services_no_results_hint">There are no recent results for this service. Tap “Test all nodes” and wait for the page checks to finish.</string>
     <string name="vpn_interface_failed">"Android could not create the VPN. Disconnect any other VPN and try connecting again."</string>
+    <string name="vpn_other_active">"Another VPN app is already running. Turn it off and try connecting again."</string>
     <string name="error_update_size">The update is too large. Check again later.</string>
     <string name="node_test_timeout">timed out</string>
     <string name="node_test_refused">connection refused</string>

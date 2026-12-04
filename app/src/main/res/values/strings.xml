@@ -505,6 +505,7 @@
     <string name="services_no_results">Нет результатов проверки</string>
     <string name="services_no_results_hint">Для этого сервиса нет свежих результатов. Нажмите «Проверить все узлы» и дождитесь проверки страниц.</string>
     <string name="vpn_interface_failed">"Android не создал VPN. Отключите другой VPN и повторите подключение."</string>
+    <string name="vpn_other_active">"Другая VPN-программа уже работает. Отключите её и повторите подключение."</string>
     <string name="error_update_size">Обновление слишком большое. Повторите проверку позже.</string>
     <string name="node_test_timeout">тайм-аут</string>
     <string name="node_test_refused">отказ соединения</string>

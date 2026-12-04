@@ -1419,8 +1419,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 (expectedRevision != automaticRevision || !eligibleAutomaticNode(node, automaticPolicy)))) return
         val checked = if (automatic) AutomaticContext.capture(network ?: return, node, prefs, repo, effectiveMode(prefs.settings),
             automaticPolicy ?: return) ?: return else null
-        if (VpnExclusivity.activeVpn(getApplication())) {
-            toast(messageText(R.string.vpn_interface_failed))
+        if (VpnExclusivity.activeVpn(getApplication(), ownTunnelActive())) {
+            toast(messageText(R.string.vpn_other_active))
             return
         }
         val permission = VpnService.prepare(getApplication())
@@ -1436,6 +1436,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             TunnelCoordinator.start(getApplication(), node, restart)
         }
+    }
+
+    private fun ownTunnelActive(): Boolean = when (VpnBus.state.value) {
+        is VpnState.Connected -> true
+        is VpnState.Connecting -> true
+        else -> false
     }
 
     fun onVpnPermissionResult(granted: Boolean) {
