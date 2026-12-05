@@ -17,7 +17,7 @@ class GalsMessageTest {
     @Test
     fun unsuccessfulTelegramProbeDescribesHttpsWithoutInferringCountry() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        for (language in listOf("ru", "en", "fa")) {
+        for (language in app.farvater.vpn.data.AppLanguages.supported) {
             val context = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) })
             val message = context.getString(R.string.gals_partial)
             assertTrue(message, message.contains("HTTPS"))

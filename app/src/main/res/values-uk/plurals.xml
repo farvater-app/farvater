@@ -1,0 +1,20 @@
+<resources>
+    <plurals name="nodes_count">
+        <item quantity="one">%1$d вузол</item>
+        <item quantity="few">%1$d вузли</item>
+        <item quantity="many">%1$d вузлів</item>
+        <item quantity="other">%1$d вузла</item>
+    </plurals>
+    <plurals name="hours_count">
+        <item quantity="one">%1$d година</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d година</item>
+    </plurals>
+    <plurals name="unsafe_nodes_count">
+        <item quantity="one">%1$d небезпечний</item>
+        <item quantity="few">%1$d небезпечні</item>
+        <item quantity="many">%1$d небезпечних</item>
+        <item quantity="other">%1$d небезпечна</item>
+    </plurals>
+</resources>

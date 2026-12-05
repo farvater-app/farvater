@@ -12,6 +12,7 @@ import android.os.LocaleList
 import android.service.quicksettings.TileService
 import androidx.annotation.StringRes
 import androidx.core.content.edit
+import app.farvater.vpn.R
 import app.farvater.vpn.vpn.QsTileService
 import app.farvater.vpn.vpn.VpnBus
 import app.farvater.vpn.vpn.VpnWidget
@@ -22,7 +23,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object AppLanguages {
-    val supported = listOf("ru", "en", "fa")
+    val supported = listOf("ru", "en", "fa", "uk")
+    val labels: Map<String, Int> = mapOf(
+        "ru" to R.string.language_ru,
+        "en" to R.string.language_en,
+        "fa" to R.string.language_fa,
+        "uk" to R.string.language_uk,
+    )
     private const val KEY = "app_language"
     private const val MIGRATED = "app_language_migrated"
 

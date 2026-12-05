@@ -363,6 +363,7 @@ private fun SettingsRoot(
                         "ru" -> stringResource(R.string.language_ru)
                         "en" -> stringResource(R.string.language_en)
                         "fa" -> stringResource(R.string.language_fa)
+                        "uk" -> stringResource(R.string.language_uk)
                         else -> stringResource(R.string.language_system)
                     },
                     chevron = true,
@@ -1306,8 +1307,10 @@ private fun LanguagePage() {
     val context = LocalContext.current
     val selected = app.farvater.vpn.data.AppLanguages.selected(context).substringBefore('-')
     IosSection {
-        listOf("" to R.string.language_system, "ru" to R.string.language_ru,
-            "en" to R.string.language_en, "fa" to R.string.language_fa).forEach { (tag, label) ->
+        (listOf("" to R.string.language_system) +
+            app.farvater.vpn.data.AppLanguages.supported.map { tag ->
+                tag to app.farvater.vpn.data.AppLanguages.labels.getValue(tag)
+            }).forEach { (tag, label) ->
             IosChoiceRow(stringResource(label), selected == tag, {
                 app.farvater.vpn.data.AppLanguages.set(context, tag)
             })

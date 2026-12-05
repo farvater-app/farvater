@@ -75,6 +75,7 @@
     <string name="language_ru">"Русский"</string>
     <string name="language_en">"English"</string>
     <string name="language_fa">"فارسی"</string>
+    <string name="language_uk">"Ukrainian"</string>
     <string name="widget_on">"Farvater is on. Tap to disconnect"</string>
     <string name="widget_off">"Farvater is off. Tap to connect"</string>
     <string name="node_stalled">"The node is not responding. Check your internet connection or choose another node"</string>

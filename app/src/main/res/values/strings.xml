@@ -75,6 +75,7 @@
     <string name="language_ru">"Русский"</string>
     <string name="language_en">"English"</string>
     <string name="language_fa">"فارسی"</string>
+    <string name="language_uk">"Українська"</string>
     <string name="widget_on">"Farvater включён, нажмите, чтобы отключить"</string>
     <string name="widget_off">"Farvater выключен, нажмите, чтобы подключиться"</string>
     <string name="node_stalled">"Узел не отвечает. Проверьте интернет или выберите другой узел"</string>
@@ -416,7 +417,7 @@
     <string name="catalog_bunker_white">"Бункер Кота: белые списки"</string>
     <string name="catalog_bunker_black">"Бункер Кота: чёрные списки"</string>
     <string name="catalog_universal_description">"Полный список под белые списки. Есть российские зеркала."</string>
-    <string name="catalog_rjsxrd_description">"Безопасные конфиги для обхода по SNI и подсетям, обновление ежечасно."</string>
+    <string name="catalog_rjsxrd_description">"Безопасные конфиги с подбором SNI и подсети, обновление ежечасно."</string>
     <string name="catalog_rkp_white_description">"Подписка Анти-РосКомПозор для режима белых списков."</string>
     <string name="catalog_rkp_black_description">"Подписка Анти-РосКомПозор для обычных блокировок."</string>
     <string name="catalog_kfwl_white_description">"Подписка KfWL для режима белых списков."</string>

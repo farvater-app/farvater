@@ -6,7 +6,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class LocaleResourcesTest {
-    private val placeholders = Regex("%(\\d+)\\$([sdf])")
+    private val placeholders = Regex("%(\\d+)\$([sdf])")
 
     private fun entries(folder: String, file: String): Map<String, String> {
         val factory = DocumentBuilderFactory.newInstance().apply {
@@ -24,9 +24,15 @@ class LocaleResourcesTest {
         }
     }
 
-    @Test fun everyUiStringHasEnglishAndPersianWithMatchingArguments() {
+    private fun locales(): List<String> = File("src/main/res").listFiles { file ->
+        file.isDirectory && file.name.startsWith("values-") && File(file, "strings.xml").isFile
+    }?.map { it.name }?.sorted() ?: emptyList()
+
+    @Test fun everyUiStringIsTranslatedInEveryLocale() {
         val russian = entries("values", "strings.xml")
-        for (folder in listOf("values-en", "values-fa")) {
+        val folders = locales()
+        assertTrue(folders.isNotEmpty())
+        for (folder in folders) {
             val translated = entries(folder, "strings.xml")
             assertEquals(folder, russian.keys, translated.keys)
             russian.forEach { (name, text) ->
@@ -38,9 +44,9 @@ class LocaleResourcesTest {
         }
     }
 
-    @Test fun pluralResourcesExistInAllThreeLanguages() {
+    @Test fun pluralResourcesExistInEveryLanguage() {
         val russian = entries("values", "plurals.xml")
-        for (folder in listOf("values-en", "values-fa")) {
+        for (folder in locales()) {
             assertEquals(folder, russian.keys, entries(folder, "plurals.xml").keys)
         }
     }

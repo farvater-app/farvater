@@ -75,6 +75,7 @@
     <string name="language_ru">"Русский"</string>
     <string name="language_en">"English"</string>
     <string name="language_fa">"فارسی"</string>
+    <string name="language_uk">"اوکراینی"</string>
     <string name="widget_on">"Farvater روشن است. برای قطع اتصال بزنید"</string>
     <string name="widget_off">"Farvater خاموش است. برای اتصال بزنید"</string>
     <string name="node_stalled">"گره پاسخ نمی‌دهد. اینترنت را بررسی کنید یا گره دیگری انتخاب کنید"</string>
