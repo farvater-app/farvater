@@ -2,7 +2,7 @@ package app.farvater.vpn.engine
 
 import app.farvater.vpn.core.model.NetMode
 
-enum class BlockSignal { PASS, TIMEOUT, REJECTED, DNS_FAILURE, UNKNOWN }
+enum class BlockSignal { PASS, TIMEOUT, REJECTED, DNS_FAILURE, FROZEN, UNKNOWN }
 
 data class BlockingVerdict(val mode: NetMode?, val confidence: Int, val signal: BlockSignal)
 
@@ -31,8 +31,12 @@ object BlockingDetector {
 
     fun signalOf(error: Throwable?): BlockSignal = when {
         error == null -> BlockSignal.PASS
+        error is java.net.SocketTimeoutException && !connectTimeout(error) -> BlockSignal.FROZEN
         error is java.net.SocketTimeoutException || error is kotlinx.coroutines.TimeoutCancellationException -> BlockSignal.TIMEOUT
         error is java.net.UnknownHostException -> BlockSignal.DNS_FAILURE
         else -> BlockSignal.REJECTED
     }
+
+    private fun connectTimeout(error: java.net.SocketTimeoutException): Boolean =
+        error.message?.contains("connect", ignoreCase = true) == true
 }

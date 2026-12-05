@@ -60,6 +60,12 @@ object NodeTester {
     private const val PER_HOST = 3
     private const val PER_SNI = 6
 
+    internal fun sniLimit(shared: Int): Int = when {
+        shared <= 1 -> PER_SNI
+        shared <= 3 -> 4
+        else -> 2
+    }
+
     fun testAll(nodes: List<ProxyNode>, url: String, concurrency: Int): Flow<TestResult> =
         testAll(nodes, url, concurrency, emptyMap())
 
@@ -79,6 +85,7 @@ object NodeTester {
         val hostGates = ConcurrentHashMap<String, Semaphore>()
         val sniGates = ConcurrentHashMap<String, Semaphore>()
         val cursor = AtomicInteger()
+        val shared = nodes.groupingBy { handshakeKey(it) }.eachCount()
         repeat(minOf(nodes.size, TCP_CONCURRENCY)) {
             launch(workers) {
                 while (true) {
@@ -100,7 +107,8 @@ object NodeTester {
                         send(TestResult(node.id, if (coreOnly) -1L else tcp.delayMs, TestMethod.TCP, reason = tcp.reason))
                         continue
                     }
-                    val sni = sniGates.getOrPut(handshakeKey(node)) { Semaphore(PER_SNI) }
+                    val key = handshakeKey(node)
+                    val sni = sniGates.getOrPut(key) { Semaphore(sniLimit(shared[key] ?: 1)) }
                     send(host.withPermit { sni.withPermit { realGate.withPermit {
                         runInterruptible { test(node, url, profiles[node.id]) }
                     } } })

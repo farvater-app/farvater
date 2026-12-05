@@ -53,7 +53,7 @@ class NodeSwitchTest {
         assertEquals(TunnelCoordinator.ACTION_START, shadowOf(app).nextStartedService?.action)
     }
 
-    @Test fun switchingNodeWhileDisconnectedStartsTheNewTunnel() {
+    @Test fun switchingNodeWhileDisconnectedOnlyChangesTheSelection() {
         ShadowVpnService.setPrepareResult(null)
         val current = LinkParser.parse("vless://test@current.example.test:443?security=tls")!!
         val next = LinkParser.parse("vless://test@next.example.test:443?security=tls")!!
@@ -63,6 +63,7 @@ class NodeSwitchTest {
         val before = state.value.message
         vm.select(next)
         assertEquals(before, state.value.message)
-        assertEquals(TunnelCoordinator.ACTION_START, shadowOf(app).nextStartedService?.action)
+        assertNull(shadowOf(app).nextStartedService)
+        assertEquals(next.id, App.prefs.selectedNodeId)
     }
 }
