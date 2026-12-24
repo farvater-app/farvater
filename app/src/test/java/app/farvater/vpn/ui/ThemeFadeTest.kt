@@ -1,6 +1,7 @@
 package app.farvater.vpn.ui
 
 import android.app.Application
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.farvater.vpn.data.Accent
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.theme.ZefyTheme
 import app.farvater.vpn.ui.theme.Ios
@@ -54,23 +56,29 @@ class ThemeFadeTest {
     }
 
     @Test
-    fun colorsFadeBetweenThemes() {
-        var dark by mutableStateOf(false)
-        var background = Color.Unspecified
+    fun sameBrightnessAccentColorsFade() {
+        var accent by mutableStateOf(Accent.THEME)
+        var tint = Color.Unspecified
+        val destination = Color(0xFF006545)
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            ZefyTheme(darkTheme = dark, style = UiStyle.IOS) { background = Ios.colors.background }
+            ZefyTheme(darkTheme = false, style = UiStyle.IOS, accent = accent) {
+                val color = Ios.colors.tint
+                SideEffect { tint = color }
+            }
         }
         rule.mainClock.advanceTimeByFrame()
-        assertEquals(IosLight.background, background)
-
-        dark = true
-        Snapshot.sendApplyNotifications()
-        rule.mainClock.advanceTimeBy(170)
-        assertNotEquals(IosLight.background, background)
-        assertNotEquals(IosDark.background, background)
-
+        rule.runOnIdle { assertEquals(IosLight.tint, tint) }
+        rule.runOnIdle {
+            accent = Accent.FOREST
+            Snapshot.sendApplyNotifications()
+        }
+        rule.mainClock.advanceTimeBy(112)
+        rule.runOnIdle {
+            assertNotEquals(IosLight.tint, tint)
+            assertNotEquals(destination, tint)
+        }
         rule.mainClock.advanceTimeBy(400)
-        assertEquals(IosDark.background, background)
+        rule.runOnIdle { assertEquals(destination, tint) }
     }
 }

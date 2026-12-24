@@ -126,6 +126,7 @@ class ScreenshotTest {
     @Test fun searchPanelEntryAndNetworkStatusAcrossThemes() {
         val theme = androidx.compose.runtime.mutableStateOf(UiStyle.IOS to false)
         val state = contourNodes().copy(assessment = NetworkAssessment(RouteState.OFFLINE))
+        rule.mainClock.autoAdvance = false
         rule.setContent {
             val (style, dark) = theme.value
             ZefyTheme(style = style, darkTheme = dark, dynamicColor = false) {
@@ -133,7 +134,11 @@ class ScreenshotTest {
             }
         }
         for (style in UiStyle.entries) for (dark in listOf(false, true)) {
-            rule.runOnIdle { theme.value = style to dark }
+            rule.runOnIdle {
+                theme.value = style to dark
+                androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            }
+            rule.mainClock.advanceTimeBy(320)
             rule.onNodeWithText("Нет сети").assertIsDisplayed()
             rule.onNodeWithText("Найти рабочий узел", ignoreCase = true).assertExists()
         }
