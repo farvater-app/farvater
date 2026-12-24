@@ -858,12 +858,20 @@ class VpnServiceLifecycleTest {
         }
     }
 
-    @Implements(android.service.quicksettings.TileService::class)
-    class TilePlatform : org.robolectric.shadows.ShadowTileService() {
+    @Implements(value = android.service.quicksettings.TileService::class, minSdk = 24)
+    class TilePlatform {
+        @org.robolectric.annotation.RealObject
+        lateinit var real: android.service.quicksettings.TileService
+        private val tile by lazy {
+            org.robolectric.shadow.api.Shadow.newInstanceOf(android.service.quicksettings.Tile::class.java)
+        }
         var secure = false
         var locked = false
         private var pendingUnlock: Runnable? = null
         val unlockPending: Boolean get() = pendingUnlock != null
+
+        @Implementation
+        fun getQsTile(): android.service.quicksettings.Tile = tile
 
         @Implementation
         fun isSecure(): Boolean = secure
@@ -879,6 +887,11 @@ class VpnServiceLifecycleTest {
             val action = pendingUnlock
             pendingUnlock = null
             action?.run()
+        }
+
+        @Implementation
+        fun startActivityAndCollapse(intent: Intent) {
+            real.startActivity(intent)
         }
 
         @Implementation(minSdk = 34)
