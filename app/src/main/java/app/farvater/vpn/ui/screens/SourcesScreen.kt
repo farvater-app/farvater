@@ -79,11 +79,13 @@ fun SourcesScreen(
     onSourceInterval: (String, Int?) -> Unit = { _, _ -> },
     onQr: (String) -> Unit = {},
     onQrInvalid: () -> Unit = {},
+    vpn: app.farvater.vpn.vpn.VpnState? = null,
 ) {
     val c = Ios.colors
     val winter = Ios.winter
     val readableSources = winter || Ios.colorOs
     var showAdd by remember { mutableStateOf(false) }
+    var showNetworkDetails by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<SourceUi?>(null) }
     var menuFor by remember { mutableStateOf<SourceUi?>(null) }
     val clipboard = LocalClipboardManager.current
@@ -147,15 +149,16 @@ fun SourcesScreen(
 
             item(key = "mode") {
                 val choices = NetModeChoice.entries
-                IosSection(header = stringResource(R.string.network_mode_title), footer = networkSummary(
-                    state.settings.netMode, state.assessment, state.detecting || state.sensing, details = true,
-                )) {
+                val summary = networkSummary(state.settings.netMode, state.assessment, state.detecting || state.sensing, details = true, vpn = vpn)
+                IosSection(header = stringResource(R.string.network_mode_title), footer = summary) {
                     IosSegmented(
                         options = listOf(stringResource(R.string.automatic), stringResource(R.string.mode_white_short), stringResource(R.string.mode_black_short)),
                         selected = choices.indexOf(state.settings.netMode),
                         onSelect = { onNetMode(choices[it]) },
                         modifier = Modifier.padding(12.dp),
                     )
+                    IosRow(title = stringResource(R.string.network_status_details), icon = Icons.Rounded.Info,
+                        iconTint = c.blue, chevron = true, onClick = { showNetworkDetails = true })
                 }
             }
 
@@ -211,6 +214,11 @@ fun SourcesScreen(
             }
         }
         IosCompactBar(stringResource(R.string.tab_sources), visible = collapsed, backdrop = backdrop)
+    }
+
+    if (showNetworkDetails) {
+        val summary = networkSummary(state.settings.netMode, state.assessment, state.detecting || state.sensing, details = true, vpn = vpn)
+        NetworkDetailsSheet(summary, state.assessment.route, vpn) { showNetworkDetails = false }
     }
 
     menuFor?.let { opened ->

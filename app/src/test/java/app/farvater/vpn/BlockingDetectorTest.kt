@@ -78,6 +78,20 @@ class BlockingDetectorTest {
         }
     }
 
+    @Test fun onlyMeasurementsFromTheCurrentOnlineEpochCanUpdateTheDisplay() {
+        val initial = NetworkAssessment(RouteState.ONLINE, 1)
+        val measured = initial.withMeasurement(initial, NetMode.WHITE, 1000)
+        assertTrue(measured.fresh(2000))
+        val vpn = NetworkAssessment(RouteState.VPN, 2).withPreviousForDisplay(measured)
+        assertEquals(vpn, vpn.withMeasurement(initial, NetMode.BLACK, 2000))
+        assertFalse(vpn.fresh(2000))
+        val next = NetworkAssessment(RouteState.ONLINE, 3)
+        assertEquals(next, next.withMeasurement(initial, NetMode.BLACK, 2000))
+        assertEquals(next, next.withMeasurement(vpn, NetMode.WHITE, 2000))
+        assertNull(next.withMeasurement(next, null, 2000).mode)
+        assertEquals(NetMode.BLACK, next.withMeasurement(next, NetMode.BLACK, 3000).mode)
+    }
+
     @Test fun ambiguousForeignEvidenceCannotCorroborateEitherMode() {
         for (signal in listOf(TLS_FAILURE, DNS_FAILURE, INCOMPLETE, HTTP_UNAVAILABLE)) {
             assertNull(BlockingDetector.resolve(listOf(PASS, PASS, signal), reachable).mode)

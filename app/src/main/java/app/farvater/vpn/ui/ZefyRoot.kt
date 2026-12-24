@@ -114,37 +114,45 @@ fun ZefyRoot(vm: MainViewModel) {
                         stalled = failed >= VpnBus.STALL_CHECKS,
                     )
                 }
-                Tab.Servers -> ServersScreen(
-                    state = state,
-                    onSelect = vm::select,
-                    onTestAll = { vm.testAll() },
-                    onTestNode = vm::testNode,
-                    onToggleGroup = vm::toggleGroup,
-                    onTestSource = vm::testSource,
-                    onTestForServices = vm::testForServices,
-                    onToggleFavorite = vm::toggleFavorite,
-                    onCancelTest = vm::cancelTest,
-                    onDeleteManual = vm::deleteManualNode,
-                    onRename = vm::renameNode,
-                    onToggleAuto = vm::toggleAutomaticNode,
-                    onCopied = { vm.showMessage(linkCopied) },
-                    onDuplicates = { remove -> vm.updateSettings { it.copy(dropDuplicates = remove, duplicatesAsked = true) } },
-                )
-                Tab.Sources -> SourcesScreen(
-                    state = state,
-                    onRefresh = vm::refreshAll,
-                    onToggle = vm::setSourceEnabled,
-                    onAddSubscription = vm::addSubscription,
-                    onPaste = vm::importText,
-                    onQr = vm::requestImport,
-                    onQrInvalid = { vm.showMessage(qrInvalid) },
-                    onRemoveUserSource = vm::removeUserSource,
-                    onEnableCommunity = { reopenOnboarding = true },
-                    onRefreshSource = vm::refreshSource,
-                    onNetMode = vm::setNetMode,
-                    onSourceMode = vm::setSourceMode,
-                    onSourceInterval = vm::setSourceInterval,
-                )
+                Tab.Servers -> {
+                    val vpn by vm.vpnState.collectAsStateWithLifecycle()
+                    ServersScreen(
+                        state = state,
+                        onSelect = vm::select,
+                        onTestAll = { vm.testAll() },
+                        onTestNode = vm::testNode,
+                        onToggleGroup = vm::toggleGroup,
+                        onTestSource = vm::testSource,
+                        onTestForServices = vm::testForServices,
+                        onToggleFavorite = vm::toggleFavorite,
+                        onCancelTest = vm::cancelTest,
+                        onDeleteManual = vm::deleteManualNode,
+                        onRename = vm::renameNode,
+                        onToggleAuto = vm::toggleAutomaticNode,
+                        onCopied = { vm.showMessage(linkCopied) },
+                        onDuplicates = { remove -> vm.updateSettings { it.copy(dropDuplicates = remove, duplicatesAsked = true) } },
+                        vpn = vpn,
+                    )
+                }
+                Tab.Sources -> {
+                    val vpn by vm.vpnState.collectAsStateWithLifecycle()
+                    SourcesScreen(
+                        state = state,
+                        onRefresh = vm::refreshAll,
+                        onToggle = vm::setSourceEnabled,
+                        onAddSubscription = vm::addSubscription,
+                        onPaste = vm::importText,
+                        onQr = vm::requestImport,
+                        onQrInvalid = { vm.showMessage(qrInvalid) },
+                        onRemoveUserSource = vm::removeUserSource,
+                        onEnableCommunity = { reopenOnboarding = true },
+                        onRefreshSource = vm::refreshSource,
+                        onNetMode = vm::setNetMode,
+                        onSourceMode = vm::setSourceMode,
+                        onSourceInterval = vm::setSourceInterval,
+                        vpn = vpn,
+                    )
+                }
                 Tab.Settings -> SettingsScreen(
                     sources = state.sources,
                     settings = state.settings,

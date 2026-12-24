@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LibraryAdd
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -43,8 +42,9 @@ import androidx.compose.ui.semantics.selected
 import app.farvater.vpn.ui.components.rawlinePlate
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
@@ -245,7 +245,7 @@ fun HomeScreen(
                 )
             }
             if (contour) {
-                RawlineHeader(state.refreshing, onSettings, onSources, onOpenServers, onRefresh)
+                RawlineHeader(state.refreshing, onSettings, onRefresh)
                 Row(
                     Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -279,7 +279,7 @@ fun HomeScreen(
                 }
             }
 
-            NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing)
+            NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing, vpn)
             state.update?.let { info ->
                 IosSection {
                     IosRow(
@@ -386,7 +386,7 @@ fun HomeScreen(
                 state.nodes.any { it.id == state.selectedId }
             }
             if (contour && state.nodes.isNotEmpty() && visibleSelection) {
-                RawlineNodes(state, onSelect, onOpenServers, onRefresh)
+                RawlineNodes(state, onSelect)
             } else IosSection(
                 header = when {
                     !state.settings.modeNodes -> stringResource(R.string.node_title)
@@ -488,7 +488,7 @@ private fun RawlineConnection(vpn: VpnState.Connected, name: String, traffic: ()
 }
 
 @Composable
-private fun RawlineNodes(state: UiState, onSelect: (ProxyNode) -> Unit, onOpen: () -> Unit, onRefresh: () -> Unit) {
+private fun RawlineNodes(state: UiState, onSelect: (ProxyNode) -> Unit) {
     val c = Ios.colors
     val preview = remember(state.nodes, state.selectedId) {
         buildList<ProxyNode> {
@@ -500,20 +500,14 @@ private fun RawlineNodes(state: UiState, onSelect: (ProxyNode) -> Unit, onOpen: 
         }
     }
     Column(Modifier.padding(horizontal = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val heading = when {
-                !state.settings.modeNodes -> R.string.tab_nodes
-                state.netMode == NetMode.WHITE -> R.string.node_whitelist
-                state.netMode == NetMode.BLACK -> R.string.node_blocklist
-                else -> R.string.tab_nodes
-            }
-            Text(stringResource(heading), style = MaterialTheme.typography.titleMedium, color = c.label,
-                modifier = Modifier.weight(1f).padding(start = 10.dp))
-            if (state.refreshing) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { IosSpinner() }
-            else IosCircleButton(Icons.Rounded.Refresh, stringResource(R.string.refresh_all), onRefresh)
-            Spacer(Modifier.width(6.dp))
-            IosCircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.tab_nodes), onOpen)
+        val heading = when {
+            !state.settings.modeNodes -> R.string.tab_nodes
+            state.netMode == NetMode.WHITE -> R.string.node_whitelist
+            state.netMode == NetMode.BLACK -> R.string.node_blocklist
+            else -> R.string.tab_nodes
         }
+        Text(stringResource(heading), style = MaterialTheme.typography.titleMedium, color = c.label,
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
         preview.forEach { node ->
             val chosen = node.id == state.selectedId
             val (flag, title) = splitFlag(state.settings.nodeLabel(node))
@@ -534,32 +528,20 @@ private fun RawlineNodes(state: UiState, onSelect: (ProxyNode) -> Unit, onOpen: 
 private fun RawlineHeader(
     refreshing: Boolean,
     onSettings: () -> Unit,
-    onSources: () -> Unit,
-    onNodes: () -> Unit,
     onRefresh: () -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            IosCircleButton(Icons.Rounded.MoreHoriz, stringResource(R.string.quick_actions), { open = true })
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.tab_sources)) },
-                    onClick = { open = false; onSources() },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.tab_nodes)) },
-                    onClick = { open = false; onNodes() },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.refresh_all)) },
-                    enabled = !refreshing,
-                    onClick = { open = false; onRefresh() },
-                )
-            }
+        if (refreshing) {
+            val label = stringResource(R.string.source_refreshing)
+            Box(Modifier.size(48.dp).semantics {
+                contentDescription = label
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            }, contentAlignment = Alignment.Center) { IosSpinner() }
+        } else {
+            IosCircleButton(Icons.Rounded.Refresh, stringResource(R.string.refresh_all), onRefresh)
         }
         Text(
             stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = Ios.colors.label,

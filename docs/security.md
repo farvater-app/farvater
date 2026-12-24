@@ -23,6 +23,10 @@ Settings and saved connection data use encryption backed by Android Keystore. Te
 
 Personal subscription requests can send an installation-specific random ID, phone model, and Android version only over HTTPS to the original origin. The ID is independent of the IMEI. Disabling HWID sharing stops future transmission of these headers. It cannot revoke information the provider has received.
 
+## Network status
+
+Android's default network status and Farvater's own tunnel are separate. A VPN reported by Android does not establish that Farvater owns it. When the current network cannot be assessed, the interface says so and identifies a retained estimate as outdated. The network details screen shows existing local status and does not start another check. An individual connectivity assessment does not establish the cause of a restriction.
+
 Quick Settings displays connection status rather than the selected node name. On a securely locked device, changing the VPN state from the tile requires unlocking. The VPN notification provides a separate version without node details for the lock screen; Android 12 and later can also require authentication for the disconnect action.
 
 ## Updates and the tunnel

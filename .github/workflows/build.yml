@@ -84,6 +84,21 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Проверочные снимки Rawline
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        run: ./gradlew :app:recordRoborazziDebug --tests 'app.farvater.vpn.ui.ScreenshotTest.contourSimplifiedHeader' --tests 'app.farvater.vpn.ui.ScreenshotTest.contourSystemVpnIdle'
+
+      - name: Снимки проверочной сборки
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: farvater-review-screenshots
+          path: |
+            app/build/outputs/roborazzi/rawline_header.png
+            app/build/outputs/roborazzi/rawline_vpn_idle_dark.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Состав APK
         run: |
           for apk in app/build/outputs/apk/debug/*.apk; do

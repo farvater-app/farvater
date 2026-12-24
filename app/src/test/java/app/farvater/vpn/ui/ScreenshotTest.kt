@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.longClick
@@ -34,6 +36,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.farvater.vpn.core.model.NetMode
+import app.farvater.vpn.core.model.NetModeChoice
 import app.farvater.vpn.core.model.Protocol
 import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.core.model.SourceMode
@@ -145,12 +148,33 @@ class ScreenshotTest {
     }
 
     @Test fun vpnShowsPreviousNetworkEstimateAsExpiredNotCurrent() {
-        val state = contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() - 3000))
+        val state = contourNodes().copy(detecting = true, assessment = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() - 3000))
         rule.setContent {
             ZefyTheme(style = UiStyle.CONTOUR, dynamicColor = false) { Home(VpnState.Idle, state) }
         }
         rule.onNodeWithText("Режим сети не определён под VPN", substring = true).assertExists()
+        rule.onNodeWithText("Android: VPN активен", substring = true).assertExists()
+        rule.onNodeWithText("Фарватер не подключён", substring = true).assertExists()
         rule.onNodeWithText("Оценка БС устарела", substring = true).assertExists()
+        rule.onNodeWithText("Вероятно, БС", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Оцениваю доступность сети", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun networkDetailsExplainUnknownAndManualStateWithoutClaimingDetection() {
+        val mode = androidx.compose.runtime.mutableStateOf(NetModeChoice.AUTO)
+        val assessment = androidx.compose.runtime.mutableStateOf(NetworkAssessment(RouteState.UNKNOWN))
+        rule.setContent {
+            ZefyTheme(style = UiStyle.CONTOUR, dynamicColor = false) {
+                app.farvater.vpn.ui.screens.NetworkStatus(mode.value, assessment.value, true, VpnState.Idle)
+            }
+        }
+        rule.onNodeWithText("Ожидаю уточнения состояния сети", substring = true).assertExists()
+        rule.runOnIdle { assessment.value = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() + 60_000) }
+        rule.onNodeWithText("Режим сети не определён под VPN", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Оценка БС устарела", substring = true).assertDoesNotExist()
+        rule.runOnIdle { mode.value = NetModeChoice.WHITE }
+        rule.onNodeWithText("Выбрано вручную: БС", substring = true).performClick()
+        rule.onNodeWithText("Открытие подробностей не запускает сетевые проверки", substring = true).assertExists()
         rule.onNodeWithText("Вероятно, БС", substring = true).assertDoesNotExist()
     }
 
@@ -190,6 +214,7 @@ class ScreenshotTest {
         var settingsOpened = false
         var sourcesOpened = false
         var toggled = false
+        var refreshes = 0
         val state = contourNodes()
         rule.setContent {
             ZefyTheme(style = UiStyle.CONTOUR) {
@@ -197,26 +222,50 @@ class ScreenshotTest {
                     state = state, vpn = VpnState.Idle, traffic = { Fake.traffic }, history = { Fake.history },
                     onToggle = { toggled = true }, onFindWorking = {}, onCancelTest = {}, onOpenServers = {},
                     onSettings = { settingsOpened = true }, onSources = { sourcesOpened = true },
+                    onRefresh = { refreshes++ },
                     onSelect = { selection = it },
                 )
             }
         }
         rule.onNodeWithContentDescription("Настройки").performClick()
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
+        rule.onNodeWithContentDescription("Обновить все").performClick()
+        rule.onNodeWithContentDescription("Быстрые действия").assertDoesNotExist()
         rule.onNodeWithContentDescription("Источники").performClick()
         rule.onNodeWithContentDescription("Подключиться").performClick()
         rule.onNodeWithText("Санкт-Петербург, Selectel").performScrollTo().performClick()
         rule.runOnIdle {
             org.junit.Assert.assertTrue(settingsOpened && sourcesOpened && toggled)
+            org.junit.Assert.assertEquals(1, refreshes)
             org.junit.Assert.assertEquals("b22", selection?.id)
         }
     }
 
-    @Test fun contourQuickActions() = shot("rawline_menu", dark = false, style = UiStyle.CONTOUR,
+    @Test fun contourRefreshDisplaysOneBusyIndicator() {
+        val state = androidx.compose.runtime.mutableStateOf(contourNodes())
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            ZefyTheme(style = UiStyle.CONTOUR, dynamicColor = false) { Home(VpnState.Idle, state.value) }
+        }
+        rule.mainClock.advanceTimeBy(320)
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
+        rule.runOnIdle {
+            state.value = state.value.copy(refreshing = true)
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        }
+        rule.mainClock.advanceTimeBy(320)
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(0)
+        rule.onNodeWithContentDescription("Обновляю…").assertExists()
+    }
+
+    @Test fun contourSimplifiedHeader() = shot("rawline_header", dark = false, style = UiStyle.CONTOUR,
         screen = true, act = {
-            rule.mainClock.autoAdvance = true
-            rule.onNodeWithContentDescription("Быстрые действия").performClick()
-            rule.onNodeWithText("Обновить все").assertIsDisplayed()
+            rule.onNodeWithContentDescription("Быстрые действия").assertDoesNotExist()
+            rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
         }) { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourSystemVpnIdle() = shot("rawline_vpn_idle_dark", dark = true, style = UiStyle.CONTOUR) {
+        Home(VpnState.Idle, contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN)))
+    }
     @Test fun contourSourcesLight() = shot("contour_sources_light", dark = false, style = UiStyle.CONTOUR) { Sources() }
     @Test fun contourHomeFa() = shot("contour_home_fa", dark = false, style = UiStyle.CONTOUR,
         fontScale = 2f, language = "fa") { Home(VpnState.Idle, contourNodes()) }

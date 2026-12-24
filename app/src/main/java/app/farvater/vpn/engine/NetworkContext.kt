@@ -29,6 +29,11 @@ data class NetworkAssessment(
     fun fresh(now: Long) = route == RouteState.ONLINE && mode != null && checkedAt > 0 &&
         now - checkedAt in 0L until 600_000L
 
+    internal fun withMeasurement(observed: NetworkAssessment, result: NetMode?, at: Long): NetworkAssessment =
+        if (route == RouteState.ONLINE && observed.route == route && observed.epoch == epoch && at > 0) {
+            copy(mode = result, checkedAt = at)
+        } else this
+
     internal fun withPreviousForDisplay(previous: NetworkAssessment): NetworkAssessment =
         if ((route == RouteState.UNKNOWN || route == RouteState.VPN) && previous.mode != null && previous.checkedAt > 0) {
             copy(mode = previous.mode, checkedAt = previous.checkedAt)

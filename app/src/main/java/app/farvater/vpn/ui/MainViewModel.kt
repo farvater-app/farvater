@@ -150,7 +150,10 @@ data class UiState(
     val serviceChecking: Boolean = false,
 ) {
     val selectedNode: ProxyNode?
-        get() = nodes.firstOrNull { it.id == selectedId } ?: savedNode?.takeIf { it.id == selectedId }
+        get() {
+            val id = selectedId ?: return null
+            return nodes.firstOrNull { it.id == id } ?: savedNode?.takeIf { it.id == id }
+        }
     fun sourceTitle(id: String, manualTitle: String): String =
         if (id == ProxyNode.MANUAL_SOURCE) manualTitle else sources.firstOrNull { it.id == id }?.title ?: id
 }
@@ -193,33 +196,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
 
     private val _state = MutableStateFlow(
-        cachedState?.copy(
+        cachedState?.let { previous ->
+            previous.copy(
+                settings = prefs.settings,
+                selectedId = prefs.selectedNodeId,
+                savedNode = savedSelection(),
+                progress = null,
+                pathfinding = null,
+                gals = false,
+                sensing = false,
+                refining = false,
+                galsNet = null,
+                preflight = null,
+                deadPrompt = null,
+                checking = emptySet(),
+                collapsedGroups = prefs.collapsedGroups,
+                refreshing = false,
+                message = null,
+                pendingImport = null,
+                backupBusy = false,
+                backupPreview = null,
+                serviceChecking = false,
+                updateStage = UpdateStage.Idle,
+                showUpdate = false,
+                detecting = false,
+                assessment = NetworkContext.route.value.withPreviousForDisplay(previous.assessment),
+            )
+        } ?: UiState(
             settings = prefs.settings,
             selectedId = prefs.selectedNodeId,
             savedNode = savedSelection(),
-            progress = null,
-            pathfinding = null,
-            gals = false,
-            sensing = false,
-            refining = false,
-            galsNet = null,
-            preflight = null,
-            deadPrompt = null,
-            checking = emptySet(),
             collapsedGroups = prefs.collapsedGroups,
-            refreshing = false,
-            message = null,
-            pendingImport = null,
-            backupBusy = false,
-            backupPreview = null,
-            serviceChecking = false,
-            updateStage = UpdateStage.Idle,
-            showUpdate = false,
-        ) ?: UiState(
-            settings = prefs.settings,
-            selectedId = prefs.selectedNodeId,
-            savedNode = savedSelection(),
-            collapsedGroups = prefs.collapsedGroups,
+            assessment = NetworkContext.route.value,
         ),
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -367,7 +375,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             VpnBus.netMode.collect { mode ->
                 if (prefs.settings.netMode != NetModeChoice.AUTO) return@collect
-                recordAssessment(mode)
                 if (mode == detected) return@collect
                 val before = modeKey()
                 detected = mode
@@ -457,10 +464,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         NetModeChoice.AUTO -> detected
     }
 
-    private fun recordAssessment(mode: NetMode?) {
-        val route = NetworkContext.route.value
-        if (route.route != RouteState.ONLINE) return
-        _state.update { it.copy(assessment = route.copy(mode = mode, checkedAt = System.currentTimeMillis())) }
+    private fun recordAssessment(route: NetworkAssessment, mode: NetMode?) {
+        val now = System.currentTimeMillis()
+        _state.update {
+            if (route != NetworkContext.route.value) it
+            else it.copy(assessment = it.assessment.withMeasurement(route, mode, now))
+        }
     }
 
     fun detectNetMode(force: Boolean = false): Job? {
@@ -475,7 +484,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val mode = NetModeDetector.detect()
                 if (route != NetworkContext.route.value || prefs.settings.netMode != NetModeChoice.AUTO) return@launch
-                recordAssessment(mode)
+                recordAssessment(route, mode)
                 if (mode == null) return@launch
                 val before = modeKey()
                 detected = mode
@@ -999,13 +1008,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val route = NetworkContext.route.value
         if (prefs.settings.netMode == NetModeChoice.AUTO) {
             detectJob?.takeIf { it.isActive }?.join()
+            if (route != NetworkContext.route.value) return null
             val last = _state.value.assessment
             if (route.route == RouteState.ONLINE && last.route == RouteState.ONLINE && last.epoch == route.epoch && last.checkedAt > 0 &&
                 System.currentTimeMillis() - last.checkedAt in 0 until DETECT_GAP_MS) return last.mode
         }
+        if (route.route != RouteState.ONLINE || route != NetworkContext.route.value) return null
         val net = NetModeDetector.detect()
         if (!network.current() || route != NetworkContext.route.value) return null
-        recordAssessment(net)
+        recordAssessment(route, net)
         if (net == null) return null
         val choice = prefs.settings.netMode
         if (choice == NetModeChoice.AUTO) {

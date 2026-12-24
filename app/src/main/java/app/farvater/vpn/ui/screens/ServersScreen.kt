@@ -131,6 +131,7 @@ fun ServersScreen(
     onRename: (ProxyNode, String) -> Unit = { _, _ -> },
     onTestForServices: () -> Unit = onTestAll,
     onToggleAuto: (ProxyNode) -> Unit = {},
+    vpn: app.farvater.vpn.vpn.VpnState? = null,
 ) {
     val c = Ios.colors
     val winter = Ios.winter
@@ -233,7 +234,7 @@ fun ServersScreen(
                 app.farvater.vpn.ui.components.WinterHeaderDecoration(app.farvater.vpn.ui.components.WinterDecoration.Nodes)
             }
             item(key = "network") {
-                NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing)
+                NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing, vpn)
             }
             item(key = "search") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
