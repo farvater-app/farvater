@@ -441,6 +441,40 @@ class VpnServiceLifecycleTest {
     }
 
     @Config(sdk = [28, 34])
+    @Test fun secureTileWaitsForUnlockBeforeChangingVpnState() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        val tile = Robolectric.buildService(app.farvater.vpn.vpn.QsTileService::class.java).create().get()
+        val platform = org.robolectric.shadow.api.Shadow.extract<TilePlatform>(tile)
+        val started = org.robolectric.Shadows.shadowOf(application)
+        VpnBus.state.value = VpnState.Connected(App.prefs.lastNode!!, 123)
+        platform.secure = true
+        platform.locked = true
+        tile.onClick()
+        assertTrue(platform.unlockPending)
+        assertNull(started.nextStartedService)
+        platform.finishUnlock()
+        assertEquals(TunnelCoordinator.ACTION_STOP, started.nextStartedService?.action)
+        assertFalse(platform.unlockPending)
+    }
+
+    @Config(sdk = [28, 34])
+    @Test fun delayedUnlockDoesNotReverseANewerVpnState() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        val tile = Robolectric.buildService(app.farvater.vpn.vpn.QsTileService::class.java).create().get()
+        val platform = org.robolectric.shadow.api.Shadow.extract<TilePlatform>(tile)
+        val started = org.robolectric.Shadows.shadowOf(application)
+        VpnBus.state.value = VpnState.Connected(App.prefs.lastNode!!, 123)
+        platform.secure = true
+        platform.locked = true
+        tile.onClick()
+        assertTrue(platform.unlockPending)
+        VpnBus.state.value = VpnState.Idle
+        platform.finishUnlock()
+        assertNull(started.nextStartedService)
+        assertFalse(platform.unlockPending)
+    }
+
+    @Config(sdk = [28, 34])
     @Test fun tileWithoutSavedNodeExplainsWhyItOpensApp() {
         App.prefs.clearSelection()
         VpnBus.state.value = VpnState.Idle
@@ -826,6 +860,27 @@ class VpnServiceLifecycleTest {
 
     @Implements(android.service.quicksettings.TileService::class)
     class TilePlatform : org.robolectric.shadows.ShadowTileService() {
+        var secure = false
+        var locked = false
+        private var pendingUnlock: Runnable? = null
+        val unlockPending: Boolean get() = pendingUnlock != null
+
+        @Implementation
+        fun isSecure(): Boolean = secure
+
+        @Implementation
+        fun isLocked(): Boolean = locked
+
+        @Implementation
+        fun unlockAndRun(action: Runnable) { pendingUnlock = action }
+
+        fun finishUnlock() {
+            locked = false
+            val action = pendingUnlock
+            pendingUnlock = null
+            action?.run()
+        }
+
         @Implementation(minSdk = 34)
         fun startActivityAndCollapse(intent: android.app.PendingIntent) {
             intent.send()
