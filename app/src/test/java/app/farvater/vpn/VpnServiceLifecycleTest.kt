@@ -92,6 +92,7 @@ class VpnServiceLifecycleTest {
         Core.onStart = null
         Core.onStop = null
         Selection.beforeEligibility = null
+        Probe.recovery = null
         Probe.tested.clear()
     }
 
@@ -376,7 +377,19 @@ class VpnServiceLifecycleTest {
     }
 
     @Test
-    fun stalledConnectionChecksBackupBeforeModeDetectionCompletes() {
+    fun stalledConnectionChecksBackupBeforeModeDetectionCompletes() = checkStalledConnection()
+
+    @Test
+    fun disablingAutoSwitchDuringRecoveryKeepsTheCurrentNode() {
+        Probe.recovery = { node ->
+            App.prefs.settings = App.prefs.settings.copy(autoSwitch = false)
+            TestResult(node.id, 12, app.farvater.vpn.engine.TestMethod.REAL)
+        }
+        checkStalledConnection()
+        assertFalse(App.prefs.settings.autoSwitch)
+    }
+
+    private fun checkStalledConnection() {
         val current = App.prefs.lastNode!!
         val backup = LinkParser.parse("vless://test@backup.example.test:443?security=tls")!!
         App.prefs.backupNodes = app.farvater.vpn.data.BackupNodes("ANY", listOf(backup))
@@ -391,6 +404,8 @@ class VpnServiceLifecycleTest {
             queue.drain()
             assertTrue(mode.isActive)
             assertEquals(listOf(backup.id), Probe.tested)
+            assertEquals(current, App.prefs.lastNode)
+            assertEquals(0, Core.starts)
         } finally {
             mode.cancel()
         }
@@ -874,12 +889,13 @@ class VpnServiceLifecycleTest {
         @Implementation
         fun test(node: ProxyNode, url: String): TestResult {
             tested += node.id
+            recovery?.let { return it(node) }
             return TestResult(node.id, -1, app.farvater.vpn.engine.TestMethod.REAL)
         }
 
         @Implementation
-        fun throughTunnel(node: ProxyNode, url: String, continuation: Continuation<TestResult?>): Any? {
-            val suspended: suspend () -> TestResult? = {
+        fun measureLiveLatency(node: ProxyNode, url: String, continuation: Continuation<TestResult>): Any? {
+            val suspended: suspend () -> TestResult = {
                 entered.countDown()
                 try {
                     awaitCancellation()
@@ -891,6 +907,7 @@ class VpnServiceLifecycleTest {
         }
 
         companion object {
+            var recovery: ((ProxyNode) -> TestResult)? = null
             val tested = mutableListOf<String>()
             lateinit var entered: CountDownLatch
             lateinit var cancelled: CountDownLatch

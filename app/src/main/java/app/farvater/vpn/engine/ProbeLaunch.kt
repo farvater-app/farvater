@@ -25,7 +25,11 @@ internal object ProbeLaunch {
         var transferred = false
         fun discard() {
             val abandoned = resource.getAndSet(null) ?: return
-            closePool.execute { close(abandoned) }
+            try {
+                closePool.execute { close(abandoned) }
+            } catch (_: RejectedExecutionException) {
+                close(abandoned)
+            }
         }
         try {
             val acquired = withTimeoutOrNull(timeoutMs) {

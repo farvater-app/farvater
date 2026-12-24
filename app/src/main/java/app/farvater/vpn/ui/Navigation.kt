@@ -91,12 +91,7 @@ import androidx.compose.ui.unit.sp
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.dotGrid
 import app.farvater.vpn.ui.components.paperGrain
-import app.farvater.vpn.ui.ios.GlassBackdrop
-import app.farvater.vpn.ui.ios.GlassStyles
-import app.farvater.vpn.ui.ios.glassSource
-import app.farvater.vpn.ui.ios.liquidGlass
 import app.farvater.vpn.ui.ios.originRim
-import app.farvater.vpn.ui.ios.rememberGlassBackdrop
 import app.farvater.vpn.ui.theme.HarmonyFont
 import app.farvater.vpn.ui.theme.HyperFont
 import app.farvater.vpn.ui.theme.Ios
@@ -872,13 +867,10 @@ private fun GlassFrame(
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val barHeight = if (LocalDensity.current.fontScale > 1.3f) (32 + 64 * LocalDensity.current.fontScale).dp else BarHeight
     val bottomInset: Dp = navInset + barHeight + BarGap * 2
-    val backdrop = rememberGlassBackdrop()
     Surface(color = c.background, contentColor = c.label, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().background(c.background).glassSource(backdrop)) {
-                CompositionLocalProvider(LocalBottomInset provides bottomInset) {
-                    content(WindowInsets.statusBars.asPaddingValues())
-                }
+            CompositionLocalProvider(LocalBottomInset provides bottomInset) {
+                content(WindowInsets.statusBars.asPaddingValues())
             }
             Box(
                 Modifier
@@ -891,7 +883,7 @@ private fun GlassFrame(
                 Box(
                     Modifier
                         .padding(horizontal = 24.dp)
-                        .liquidGlass(backdrop, RoundedCornerShape(18.dp), GlassStyles.Toast),
+                        .background(c.cellRaised, RoundedCornerShape(18.dp)).border(1.dp, c.barBorder, RoundedCornerShape(18.dp)),
                 ) {
                     Text(
                         data.visuals.message,
@@ -904,7 +896,6 @@ private fun GlassFrame(
             TabBar(
                 current = tab,
                 onTab = onTab,
-                backdrop = backdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 20.dp, end = 20.dp, bottom = navInset + BarGap),
@@ -953,12 +944,13 @@ private fun MaterialFrame(
 }
 
 @Composable
-private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, modifier: Modifier) {
+private fun TabBar(current: Tab, onTab: (Tab) -> Unit, modifier: Modifier) {
     val c = Ios.colors
+    val shape = RoundedCornerShape(22.dp)
+    val dock = modifier.fillMaxWidth().clip(shape).background(c.cellRaised).border(1.dp, c.barBorder, shape)
     if (LocalDensity.current.fontScale > 1.3f) {
         val height = (32 + 64 * LocalDensity.current.fontScale).dp
-        Column(modifier.fillMaxWidth().height(height)
-            .liquidGlass(backdrop, RoundedCornerShape(28.dp), GlassStyles.Bar).padding(4.dp)) {
+        Column(dock.height(height).padding(4.dp)) {
             Tab.entries.chunked(2).forEach { tabs ->
                 Row(Modifier.fillMaxWidth().weight(1f)) {
                     tabs.forEach { item ->
@@ -978,7 +970,7 @@ private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, 
         }
         return
     }
-    Box(modifier.fillMaxWidth().height(BarHeight).liquidGlass(backdrop, CircleShape, GlassStyles.Bar)) {
+    Box(dock.height(BarHeight)) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
             val item = maxWidth / Tab.entries.size
             val lensX by animateDpAsState(
@@ -991,7 +983,7 @@ private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, 
                     .offset { IntOffset(lensX.roundToPx(), 0) }
                     .width(item)
                     .fillMaxHeight()
-                    .background(if (c.dark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.06f), CircleShape),
+                    .background(c.tint.copy(alpha = if (c.dark) 0.16f else 0.09f), RoundedCornerShape(18.dp)),
             )
             Row(Modifier.fillMaxSize()) {
                 Tab.entries.forEach { t ->

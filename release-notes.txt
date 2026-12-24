@@ -1,9 +1,5 @@
-Farvater 1.0.35 — one name across the app, package and repository, and a faster path to a working node.
-
-- The app now uses `app.farvater.vpn` everywhere: package, sources and update feed. If Zefy 1.0.34 (`app.zefy`) is installed, it stays a separate app; settings are not migrated automatically.
-- Search ranks nodes by quality: alive, fast, recently checked and with fewer past failures. The best node gets a badge.
-- Node checks use consensus across control endpoints to distinguish ordinary blocking, whitelist and blacklist modes.
-- Farvater refuses to start on top of another VPN, including after a device reboot.
-- New looks: Ocean, Forest, Berry and Midnight palettes plus a true-black AMOLED theme. Transitions use shared motion tokens, so switching themes stays smooth.
-- User-facing text and the update User-Agent now say Farvater.
-- Release builds are pinned to a new signing certificate; see the fingerprint in the release body and README.
+- Новый идентификатор приложения `farvater.app`. Версия 1.0.35 останется на устройстве. Для переноса настроек сохраните резервную копию в старом приложении и восстановите её в новом.
+- Исправлены отбор узлов в «Галсе», сортировка поиска и показ ошибок публичных источников.
+- Добавлена отдельная тема Rawline Mobile и сохранение состояния вкладок при переходах.
+- Определение БС/ЧС показывает давность последней оценки; поиск предлагает быструю и углублённую проверку.
+- Обновлены ссылки РКП и обработка больших удалённых подписок до 4 000 узлов с сохранением ограничений размера.

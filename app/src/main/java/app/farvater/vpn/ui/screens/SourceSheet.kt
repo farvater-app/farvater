@@ -22,6 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.farvater.vpn.core.model.SourceMode
 import app.farvater.vpn.ui.SourceUi
@@ -93,7 +96,8 @@ fun SourceSheet(
                 status,
                 style = IosType.footnote,
                 color = c.secondaryLabel,
-                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 14.dp),
+                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 14.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
 
             IosSection(
@@ -124,11 +128,11 @@ fun SourceSheet(
 
             IosSection {
                 IosRow(
-                    title = stringResource(R.string.refresh_now),
+                    title = stringResource(if (source.loading) R.string.source_refreshing else R.string.refresh_now),
                     titleColor = c.tint,
                     icon = Icons.Rounded.Refresh,
                     iconTint = c.tint,
-                    onClick = onRefresh,
+                    onClick = if (source.loading) null else onRefresh,
                 )
                 if (!source.community) {
                     IosDivider()

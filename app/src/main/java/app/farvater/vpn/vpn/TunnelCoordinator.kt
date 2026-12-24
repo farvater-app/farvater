@@ -40,6 +40,7 @@ import app.farvater.vpn.engine.GalsMonitor
 import app.farvater.vpn.engine.GalsProbe
 import app.farvater.vpn.engine.ProbeLane
 import app.farvater.vpn.engine.AutomaticReason
+import app.farvater.vpn.engine.AutomaticNodes
 import app.farvater.vpn.engine.Failover
 import app.farvater.vpn.engine.ModeStep
 import app.farvater.vpn.engine.ModeSwitch
@@ -257,7 +258,7 @@ class TunnelCoordinator : android.app.Service() {
     @Volatile private var modeJob: Job? = null
     @Volatile private var lastModeSwitch = 0L
     @Volatile private var failoverJob: Job? = null
-    @Volatile private var lastFailover = 0L
+    private val recovery = app.farvater.vpn.engine.RecoveryPolicy()
     private val failedBackups = BackupCooldowns()
     @Volatile private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var trafficSession: SessionTraffic? = null
@@ -364,8 +365,17 @@ class TunnelCoordinator : android.app.Service() {
                     fail(localizedString(R.string.choose_node_first), null, generation)
                     return@launch
                 }
-                if (checked != null) connectLocked(node, generation = generation, request = incoming)
-                else startVpn(node, restart, generation = generation)
+                if (checked != null) {
+                    val previous = (VpnBus.state.value as? VpnState.Connected)?.node
+                    val restore = previous?.takeIf {
+                        it != node && (checked.reason == AutomaticReason.FAILOVER || checked.reason == AutomaticReason.OPTIMIZATION) &&
+                            AutomaticNodes.resolve(it, App.prefs, App.repo, checked.mode, checked.policy) != null
+                    }
+                    connectLocked(node, fallback = restore, generation = generation, request = incoming)
+                    if (restore != null && (VpnBus.state.value as? VpnState.Connected)?.node == node) {
+                        verifyRecovery(node, restore, generation, checked.mode?.name)
+                    }
+                } else startVpn(node, restart, generation = generation)
                 if (fromSystem && isCurrent(generation)) checkMode(NETWORK_SETTLE_MS)
             }
         }
@@ -438,9 +448,17 @@ class TunnelCoordinator : android.app.Service() {
             return true
         }
 
+        fun canRestore(): Boolean {
+            val prior = fallback ?: return false
+            if (request == null) return App.prefs.replaceSelection(node.id, prior)
+            val command = request.automatic ?: return false
+            return currentAutomatic(request) && App.prefs.lastNode == prior &&
+                AutomaticNodes.resolve(prior, App.prefs, App.repo, command.mode, command.policy) != null
+        }
+
         fun abort(message: String) {
             if (cancelled()) return
-            if (fallback != null && App.prefs.replaceSelection(node.id, fallback)) {
+            if (fallback != null && canRestore()) {
                 tun = previous
                 return connectLocked(fallback, generation = generation)
             }
@@ -487,7 +505,7 @@ class TunnelCoordinator : android.app.Service() {
         }
         if (bridge.getOrDefault(false) != true) {
             if (cancelled()) return
-            if (fallback != null && App.prefs.replaceSelection(node.id, fallback)) {
+            if (fallback != null && canRestore()) {
                 return connectLocked(fallback, generation = generation)
             }
             return fail(localizedString(R.string.tun_start_failed, localizedString(R.string.error_tun_config)), node, generation)
@@ -522,7 +540,7 @@ class TunnelCoordinator : android.app.Service() {
     internal suspend fun monitorLoop(node: ProxyNode, session: SessionTraffic) = coroutineScope {
         var tick = 0
         var failures = 0
-        val groupMonitor = GalsMonitor(applicationContext, App.prefs, App.repo)
+        val groupMonitor = GalsMonitor(applicationContext, App.prefs, App.repo).also { it.recovery = recovery }
         var lastGroupCheck = 0
         var lastProbe = 0
         var check: Job? = null
@@ -570,7 +588,12 @@ class TunnelCoordinator : android.app.Service() {
             if (check?.isActive != true) {
                 if (policy.legacy && Failover.probeDue(tick, lastProbe, failures, PROBE_EVERY, EARLY_PROBES, VpnBus.STALL_CHECKS)) {
                     lastProbe = tick
-                    check = launch { outcome.set(probe(node)) }
+                    check = launch {
+                        val network = ProbeNetwork(applicationContext)
+                        val url = App.prefs.settings.testUrl
+                        val success = probe(node)
+                        if (network.current() && url == App.prefs.settings.testUrl) outcome.set(success)
+                    }
                 } else if (!policy.legacy && policy.group != null &&
                     (tick == 5 || tick - lastGroupCheck >= policy.group.intervalSeconds)) {
                     lastGroupCheck = tick
@@ -678,7 +701,7 @@ class TunnelCoordinator : android.app.Service() {
                             }
                             return@launch
                         }
-                        if (!runInterruptible { NodeTester.testRecovery(next, settings.testUrl, App.prefs.profileFor(next.id)) }.alive) return@launch
+                        if (!runInterruptible { NodeTester.testRecovery(next, settings.testUrl, App.prefs.profileFor(next.id)) }.confirmed) return@launch
                         ensureActive()
                         if (App.prefs.nodeForMode(mode ?: return@launch)?.id != next.id) return@launch
                         withContext(lifecycleDispatcher) {
@@ -708,17 +731,22 @@ class TunnelCoordinator : android.app.Service() {
             checkMode()
             val current = (VpnBus.state.value as? VpnState.Connected)?.node ?: return@launch
             if (current.id != stalled.id || VpnBus.failedChecks.value < VpnBus.STALL_CHECKS) return@launch
-            if (System.currentTimeMillis() - lastFailover < Failover.GAP_MS) return@launch
+            val network = ProbeNetwork(applicationContext)
             val backups = App.prefs.backupNodes
-            val choice = App.prefs.settings.netMode
-            val mode = if (choice == NetModeChoice.AUTO) App.prefs.lastNetMode else choice.name
+            fun currentMode(): String? {
+                val choice = App.prefs.settings.netMode
+                return if (choice == NetModeChoice.AUTO) App.prefs.lastNetMode else choice.name
+            }
+            val mode = currentMode()
             if (backups.mode != "ANY" && mode != null && backups.mode != mode) return@launch
             val url = App.prefs.settings.testUrl
             for (next in Failover.order(backups.nodes, current, failedBackups.excluded(SystemClock.elapsedRealtime())).filter(::availableBackup).take(Failover.TRIES)) {
+                if (!App.prefs.settings.autoSwitch || mode != currentMode()) return@launch
                 updateNotification(App.prefs.settings.nodeLabel(current), localizedString(R.string.notification_testing_next, App.prefs.settings.nodeLabel(next)))
-                val result = runInterruptible { NodeTester.testRecovery(next, url, App.prefs.profileFor(next.id)) }
+                val profile = App.prefs.profileFor(next.id)
+                val result = runInterruptible { NodeTester.testRecovery(next, url, profile) }
                 ensureActive()
-                if (!result.evaluated) return@launch
+                if (!result.evaluated || !network.current() || App.prefs.settings.testUrl != url) return@launch
                 if (!result.alive) {
                     failedBackups.failed(next.id, SystemClock.elapsedRealtime())
                     continue
@@ -728,15 +756,58 @@ class TunnelCoordinator : android.app.Service() {
                 withContext(lifecycleDispatcher) {
                     ensureActive()
                     if (!isCurrent(generation) || VpnBus.failedChecks.value < VpnBus.STALL_CHECKS) return@withContext
+                    if (!App.prefs.settings.autoSwitch || mode != currentMode() || !network.current() ||
+                        App.prefs.profileFor(next.id) != profile || App.prefs.settings.testUrl != url ||
+                        !result.confirmed || !availableBackup(next) || VpnBus.request.value != null) return@withContext
                     startVpn(next, restart = true, fallback = current, generation = generation)
                     if ((VpnBus.state.value as? VpnState.Connected)?.node?.id == next.id) {
-                        lastFailover = System.currentTimeMillis()
-                        failedBackups.clear()
-                        val known = mode?.let { m -> runCatching { NetMode.valueOf(m) }.getOrNull() }
-                        if (known != null && App.prefs.settings.modeNodes) App.prefs.rememberForMode(known, next)
+                        recovery.switched(SystemClock.elapsedRealtime())
+                        verifyRecovery(next, current, generation, mode)
                     }
                 }
                 return@launch
+            }
+        }
+    }
+
+    private fun verifyRecovery(next: ProxyNode, previous: ProxyNode, generation: Long, mode: String?) {
+        val session = VpnBus.state.value
+        val network = ProbeNetwork(applicationContext)
+        val settings = App.prefs.settings
+        val policy = GalsPolicy.from(settings)
+        val profile = App.prefs.profileFor(next.id)
+        val previousProfile = App.prefs.profileFor(previous.id)
+        val detected = App.prefs.lastNetMode
+        scope.launch {
+            fun current() = isCurrent(generation) && session == VpnBus.state.value &&
+                VpnBus.request.value == null && App.prefs.settings.autoSwitch &&
+                policy.sameBehavior(GalsPolicy.from(App.prefs.settings)) && App.prefs.lastNetMode == detected &&
+                App.prefs.profileFor(next.id) == profile && network.current() && App.prefs.lastNode == next
+            repeat(2) {
+                delay(1_000)
+                if (!current()) return@launch
+                val group = policy.group
+                val healthy = if (group == null) probe(next) else {
+                    val checked = GalsProbe.live(next, profile, group, settings.testUrl, settings.encryptedDns)
+                    if (checked.deferred) return@launch
+                    checked.profile != null
+                }
+                if (healthy == null) return@launch
+                if (healthy) {
+                    val known = NetMode.entries.find { it.name == mode }
+                    if (known != null && current() && App.prefs.settings.modeNodes) App.prefs.rememberForMode(known, next)
+                    return@launch
+                }
+            }
+            withContext(lifecycleDispatcher) {
+                synchronized(this@TunnelCoordinator) {
+                    val known = NetMode.entries.find { it.name == mode }
+                    if (!current() || !availableBackup(previous) || App.prefs.profileFor(previous.id) != previousProfile ||
+                        !policy.legacy && AutomaticNodes.resolve(previous, App.prefs, App.repo, known, policy) == null ||
+                        !App.prefs.replaceSelection(next.id, previous)) return@synchronized
+                    failedBackups.failed(next.id, SystemClock.elapsedRealtime())
+                    connectLocked(previous, generation = generation)
+                }
             }
         }
     }
@@ -748,9 +819,20 @@ class TunnelCoordinator : android.app.Service() {
         scope.launch { UpdateWorker.checkAndNotify(applicationContext) }
     }
 
-    private suspend fun probe(node: ProxyNode): Boolean {
-        val web = NodeTester.throughTunnel(node, App.prefs.settings.testUrl) != null
-        if (!web || !App.prefs.settings.encryptedDns) return web
+    private suspend fun probe(node: ProxyNode): Boolean? {
+        val url = App.prefs.settings.testUrl
+        val alternate = when (url) {
+            app.farvater.vpn.data.ProbeUrls.GOOGLE -> app.farvater.vpn.data.ProbeUrls.CLOUDFLARE
+            app.farvater.vpn.data.ProbeUrls.CLOUDFLARE -> app.farvater.vpn.data.ProbeUrls.GOOGLE
+            else -> null
+        }
+        val first = NodeTester.measureLiveLatency(node, url)
+        val second = if (!first.alive && alternate != null) NodeTester.measureLiveLatency(node, alternate) else null
+        if (!first.alive && second?.alive != true) {
+            if (!first.evaluated || second?.evaluated == false) return null
+            return false
+        }
+        if (!App.prefs.settings.encryptedDns) return true
         return DohProbe.firstAnswering(NodeTester.tunnelClient, XrayConfigBuilder.dnsOrder(App.prefs.profileFor(node.id)?.dns)) != null
     }
 

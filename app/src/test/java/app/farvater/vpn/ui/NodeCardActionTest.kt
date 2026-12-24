@@ -24,6 +24,20 @@ import org.robolectric.annotation.GraphicsMode
 class NodeCardActionTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun serviceHistoryObservesWritesFromAnotherReaderAndClears() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<Application>()
+        val first = Prefs(app)
+        val second = Prefs(app)
+        val check = ServiceCheck(ServiceVerdict.RESPONDED, ServiceReason.PAGE, System.currentTimeMillis())
+        first.serviceChecks = mapOf("one" to check)
+        val stored = first.serviceChecks
+        org.junit.Assert.assertSame(stored, first.serviceChecks)
+        second.serviceChecks = mapOf("two" to check, "old" to check.copy(at = check.at - ServiceChecks.TTL_MS))
+        assertEquals(mapOf("two" to check), first.serviceChecks)
+        app.getSharedPreferences("farvater_health", android.content.Context.MODE_PRIVATE).edit().clear().apply()
+        assertEquals(emptyMap<String, ServiceCheck>(), first.serviceChecks)
+    }
+
     @Test fun unsupportedTcpDoesNotHideAnUntestedNode() {
         val node = LinkParser.parse("hysteria2://test@udp.example.test:443#UDP")!!
         val result = app.farvater.vpn.engine.TestResult(node.id, -1, app.farvater.vpn.engine.TestMethod.TCP,

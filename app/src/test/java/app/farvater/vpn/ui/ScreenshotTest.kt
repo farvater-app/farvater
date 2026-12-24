@@ -39,6 +39,10 @@ import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.core.model.SourceMode
 import app.farvater.vpn.core.parser.Usage
 import app.farvater.vpn.data.AppSettings
+import app.farvater.vpn.data.Prefs
+import app.farvater.vpn.data.ProbeMethod
+import app.farvater.vpn.engine.NetworkAssessment
+import app.farvater.vpn.engine.RouteState
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.engine.TestMethod
 import app.farvater.vpn.engine.TestResult
@@ -81,6 +85,153 @@ class ScreenshotTest {
             rule.waitForIdle()
             rule.onNodeWithText(row).performScrollTo().assertIsDisplayed()
         }) { Settings(page = "Gals") }
+
+    @Test fun contourSelectionSurvivesReopeningSettings() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val prefs = Prefs(context)
+        val original = prefs.settings
+        val initial = original.copy(uiStyle = UiStyle.IOS, themeMode = app.farvater.vpn.data.ThemeMode.SYSTEM)
+        val model = androidx.compose.runtime.mutableStateOf(initial)
+        try {
+            rule.setContent {
+                ZefyTheme(style = model.value.uiStyle) {
+                    SettingsScreen(
+                        settings = model.value,
+                        onChange = { change ->
+                            check(prefs.saveSettings(change(model.value)))
+                            model.value = Prefs(context).settings
+                        },
+                        onOpenDocument = {}, pageName = "Appearance", onPageName = {},
+                    )
+                }
+            }
+            rule.onNodeWithText("Rawline Mobile").performScrollTo().performClick()
+            rule.runOnIdle {
+                org.junit.Assert.assertEquals(initial.copy(uiStyle = UiStyle.CONTOUR), model.value)
+            }
+            rule.onNodeWithText("iOS 26").performScrollTo().performClick()
+            rule.runOnIdle { org.junit.Assert.assertEquals(initial, model.value) }
+        } finally {
+            prefs.settings = original
+        }
+    }
+
+    private fun contourNodes() = Fake.state.copy(
+        assessment = NetworkAssessment(RouteState.ONLINE, 1, NetMode.WHITE, System.currentTimeMillis()),
+        nodes = Fake.nodes.map {
+            if (it.id == "e55555") it.copy(name = "Франкфурт") else it
+        },
+    )
+
+    @Test fun searchPanelEntryAndNetworkStatusAcrossThemes() {
+        val theme = androidx.compose.runtime.mutableStateOf(UiStyle.IOS to false)
+        val state = contourNodes().copy(assessment = NetworkAssessment(RouteState.OFFLINE))
+        rule.setContent {
+            val (style, dark) = theme.value
+            ZefyTheme(style = style, darkTheme = dark, dynamicColor = false) {
+                Home(VpnState.Idle, state)
+            }
+        }
+        for (style in UiStyle.entries) for (dark in listOf(false, true)) {
+            rule.runOnIdle { theme.value = style to dark }
+            rule.onNodeWithText("Нет сети").assertIsDisplayed()
+            rule.onNodeWithText("Найти рабочий узел", ignoreCase = true).assertExists()
+        }
+    }
+
+    @Test fun vpnShowsPreviousNetworkEstimateAsExpiredNotCurrent() {
+        val state = contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() - 3000))
+        rule.setContent {
+            ZefyTheme(style = UiStyle.CONTOUR, dynamicColor = false) { Home(VpnState.Idle, state) }
+        }
+        rule.onNodeWithText("Режим сети не определён под VPN", substring = true).assertExists()
+        rule.onNodeWithText("Оценка БС устарела", substring = true).assertExists()
+        rule.onNodeWithText("Вероятно, БС", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun searchPanelSelectsOnlyOneMethodAndCanBeDismissed() {
+        val requests = mutableListOf<ProbeMethod>()
+        val state = contourNodes()
+        rule.setContent {
+            ZefyTheme(style = UiStyle.CONTOUR) {
+                HomeScreen(
+                    state = state, vpn = VpnState.Idle, traffic = { Fake.traffic }, history = { Fake.history },
+                    onToggle = {}, onFindWorking = { requests += it }, onCancelTest = {}, onOpenServers = {},
+                )
+            }
+        }
+        fun choose(action: String) {
+            rule.onNodeWithText("Найти рабочий узел").performScrollTo().performClick()
+            rule.onNodeWithText(action).performClick()
+            rule.waitForIdle()
+        }
+        choose("Отмена")
+        org.junit.Assert.assertTrue(requests.isEmpty())
+        choose("Быстрая проверка")
+        choose("Углублённая проверка")
+        org.junit.Assert.assertEquals(listOf(ProbeMethod.HTTPS, ProbeMethod.DEEP), requests)
+        org.junit.Assert.assertEquals(Fake.state.settings, state.settings)
+    }
+
+    @Test fun searchPanelDark() = shot("rawline_search_dark", dark = true, style = UiStyle.CONTOUR, screen = true,
+        act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithText("Найти рабочий узел").performScrollTo().performClick()
+            rule.onNodeWithText("Углублённая проверка").assertIsDisplayed()
+        }) { Home(VpnState.Idle, contourNodes()) }
+
+    @Test fun contourHomeActions() {
+        var selection: ProxyNode? = null
+        var settingsOpened = false
+        var sourcesOpened = false
+        var toggled = false
+        val state = contourNodes()
+        rule.setContent {
+            ZefyTheme(style = UiStyle.CONTOUR) {
+                HomeScreen(
+                    state = state, vpn = VpnState.Idle, traffic = { Fake.traffic }, history = { Fake.history },
+                    onToggle = { toggled = true }, onFindWorking = {}, onCancelTest = {}, onOpenServers = {},
+                    onSettings = { settingsOpened = true }, onSources = { sourcesOpened = true },
+                    onSelect = { selection = it },
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("Настройки").performClick()
+        rule.onNodeWithContentDescription("Источники").performClick()
+        rule.onNodeWithContentDescription("Подключиться").performClick()
+        rule.onNodeWithText("Санкт-Петербург, Selectel").performScrollTo().performClick()
+        rule.runOnIdle {
+            org.junit.Assert.assertTrue(settingsOpened && sourcesOpened && toggled)
+            org.junit.Assert.assertEquals("b22", selection?.id)
+        }
+    }
+
+    @Test fun contourQuickActions() = shot("rawline_menu", dark = false, style = UiStyle.CONTOUR,
+        screen = true, act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithContentDescription("Быстрые действия").performClick()
+            rule.onNodeWithText("Обновить все").assertIsDisplayed()
+        }) { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourSourcesLight() = shot("contour_sources_light", dark = false, style = UiStyle.CONTOUR) { Sources() }
+    @Test fun contourHomeFa() = shot("contour_home_fa", dark = false, style = UiStyle.CONTOUR,
+        fontScale = 2f, language = "fa") { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourHomeLight() = shot("contour_home_light", dark = false, style = UiStyle.CONTOUR) { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourHomeDark() = shot("contour_home_dark", dark = true, style = UiStyle.CONTOUR) { Home(Fake.connected, contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN))) }
+    @Test fun contourNodesLight() = shot("contour_nodes_light", dark = false, style = UiStyle.CONTOUR) { Servers(contourNodes()) }
+    @Test fun contourNodesDark() = shot("contour_nodes_dark", dark = true, style = UiStyle.CONTOUR) { Servers(contourNodes()) }
+    @Test fun contourSettingsLight() = shot("contour_settings_light", dark = false, style = UiStyle.CONTOUR) { Settings() }
+    @Test fun contourSettingsDark() = shot("contour_settings_dark", dark = true, style = UiStyle.CONTOUR) { Settings(page = "Connection") }
+    @Test fun contourSourcesDark() = shot("contour_sources_dark", dark = true, style = UiStyle.CONTOUR) { Sources() }
+    @Test fun contourDialogDark() = shot("contour_dialog_dark", dark = true, style = UiStyle.CONTOUR, screen = true) { Alert() }
+    @Test fun contourPanelLight() = shot("contour_panel_light", dark = false, style = UiStyle.CONTOUR,
+        screen = true, act = ::longPressNode) { Servers(contourNodes()) }
+    @Test fun contourLargeFa() = shot("contour_large_fa", dark = true, style = UiStyle.CONTOUR,
+        fontScale = 2f, language = "fa") { Sources() }
+    @Test fun contourAppearanceLight() = shot("contour_appearance_light", dark = false, style = UiStyle.CONTOUR,
+        act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithText("Rawline Mobile").performScrollTo().assertIsDisplayed()
+        }) { Settings(page = "Appearance") }
 
     @Test fun observatoryHomeLight() = shot("observatory_home_light", dark = false, style = UiStyle.OBSERVATORY) { Home(VpnState.Idle) }
     @Test fun observatoryHomeDark() = shot("observatory_home_dark", dark = true, style = UiStyle.OBSERVATORY) { Home(VpnState.Idle) }

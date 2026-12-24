@@ -33,7 +33,7 @@ class ProbeProvider : ContentProvider() {
             "start" -> {
                 val owner = requireNotNull(data.getBinder("owner"))
                 try {
-                    val core = XrayEngine.startProbe(CorePayload.receive(data), lane) ?: return out
+                    val core = XrayEngine.startProbe(CorePayload.receive(data), lane) { out.putLong("startupMs", it) } ?: return out
                     val death = IBinder.DeathRecipient { close(owner, core) }
                     val registered = synchronized(running) {
                         if (owner in running) false

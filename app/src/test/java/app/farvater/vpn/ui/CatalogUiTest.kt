@@ -17,6 +17,17 @@ import org.robolectric.annotation.Config
 class CatalogUiTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun refreshErrorIsVisibleEvenOutsideTheCurrentMode() {
+        val source = SourceUi("public", "Example", "Author", "", "https://example.test/", description = "",
+            community = true, enabled = true, nodeCount = 0, updatedAt = 0, error = "HTTP 429",
+            loading = false, inMode = false)
+        rule.setContent { ZefyTheme(dynamicColor = false) {
+            SourcesScreen(UiState(settings = AppSettings(communityEnabled = true), sources = listOf(source)), {}, { _, _ -> }, {}, {}, {}, {})
+        } }
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("HTTP 429", substring = true))
+        rule.onNodeWithText("HTTP 429", substring = true).assertIsDisplayed()
+    }
+
     @Test fun failedCatalogueOffersOwnSubscription() {
         val source = SourceUi("public", "Example", "Author", "", "https://example.test/", description = "",
             community = true, enabled = true, nodeCount = 0, updatedAt = 0,

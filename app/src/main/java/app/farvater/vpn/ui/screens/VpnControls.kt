@@ -1,9 +1,6 @@
 package app.farvater.vpn.ui.screens
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
-import android.os.PersistableBundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.runtime.*
@@ -58,9 +55,7 @@ internal fun VpnControls() {
                 runCatching {
                     val key = AutomationAccess.issue(context)
                     try {
-                        val clip = ClipData.newPlainText("Farvater", key)
-                        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-                        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+                        context.copySensitiveText(key)
                     } catch (e: RuntimeException) {
                         AutomationAccess.revoke(context)
                         throw e

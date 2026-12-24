@@ -160,3 +160,12 @@ jobs:
           apk=$(ls app/build/outputs/apk/release/*universal*.apk)
           build_tools=$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           python3 scripts/check-release-apk.py "$apk" "$build_tools"
+
+      - name: Артефакты проверочной сборки без подписи
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: farvater-review-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7

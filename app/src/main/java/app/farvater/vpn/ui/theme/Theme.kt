@@ -219,8 +219,11 @@ object Ios {
     val flyme: Boolean
         @Composable @ReadOnlyComposable get() = LocalUiStyle.current == UiStyle.FLYME
 
+    val contour: Boolean
+        @Composable @ReadOnlyComposable get() = LocalUiStyle.current == UiStyle.CONTOUR
+
     val shell: Boolean
-        @Composable @ReadOnlyComposable get() = colorOs || flyme
+        @Composable @ReadOnlyComposable get() = colorOs || flyme || contour
 
     val colorOs: Boolean
         @Composable @ReadOnlyComposable get() = LocalUiStyle.current == UiStyle.COLOROS
@@ -731,6 +734,37 @@ private fun sumieColors(s: ColorScheme, dark: Boolean): IosColors = materialColo
     pink = if (dark) Color(0xFFE3A1B0) else Color(0xFF9C4A5C),
 )
 
+private val RawlineType = Typography(
+    headlineLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
+    headlineSmall = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 21.sp),
+    bodyMedium = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+)
+
+private fun contourColors(dark: Boolean): IosColors {
+    fun tone(light: Long, night: Long) = Color(if (dark) night else light)
+    val ink = tone(0xFF0A0A0B, 0xFFF5F5F7)
+    val muted = tone(0xFF696970, 0xFF96969E)
+    val solid = tone(0xFFF3F3F6, 0xFF151518)
+    val outline = muted.copy(alpha = 55f / 255)
+    return (if (dark) IosDark else IosLight).copy(
+        background = if (dark) Color.Black else Color.White,
+        cell = solid, bar = solid, cellRaised = tone(0xFFFAFAFC, 0xFF0A0A0C),
+        barBorder = outline, separator = outline,
+        fill = tone(0xFFEFEFEF, 0xFF202020),
+        highlight = tone(0xFFE8E8E8, 0xFF313131),
+        segmentThumb = tone(0xFFFFFFFF, 0xFF393939),
+        label = ink, secondaryLabel = muted, tertiaryLabel = muted,
+        tint = ink, purple = ink, blue = ink, teal = ink, indigo = ink, gray = muted,
+        green = tone(0xFF00694E, 0xFF69DFBA),
+        red = tone(0xFFAF253D, 0xFFFF99A7),
+        yellow = tone(0xFF855000, 0xFFFFCF83),
+    )
+}
+
 private fun materialColors(s: ColorScheme, dark: Boolean): IosColors {
     val cell = if (dark) s.surfaceContainerHigh else s.surfaceContainerLowest
     return IosColors(
@@ -1010,10 +1044,11 @@ val EaseInOut: androidx.compose.animation.core.Easing get() = MotionEasing.EaseI
 private val ThemeFade = tween<Float>(durationMillis = MotionDuration.THEME_FADE, easing = MotionEasing.EaseInOut)
 
 @Composable
-private fun <T> fadeTo(target: T, lerp: (T, T, Float) -> T): T {
-    val progress = remember { Animatable(1f) }
-    var from by remember { mutableStateOf(target) }
-    var to by remember { mutableStateOf(target) }
+private fun <T> fadeTo(target: T, dark: Boolean, enabled: Boolean, lerp: (T, T, Float) -> T): T {
+    if (!enabled) return target
+    val progress = remember(dark) { Animatable(1f) }
+    var from by remember(dark) { mutableStateOf(target) }
+    var to by remember(dark) { mutableStateOf(target) }
     val shown = if (progress.value < 1f) lerp(from, to, progress.value) else to
     LaunchedEffect(target) {
         if (target == to) return@LaunchedEffect
@@ -1099,7 +1134,16 @@ fun ZefyTheme(
         Accent.BERRY -> if (dark) Color(0xFFFFAECC) else Color(0xFF963057)
     }
     val baseScheme = remember(dark, style, dynamicColor) {
-        if (style in setOf(UiStyle.WINTER, UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) {
+        if (style == UiStyle.CONTOUR) {
+            val c = contourColors(dark)
+            scheme(c).copy(
+                onPrimary = if (dark) c.background else Color.White,
+                primaryContainer = c.fill, onPrimaryContainer = c.tint,
+                secondaryContainer = c.fill, onSecondaryContainer = c.tint,
+                onError = if (dark) c.background else Color.White,
+                surfaceContainerHigh = c.cellRaised,
+            )
+        } else if (style in setOf(UiStyle.WINTER, UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) {
             val colors = when (style) { UiStyle.OBSERVATORY -> observatoryColors(dark); UiStyle.COLOROS -> colorOsColors(dark); UiStyle.FLYME -> flymeColors(dark); else -> winterColors(dark) }
             scheme(colors).copy(onPrimary = if (dark) colors.background else Color.White,
                 primaryContainer = colors.fill, onPrimaryContainer = colors.label,
@@ -1162,6 +1206,7 @@ fun ZefyTheme(
     }
     val baseIos = remember(targetScheme, dark, style) {
         when {
+            style == UiStyle.CONTOUR -> contourColors(dark)
             style == UiStyle.OBSERVATORY -> observatoryColors(dark)
             style == UiStyle.FLYME -> flymeColors(dark)
             style == UiStyle.COLOROS -> colorOsColors(dark)
@@ -1187,13 +1232,16 @@ fun ZefyTheme(
         if (amoled && dark) result = result.amoled()
         result
     }
-    val colorScheme = if (style == UiStyle.WITCH) targetScheme else fadeTo(targetScheme) { a, b, t -> a.lerpTo(b, t) }
-    val ios = if (style == UiStyle.WITCH) targetIos else fadeTo(targetIos) { a, b, t -> a.lerpTo(b, t) }
-    val shellStill = if (style in setOf(UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY)) app.farvater.vpn.ui.components.rememberWinterStill() else false
+    val reducedMotion = app.farvater.vpn.ui.components.rememberReduceMotion()
+    val animatePalette = style != UiStyle.WITCH && !reducedMotion
+    val colorScheme = fadeTo(targetScheme, dark, animatePalette) { a, b, t -> a.lerpTo(b, t) }
+    val ios = fadeTo(targetIos, dark, animatePalette) { a, b, t -> a.lerpTo(b, t) }
+    val shellStill = if (style in setOf(UiStyle.COLOROS, UiStyle.FLYME, UiStyle.OBSERVATORY, UiStyle.CONTOUR)) app.farvater.vpn.ui.components.rememberWinterStill() else false
     CompositionLocalProvider(LocalAppFont provides family, LocalIos provides ios, LocalUiStyle provides style, app.farvater.vpn.ui.components.LocalShellMotionDisabled provides shellStill) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = when {
+                style == UiStyle.CONTOUR -> RawlineType
                 style == UiStyle.OBSERVATORY -> MaterialType.systemFont().copy(
                     headlineLarge = TextStyle(fontFamily = FontFamily.Serif, fontSize = 34.sp, lineHeight = 40.sp),
                     titleLarge = TextStyle(fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 30.sp))
@@ -1217,6 +1265,10 @@ fun ZefyTheme(
                 }
             },
             shapes = when {
+                style == UiStyle.CONTOUR -> Shapes(
+                    small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(18.dp),
+                    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(28.dp),
+                )
                 style == UiStyle.FLYME -> Shapes(small = RoundedCornerShape(6.dp), medium = RoundedCornerShape(10.dp), large = RoundedCornerShape(16.dp))
                 style == UiStyle.COLOROS -> Shapes(small = RoundedCornerShape(16.dp), medium = RoundedCornerShape(24.dp), large = RoundedCornerShape(32.dp))
                 style == UiStyle.WITCH -> WitchShapes

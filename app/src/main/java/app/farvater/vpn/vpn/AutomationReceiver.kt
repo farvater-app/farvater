@@ -48,8 +48,8 @@ internal object AutomationAccess {
 
 class AutomationReceiver : BroadcastReceiver() {
     companion object {
-        const val CONNECT = "app.farvater.vpn.automation.CONNECT"
-        const val DISCONNECT = "app.farvater.vpn.automation.DISCONNECT"
+        const val CONNECT = "farvater.app.automation.CONNECT"
+        const val DISCONNECT = "farvater.app.automation.DISCONNECT"
     }
 
     override fun onReceive(context: Context, intent: Intent) {

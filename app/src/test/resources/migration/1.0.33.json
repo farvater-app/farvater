@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "appVersion": "1.0.33",
+  "settings": {
+    "autoUpdates": false,
+    "communityEnabled": false,
+    "bypassApps": [
+      "org.example.excluded"
+    ],
+    "routeRules": [
+      {
+        "target": "blocked.example.test",
+        "action": "BLOCK"
+      }
+    ]
+  },
+  "subscriptions": [
+    {
+      "id": "user-9bba7c40f0",
+      "url": "https://migration.example.test/1.0.33",
+      "title": "Migration"
+    }
+  ],
+  "enabledSources": [],
+  "manualNodes": []
+}

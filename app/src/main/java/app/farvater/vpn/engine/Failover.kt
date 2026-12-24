@@ -9,16 +9,23 @@ object Failover {
     const val TRIES = 5
 
     fun pick(nodes: List<ProxyNode>, results: Map<String, TestResult>, dead: Set<String>, limit: Int = BACKUPS): List<ProxyNode> =
-        nodes.filter { it.id !in dead && results[it.id]?.alive == true }
-            .sortedWith(compareBy({ results.getValue(it.id).method != TestMethod.REAL }, { results.getValue(it.id).delayMs }))
+        nodes.filter { it.id !in dead && results[it.id]?.confirmed == true }
+            .sortedBy { results.getValue(it.id).delayMs }
             .take(limit)
 
     fun pick(nodes: List<ProxyNode>, results: Map<String, TestResult>, dead: Set<String>, limit: Int = BACKUPS,
         now: Long, fails: Map<String, Int>, useQuality: Boolean): List<ProxyNode> {
         if (!useQuality) return pick(nodes, results, dead, limit)
-        return nodes.filter { it.id !in dead && results[it.id]?.alive == true }
-            .sortedByDescending { node -> NodeQuality.score(results.getValue(node.id), now, fails[node.id] ?: 0) }
+        return nodes.asSequence().filter { it.id !in dead }
+            .mapNotNull { node ->
+                val result = results[node.id] ?: return@mapNotNull null
+                val score = NodeQuality.score(result, now, fails[node.id] ?: 0)
+                if (score == Long.MIN_VALUE) null else node to score
+            }
+            .sortedByDescending { it.second }
             .take(limit)
+            .map { it.first }
+            .toList()
     }
 
     const val SAME_FIRST = 2
@@ -31,4 +38,39 @@ object Failover {
 
     fun probeDue(tick: Int, lastProbe: Int, failures: Int, every: Int, early: Set<Int>, stall: Int): Boolean =
         tick in early || tick % every == 0 || (failures in 1 until stall && tick - lastProbe >= FAST_PROBE_S)
+}
+
+internal class RecoveryPolicy {
+    enum class State { HEALTHY, SUSPECT, RECOVERING, COOLDOWN }
+
+    var state = State.HEALTHY
+        private set
+    private var upgradedAt: Long? = null
+    private var contender: String? = null
+
+    fun observe(ok: Boolean, now: Long): State {
+        state = when {
+            ok && upgradedAt?.let { now - it in 0 until Failover.GAP_MS } == true -> State.COOLDOWN
+            ok -> State.HEALTHY
+            state == State.SUSPECT || state == State.RECOVERING -> State.RECOVERING
+            else -> State.SUSPECT
+        }
+        if (!ok) contender = null
+        return state
+    }
+
+    fun prefer(id: String, improved: Boolean): Boolean {
+        val confirmed = state == State.HEALTHY && improved && contender == id
+        contender = id.takeIf { improved && state == State.HEALTHY }
+        return confirmed
+    }
+
+    fun switched(now: Long) {
+        upgradedAt = now
+        contender = null
+        state = State.COOLDOWN
+    }
+
+    fun improves(active: Long, candidate: Long): Boolean =
+        candidate > 0 && active - candidate >= 25 && candidate <= active * 0.8
 }

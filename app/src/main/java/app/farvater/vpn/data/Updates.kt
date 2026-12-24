@@ -83,9 +83,9 @@ class UpdateRepository internal constructor(
         get() {
             val repo = BuildConfig.UPDATE_REPO
             return listOf(
-                "https://github.com/$repo/releases/latest/download/zefy-update.json",
-                "https://raw.githubusercontent.com/$repo/updates/zefy-update.json",
-                "https://cdn.jsdelivr.net/gh/$repo@updates/zefy-update.json",
+                "https://github.com/$repo/releases/latest/download/farvater-update.json",
+                "https://raw.githubusercontent.com/$repo/updates/farvater-update.json",
+                "https://cdn.jsdelivr.net/gh/$repo@updates/farvater-update.json",
             )
         }
 

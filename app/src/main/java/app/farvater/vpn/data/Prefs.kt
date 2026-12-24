@@ -15,13 +15,13 @@ import kotlinx.serialization.serializer
 const val LEGAL_VERSION = 8
 
 @Serializable
-enum class UiStyle { IOS, MATERIAL, ROSKOMPOZOR, SUMIE, NOTHING, ORIGIN, HYPER, HARMONY, ONEUI, OXYGEN, WITCH, WINTER, COLOROS, FLYME, OBSERVATORY }
+enum class UiStyle { IOS, MATERIAL, ROSKOMPOZOR, SUMIE, NOTHING, ORIGIN, HYPER, HARMONY, ONEUI, OXYGEN, WITCH, WINTER, COLOROS, FLYME, OBSERVATORY, CONTOUR }
 
 @Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 @Serializable
-enum class ProbeMethod { AUTO, TCP, HTTPS }
+enum class ProbeMethod { AUTO, TCP, HTTPS, DEEP }
 
 @Serializable
 enum class Accent { THEME, OCEAN, FOREST, BERRY }
@@ -358,18 +358,34 @@ class Prefs(context: Context) {
             health.edit().putString("full_node_checks", json.encodeToString(value)).apply()
         }
 
+    private var serviceJson: String? = null
+    private var serviceHistory: Map<String, ServiceCheck> = emptyMap()
+
     var serviceChecks: Map<String, ServiceCheck>
         get() = synchronized(serviceHistoryLock) {
-            val stored = health.getString("service_checks", null)?.let {
-                runCatching { json.decodeFromString<Map<String, ServiceCheck>>(it) }.getOrNull()
-            } ?: emptyMap()
-            val fresh = ServiceChecks.prune(stored)
-            if (stored != fresh) health.edit().putString("service_checks", json.encodeToString(fresh)).apply()
+            val raw = health.getString("service_checks", null) ?: return@synchronized emptyMap()
+            val now = System.currentTimeMillis()
+            if (raw == serviceJson && serviceHistory.values.all { ServiceChecks.fresh(it, now) }) {
+                return@synchronized serviceHistory
+            }
+            val stored = if (raw == serviceJson) serviceHistory else runCatching {
+                json.decodeFromString<Map<String, ServiceCheck>>(raw)
+            }.getOrDefault(emptyMap())
+            val fresh = ServiceChecks.prune(stored, now)
+            if (stored != fresh) saveServiceHistory(fresh) else {
+                serviceJson = raw
+                serviceHistory = fresh
+            }
             fresh
         }
-        set(value) = synchronized(serviceHistoryLock) {
-            health.edit().putString("service_checks", json.encodeToString(ServiceChecks.prune(value))).apply()
-        }
+        set(value) = synchronized(serviceHistoryLock) { saveServiceHistory(ServiceChecks.prune(value)) }
+
+    private fun saveServiceHistory(fresh: Map<String, ServiceCheck>) {
+        val raw = json.encodeToString(fresh)
+        health.edit().putString("service_checks", raw).apply()
+        serviceJson = raw
+        serviceHistory = fresh
+    }
 
     private fun loadHealth(): Map<String, NodeCheck> {
         health.getString(HEALTH_KEY, null)?.let { raw ->

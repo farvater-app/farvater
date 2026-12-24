@@ -68,6 +68,24 @@ class BackupArchiveTest {
         assertEquals("Original", restored.rename(node, "").nodeLabel(node))
     }
 
+    @Test fun migrationRequiresSeparateApprovalForRoutesAndApps() {
+        for (version in listOf("1.0.33", "1.0.35")) {
+            setup()
+            val input = requireNotNull(javaClass.getResourceAsStream("/migration/$version.json"))
+            val archive = input.use { BackupArchive.read(it) }
+            assertEquals(version, archive.appVersion)
+            prefs.restoreBackup(archive)
+            assertEquals("https://migration.example.test/$version", prefs.userSources.single().url)
+            assertTrue(prefs.settings.bypassApps.isEmpty())
+            assertTrue(prefs.settings.routeRules.isEmpty())
+            val reviewed = archive.securityChanges(prefs.settings)
+            prefs.restoreBackup(archive, true, reviewed)
+            val restored = Prefs(app)
+            assertEquals(setOf("org.example.excluded"), restored.settings.bypassApps)
+            assertEquals(RouteRule("blocked.example.test", RouteAction.BLOCK), restored.settings.routeRules.single())
+        }
+    }
+
     @Test fun legacyBackupKeepsRulesAutomaticPolicyAndExplicitNodeExclusions() {
         val old = BackupArchive(settings = JsonObject(emptyMap()))
         prefs.settings = prefs.settings.copy(automaticRoutes = false, excludedAutoNodeIds = setOf(node.id),

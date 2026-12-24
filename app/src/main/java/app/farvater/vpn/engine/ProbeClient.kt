@@ -6,9 +6,18 @@ import android.content.Context
 import android.os.Binder
 import android.os.Bundle
 import app.farvater.vpn.BuildConfig
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import okhttp3.OkHttpClient
+import java.net.InetSocketAddress
+import java.net.Proxy
+import app.farvater.vpn.core.xray.LocalProxyAuth
 import java.io.File
 
 internal object ProbeClient {
+    private val base by lazy { OkHttpClient() }
     @Volatile private var context: Context? = null
     private val requests = java.util.concurrent.Semaphore(7, true)
     private val recoveryRequests = java.util.concurrent.Semaphore(1, true)
@@ -18,13 +27,23 @@ internal object ProbeClient {
     val isAvailable get() = installed("libgojni.so")
     val bridgeInstalled get() = installed("libhev-socks5-tunnel.so")
     val version: String? get() = if (isAvailable) BuildConfig.XRAY_CORE_VERSION else null
-    val measurementParallelism get() = if (context?.getSystemService(ActivityManager::class.java)?.isLowRamDevice != false) 1 else 7
+    private val capacity = ProbeCapacity()
+    val measurementParallelism get() = if (context?.getSystemService(ActivityManager::class.java)?.isLowRamDevice != false)
+        1 else capacity.limit
+
+    fun observe(result: TestResult) {
+        val memory = context?.getSystemService(ActivityManager::class.java) ?: return
+        if (memory.isLowRamDevice) return
+        val info = ActivityManager.MemoryInfo()
+        memory.getMemoryInfo(info)
+        capacity.observe(result, !info.lowMemory && info.availMem > info.threshold * 2)
+    }
 
     private fun acquire(): ContentProviderClient? = context?.let {
         it.contentResolver.acquireUnstableContentProviderClient(it.packageName + ".probes")
     }
 
-    private class Handle(val client: ContentProviderClient, val owner: Binder, val server: android.os.IBinder)
+    private class Handle(val client: ContentProviderClient, val owner: Binder, val server: android.os.IBinder, val startupMs: Long)
 
     fun alive(value: Any?): Boolean = (value as? Handle)?.server?.isBinderAlive == true
 
@@ -41,7 +60,7 @@ internal object ProbeClient {
             if (answer?.getBoolean("busy") == true) throw ProbeDeferredException()
             val server = answer?.getBinder("server") ?: return null
             started = answer.getBoolean("started")
-            return if (started) Handle(client, owner, server) else null
+            return if (started) Handle(client, owner, server, answer.getLong("startupMs")) else null
         } catch (_: android.os.RemoteException) {
             return null
         } finally {
@@ -53,6 +72,28 @@ internal object ProbeClient {
         val handle = value as? Handle ?: return
         handle.client.use { client ->
             runCatching { client.call("stop", null, Bundle().apply { putBinder("owner", handle.owner) }) }
+        }
+    }
+
+    suspend fun measureSession(id: String, config: String, port: Int, account: LocalProxyAuth.Account, url: String,
+        deep: Boolean, lane: ProbeLane, queuedAt: Long): TestResult {
+        fun skipped(reason: TestFailure) = TestResult(id, -1, TestMethod.REAL, reason = reason)
+        val handle = try {
+            ProbeLaunch.await({ startProbe(config, lane) }, ::stopProbe,
+                deferOnTimeout = true, recovery = lane == ProbeLane.RECOVERY)
+        } catch (_: ProbeDeferredException) { null } ?: return skipped(TestFailure.BUSY)
+        return try {
+            currentCoroutineContext().ensureActive()
+            LocalProxyAuth.open(port, account) { alive(handle) }
+            val proxy = Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", port))
+            val startup = (handle as Handle).startupMs
+            val client = base.newBuilder().proxy(proxy).build()
+            val queue = ((System.nanoTime() - queuedAt) / 1_000_000 - startup).coerceAtLeast(0)
+            val result = TunnelMeasurement.sample(id, client, url, deep, queue, startup)
+            if (alive(handle)) result else skipped(TestFailure.STALE)
+        } finally {
+            LocalProxyAuth.close(port, account)
+            withContext(NonCancellable) { stopProbe(handle) }
         }
     }
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.clickable
@@ -86,6 +87,7 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -95,7 +97,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -129,6 +130,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import app.farvater.vpn.ui.components.rawlinePlate
 import app.farvater.vpn.ui.theme.Ios
 import app.farvater.vpn.ui.theme.IosMotion
 import app.farvater.vpn.ui.theme.IosType
@@ -181,6 +183,8 @@ val SectionCorner = 24.dp
 @Composable
 @ReadOnlyComposable
 fun sectionCorner(): Dp = when {
+    !Ios.material -> 18.dp
+    Ios.contour -> 28.dp
     Ios.observatory -> 4.dp
     Ios.flyme -> 10.dp
     Ios.colorOs -> 32.dp
@@ -218,7 +222,9 @@ fun IosLargeTitle(
         return
     }
     if (Ios.shell) {
-        Column(modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 28.dp, bottom = 16.dp)) {
+        val inset = if (Ios.contour) Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            else Modifier.padding(start = 24.dp, end = 20.dp, top = 28.dp, bottom = 16.dp)
+        Column(modifier.fillMaxWidth().then(inset)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.headlineLarge.copy(fontWeight = if (Ios.flyme) FontWeight.Medium else FontWeight.Bold, letterSpacing = (-0.5).sp),
                     color = c.label, modifier = Modifier.weight(1f))
@@ -396,6 +402,10 @@ fun IosSection(
                 color = c.secondaryLabel,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
             )
+            header != null && Ios.contour -> Text(
+                header, style = MaterialTheme.typography.titleSmall, color = c.secondaryLabel,
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 6.dp),
+            )
             header != null && material -> Text(
                 header,
                 style = MaterialTheme.typography.titleSmall,
@@ -403,21 +413,21 @@ fun IosSection(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
             )
             header != null -> Text(
-                header.uppercase(),
-                style = IosType.footnote,
+                header,
+                style = IosType.subheadline.copy(fontWeight = FontWeight.SemiBold),
                 color = c.secondaryLabel,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 7.dp),
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 18.dp, bottom = 8.dp),
             )
-            else -> Spacer(Modifier.height(if (material) 16.dp else 20.dp))
+            else -> Spacer(Modifier.height(if (Ios.contour) 8.dp else if (material) 16.dp else 20.dp))
         }
         val shape = RoundedCornerShape(sectionCorner())
         Column(
             Modifier
                 .fillMaxWidth()
-                .then(if (Ios.observatory) Modifier.border(1.dp, c.barBorder, shape) else Modifier)
+                .then(if (!material || Ios.observatory) Modifier.border(1.dp, c.barBorder, shape) else Modifier)
                 .then(if (Ios.origin || Ios.colorOs) Modifier.border(1.dp, originRim(c.dark), shape) else Modifier)
                 .clip(shape)
-                .background(c.cell),
+                .then(if (Ios.contour) Modifier.rawlinePlate(28.dp) else Modifier.background(c.cell)),
             content = content,
         )
         if (footer != null) {
@@ -446,7 +456,11 @@ fun IosDivider(start: Dp = 16.dp) {
 @Composable
 fun IosIcon(icon: ImageVector, tint: Color, size: Dp = 29.dp) {
     val c = Ios.colors
-    if (Ios.flyme) {
+    if (Ios.contour) {
+        Box(Modifier.size(size + 7.dp).background(c.fill, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = c.tint, modifier = Modifier.size(size * 0.72f))
+        }
+    } else if (Ios.flyme) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size))
     } else if (Ios.colorOs) {
         Box(Modifier.size(size + 3.dp).background(tint, CircleShape), contentAlignment = Alignment.Center) {
@@ -489,16 +503,26 @@ fun IosRow(
     checked: Boolean? = null,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     badge: String? = null,
+    nodeRow: Boolean = false,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val c = Ios.colors
     val material = Ios.material
     val haptics = LocalHapticFeedback.current
     val showChevron = chevron && (!material || Ios.shell)
-    val titleStyle = if (material) MaterialTheme.typography.bodyLarge else IosType.body
-    val subtitleStyle = if (material) MaterialTheme.typography.bodyMedium else IosType.footnote
+    val rawlineNode = Ios.contour && nodeRow
+    val titleStyle = when {
+        rawlineNode -> MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        material -> MaterialTheme.typography.bodyLarge
+        else -> IosType.body
+    }
+    val subtitleStyle = when {
+        rawlineNode -> MaterialTheme.typography.bodySmall
+        material -> MaterialTheme.typography.bodyMedium
+        else -> IosType.footnote
+    }
     val valueStyle = if (material) MaterialTheme.typography.bodyMedium else IosType.body
-    val vertical = if (Ios.flyme) 15.dp else if (Ios.colorOs) 13.dp else if (material) 10.dp else 9.dp
+    val vertical = if (rawlineNode) 5.dp else if (Ios.contour) 8.dp else if (Ios.flyme) 15.dp else if (Ios.colorOs) 13.dp else if (material) 10.dp else 9.dp
     if ((Ios.winter || Ios.shell || Ios.observatory || !material) && LocalDensity.current.fontScale > 1.3f) {
         Column(
             modifier.fillMaxWidth().then(
@@ -560,7 +584,11 @@ fun IosRow(
                 },
             )
             .heightIn(min = if (material) 56.dp else 50.dp)
-            .padding(start = 16.dp, end = if (showChevron) 10.dp else 16.dp, top = vertical, bottom = vertical),
+            .padding(
+                start = if (rawlineNode) 8.dp else if (Ios.contour) 14.dp else 16.dp,
+                end = if (Ios.contour) 12.dp else if (showChevron) 10.dp else 16.dp,
+                top = vertical, bottom = vertical,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -908,7 +936,7 @@ fun IosSearchField(value: String, onValueChange: (String) -> Unit, placeholder: 
         modifier
             .fillMaxWidth()
             .heightIn(min = if (material) 56.dp else if (Ios.shell || largeText) 48.dp else 44.dp)
-            .clip(if (largeText) RoundedCornerShape(22.dp) else CircleShape)
+            .clip(if (largeText || Ios.contour) RoundedCornerShape(22.dp) else CircleShape)
             .background(
                 if (Ios.shell) c.cell else if (material) MaterialTheme.colorScheme.surfaceContainerHigh else c.fill.copy(alpha = if (c.dark) 0.7f else 1f),
             )
@@ -1001,12 +1029,16 @@ fun IosButton(
             else -> Color.Transparent
         }
         val fg = when {
-            outlined -> color
+            Ios.contour || outlined -> color
             style == IosButtonStyle.Filled -> if (brand) scheme.onPrimary else readableOn(color)
             style == IosButtonStyle.Tinted -> if (brand) scheme.onSecondaryContainer else color
             else -> color
         }
-        val buttonShape = if (Ios.flyme) RoundedCornerShape(10.dp) else CircleShape
+        val buttonShape = when {
+            Ios.contour -> RoundedCornerShape(20.dp)
+            Ios.flyme -> RoundedCornerShape(10.dp)
+            else -> CircleShape
+        }
         val press = remember { MutableInteractionSource() }
         val pressed by press.collectIsPressedAsState()
         val scale by animateFloatAsState(if (pressed) 0.96f else 1f, if (Ios.shell) shellSpring() else spring(dampingRatio = 0.6f, stiffness = 600f), label = "press")
@@ -1019,7 +1051,9 @@ fun IosButton(
                     scaleY = scale
                 }
                 .clip(buttonShape)
-                .background(bg)
+                .then(if (Ios.contour && style != IosButtonStyle.Plain) {
+                    Modifier.rawlinePlate(highlight = if (style == IosButtonStyle.Filled) color else null)
+                } else Modifier.background(bg))
                 .then(if (outlined) Modifier.border(1.5.dp, color, buttonShape) else Modifier)
                 .clickable(interactionSource = press, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(horizontal = 24.dp),
@@ -1079,6 +1113,16 @@ fun IosButton(
 @Composable
 fun IosCircleButton(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = Ios.colors.tint) {
     val c = Ios.colors
+    if (Ios.contour) {
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(20.dp)).rawlinePlate()
+                .clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(24.dp))
+        }
+        return
+    }
     if (Ios.nothing) {
         Box(
             Modifier
@@ -1144,12 +1188,13 @@ fun IosPushedPage(
     val largeText = (Ios.winter || Ios.shell) && LocalDensity.current.fontScale > 1.3f
     val scroll = rememberScrollState()
     EdgeHaptics(scroll)
+    val scrolled by remember(scroll) { derivedStateOf { scroll.value > 4 } }
     if (Ios.material) {
         Column(modifier.fillMaxSize().background(c.background)) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(if (scroll.value > 4) c.bar else c.background)
+                    .background(if (scrolled) c.bar else c.background)
                     .then(if (largeText) Modifier.heightIn(min = 64.dp) else Modifier.height(64.dp))
                     .padding(start = 4.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1185,7 +1230,7 @@ fun IosPushedPage(
                 .fillMaxWidth()
                 .height(56.dp)
                 .then(
-                    if (scroll.value > 4) {
+                    if (scrolled) {
                         Modifier.liquidGlass(
                             backdrop,
                             RectangleShape,
@@ -1242,7 +1287,7 @@ fun IosSheet(title: String, onClose: () -> Unit, content: @Composable ColumnScop
         }
     }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f * (1f - slide.value)))) {
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.4f * (1f - slide.value).coerceIn(0f, 1f)) }) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -1290,7 +1335,7 @@ fun IosActionPanel(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.35f * (1f - slide.value)))
+                .drawBehind { drawRect(Color.Black, alpha = 0.35f * (1f - slide.value).coerceIn(0f, 1f)) }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close {} },
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -1315,7 +1360,7 @@ fun IosActionPanel(
                     )
                     .clip(shape)
                     .background(if (material) MaterialTheme.colorScheme.surfaceContainerHigh else c.cellRaised)
-                    .then(if (material) Modifier else Modifier.border(1.dp, Brush.linearGradient(glassRim(c.dark)), shape))
+                    .then(if (material && !Ios.contour) Modifier else Modifier.border(1.dp, c.barBorder, shape))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -1326,7 +1371,7 @@ fun IosActionPanel(
                     title,
                     style = if (material) MaterialTheme.typography.titleMedium else IosType.headline,
                     color = c.label,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {
@@ -1444,7 +1489,7 @@ fun IosSpinner(modifier: Modifier = Modifier, size: Dp = 20.dp, color: Color = I
         animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing)),
         label = "step",
     )
-    Canvas(modifier.size(size).rotate(step.toInt() * 45f)) {
+    Canvas(modifier.size(size).graphicsLayer { rotationZ = step.toInt() * 45f }) {
         val r = this.size.minDimension / 2
         val stroke = r * 0.22f
         for (i in 0 until 8) {
@@ -1633,7 +1678,8 @@ private fun MaterialAlert(
             .padding(horizontal = 32.dp)
             .widthIn(min = 280.dp, max = 560.dp)
             .clip(RoundedCornerShape(SheetCorner))
-            .background(if (Ios.shell) c.cell else MaterialTheme.colorScheme.surfaceContainerHigh)
+            .then(if (Ios.contour) Modifier.border(1.dp, c.barBorder, RoundedCornerShape(SheetCorner)) else Modifier)
+            .background(if (Ios.shell && !Ios.contour) c.cell else MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(24.dp),
     ) {
         Text(title, style = MaterialTheme.typography.headlineSmall, color = c.label)

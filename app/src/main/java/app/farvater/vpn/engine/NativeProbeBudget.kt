@@ -113,3 +113,19 @@ internal class NativeMeasurements(private val budget: NativeProbeBudget, private
         }
     }
 }
+
+internal class ProbeCapacity(private val window: Int = 16, private val maxStartupMs: Long = 500) {
+    @Volatile var limit = 4
+        private set
+    private var ready = 0
+
+    @Synchronized fun observe(result: TestResult, memoryAvailable: Boolean) {
+        if (!memoryAvailable || !result.confirmed || (result.stats?.startupMs ?: Long.MAX_VALUE) > maxStartupMs) {
+            limit = 4
+            ready = 0
+        } else if (++ready >= window) {
+            ready = 0
+            limit = (limit + 1).coerceAtMost(7)
+        }
+    }
+}

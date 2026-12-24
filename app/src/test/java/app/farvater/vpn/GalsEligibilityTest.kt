@@ -523,8 +523,8 @@ class GalsEligibilityTest {
         LinkParser.parse("vless://test@$name.example.test:443?security=${if (insecure) "none" else "tls"}", sourceId)!!
 
     private fun search() {
-        MainViewModel::class.java.getDeclaredMethod("findWorkingNow", Long::class.javaPrimitiveType)
-            .apply { isAccessible = true }.invoke(vm, VpnBus.stopEpoch.get())
+        MainViewModel::class.java.getDeclaredMethod("findWorkingNow", Long::class.javaPrimitiveType, Map::class.java)
+            .apply { isAccessible = true }.invoke(vm, VpnBus.stopEpoch.get(), null)
         await { (field("pathJob").get(vm) as? Job)?.isCompleted == true }
         dispatchChecking()
     }
@@ -567,7 +567,7 @@ class GalsEligibilityTest {
             kotlinx.coroutines.delay(1)
             nodes.forEachIndexed { index, node ->
                 onResult()
-                emit(TestResult(node.id, index + 1L, TestMethod.REAL, Long.MAX_VALUE))
+                emit(TestResult(node.id, index + 1L, TestMethod.REAL))
             }
         }
         companion object {

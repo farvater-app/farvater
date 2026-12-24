@@ -3,9 +3,16 @@ package app.farvater.vpn.core.parser
 import app.farvater.vpn.core.model.ProxyNode
 import java.io.IOException
 
-class SubscriptionLimitException : IOException("Subscription parsing budget exceeded")
+enum class SubscriptionLimit { INPUT, ENTRIES, NODES, ENTRY_SIZE, RETAINED, COMPLEXITY }
 
-internal class SubscriptionBudget(body: String, headers: Map<String, String>) {
+class SubscriptionLimitException(val limit: SubscriptionLimit, val maximum: Int? = null) : IOException("Subscription parsing budget exceeded")
+
+internal class SubscriptionBudget(
+    body: String,
+    headers: Map<String, String>,
+    private val maxNodes: Int = MAX_NODES,
+    private val maxScannedEntries: Int = MAX_SCANNED_ENTRIES,
+) {
     private var scannedEntries = 0
     private var retainedNodes = 0
     private var retainedChars = 0L
@@ -14,21 +21,21 @@ internal class SubscriptionBudget(body: String, headers: Map<String, String>) {
     private var queryParameters = 0
 
     init {
-        check(body.length <= MAX_INPUT_CHARS)
+        check(body.length <= MAX_INPUT_CHARS, SubscriptionLimit.INPUT)
         headers.forEach { (key, value) -> metadata(key, value) }
     }
 
     fun decodedBody(text: String) {
-        check(text.length <= MAX_INPUT_CHARS)
+        check(text.length <= MAX_INPUT_CHARS, SubscriptionLimit.INPUT)
     }
 
     fun base64Input(text: String) {
-        check(text.length <= MAX_BASE64_INPUT_CHARS)
+        check(text.length <= MAX_BASE64_INPUT_CHARS, SubscriptionLimit.INPUT)
     }
 
     fun scanEntry(length: Int? = null) {
-        check(++scannedEntries <= MAX_SCANNED_ENTRIES)
-        if (length != null) check(length <= MAX_LINK_CHARS)
+        check(++scannedEntries <= maxScannedEntries, SubscriptionLimit.ENTRIES, maxScannedEntries)
+        if (length != null) check(length <= MAX_LINK_CHARS, SubscriptionLimit.ENTRY_SIZE, MAX_LINK_CHARS)
         queryParameters = 0
     }
 
@@ -44,10 +51,11 @@ internal class SubscriptionBudget(body: String, headers: Map<String, String>) {
     }
 
     fun retain(node: ProxyNode) {
-        check(++retainedNodes <= MAX_NODES)
+        check(++retainedNodes <= maxNodes, SubscriptionLimit.NODES, maxNodes)
         val chars = node.raw.length.toLong() + node.name.length + node.address.length + node.secret.length +
             node.params.entries.sumOf { (key, value) -> key.length.toLong() + value.length }
-        check(chars <= MAX_LINK_CHARS && retainedChars <= MAX_RETAINED_CHARS - chars)
+        check(chars <= MAX_LINK_CHARS, SubscriptionLimit.ENTRY_SIZE, MAX_LINK_CHARS)
+        check(retainedChars <= MAX_RETAINED_CHARS - chars, SubscriptionLimit.RETAINED)
         retainedChars += chars
     }
 
@@ -100,8 +108,8 @@ internal class SubscriptionBudget(body: String, headers: Map<String, String>) {
         }
     }
 
-    private fun check(condition: Boolean) {
-        if (!condition) throw SubscriptionLimitException()
+    private fun check(condition: Boolean, limit: SubscriptionLimit = SubscriptionLimit.COMPLEXITY, maximum: Int? = null) {
+        if (!condition) throw SubscriptionLimitException(limit, maximum)
     }
 
     companion object {
@@ -109,6 +117,8 @@ internal class SubscriptionBudget(body: String, headers: Map<String, String>) {
         const val MAX_BASE64_INPUT_CHARS = 2 * 1024 * 1024
         const val MAX_SCANNED_ENTRIES = 2_000
         const val MAX_NODES = 1_000
+        const val MAX_REMOTE_NODES = 4_000
+        const val MAX_REMOTE_SCANNED_ENTRIES = 8_000
         const val MAX_LINK_CHARS = 256 * 1024
         const val MAX_RETAINED_CHARS = 8L * 1024 * 1024
         const val MAX_QUERY_PARAMETERS = 128

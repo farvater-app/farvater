@@ -1,6 +1,8 @@
 import com.android.build.api.variant.HasHostTestsBuilder
 import com.android.build.api.variant.HostTestBuilder
-import java.util.Properties
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.HexFormat
 
 plugins {
     alias(libs.plugins.android.application)
@@ -13,16 +15,12 @@ fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
 
 val nativeVersions = groovy.json.JsonSlurper().parse(rootProject.file("scripts/native-versions.json")) as Map<*, *>
 
-val signingProps = Properties().apply {
-    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}
-
 android {
     namespace = "app.farvater.vpn"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.farvater.vpn"
+        applicationId = "farvater.app"
         minSdk = 26
         targetSdk = 35
         val tagVersion = (findProperty("zefyVersion") as String?)?.removePrefix("v")
@@ -34,13 +32,23 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystore = env("FARVATER_KEYSTORE") ?: signingProps.getProperty("storeFile")
-            if (keystore != null) {
-                storeFile = file(keystore)
-                val password = env("FARVATER_KEYSTORE_PASSWORD") ?: signingProps.getProperty("storePassword")
+            val path = env("FARVATER_APP_KEYSTORE")
+            val password = env("FARVATER_APP_KEYSTORE_PASSWORD")
+            if (path != null || password != null) {
+                require(path != null && password != null) { "Incomplete farvater.app signing configuration" }
+                val keyFile = file(path)
+                val pin = rootProject.file("signing/farvater.app.sha256").readText().trim()
+                val keys = KeyStore.getInstance("PKCS12")
+                keyFile.inputStream().use { keys.load(it, password.toCharArray()) }
+                val alias = "farvater.app"
+                require(keys.isKeyEntry(alias)) { "Missing farvater.app private key" }
+                val digest = MessageDigest.getInstance("SHA-256").digest(keys.getCertificate(alias).encoded)
+                require(HexFormat.of().formatHex(digest) == pin) { "Unexpected farvater.app certificate" }
+                storeFile = keyFile
+                storeType = "PKCS12"
                 storePassword = password
-                keyAlias = env("FARVATER_KEY_ALIAS") ?: signingProps.getProperty("keyAlias") ?: "farvater"
-                keyPassword = env("FARVATER_KEY_PASSWORD") ?: signingProps.getProperty("keyPassword") ?: password
+                keyAlias = alias
+                keyPassword = password
             }
             enableV1Signing = true
             enableV2Signing = true

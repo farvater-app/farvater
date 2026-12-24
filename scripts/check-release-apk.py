@@ -9,9 +9,10 @@ import zipfile
 from android_elf import verify_elf
 
 
-def dex_classes(dump):
+def dex_classes(dump: bytes):
+    text = dump.decode("utf-8", errors="surrogateescape")
     classes = {}
-    for block in re.split(r"(?m)^Class #\d+", dump)[1:]:
+    for block in re.split(r"(?m)^Class #\d+", text)[1:]:
         descriptor = re.search(r"Class descriptor\s*:\s*'([^']+)'", block)
         if descriptor:
             classes[descriptor.group(1)] = re.findall(
@@ -52,7 +53,7 @@ def check(apk, build_tools):
         for name in dex_files:
             path = pathlib.Path(temp) / name
             path.write_bytes(archive.read(name))
-            dump = subprocess.check_output([str(build_tools / "dexdump"), str(path)], text=True)
+            dump = subprocess.check_output([str(build_tools / "dexdump"), str(path)])
             classes.update(dex_classes(dump))
     contracts = {
         "androidx/work/impl/WorkDatabase_Impl": [("<init>", "()V")],

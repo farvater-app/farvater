@@ -9,6 +9,8 @@ local.properties
 /app/libs/natives-sha256.json
 /app/src/main/jniLibs/
 *.jks
+*.p12
+*.pfx
 *.keystore
 keystore.properties
 __pycache__/

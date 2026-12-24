@@ -7,7 +7,8 @@ import re
 import sys
 
 version, repo, tag, notes_file, dist = sys.argv[1:6]
-major, minor, patch = (int(x) for x in version.split("."))
+stable, beta, _ = version.partition("-beta")
+major, minor, patch = map(int, stable.split("."))
 
 notes, critical = [], False
 if os.path.exists(notes_file):
@@ -24,16 +25,20 @@ for name in sorted(os.listdir(dist)):
     if not m:
         continue
     path = os.path.join(dist, name)
-    digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    with open(path, "rb") as apk:
+        digest = hashlib.sha256(apk.read()).hexdigest()
     assets[m.group(1)] = {
         "url": f"https://github.com/{repo}/releases/download/{tag}/{name}",
         "sha256": digest,
         "size": os.path.getsize(path),
     }
 
+if set(assets) != {"arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal"}:
+    sys.exit("Expected four ABI APKs and one universal APK")
+
 print(json.dumps({
-    "applicationId": "app.farvater.vpn",
-    "versionCode": major * 10000 + minor * 100 + patch,
+    "applicationId": "farvater.app",
+    "versionCode": major * 10000 + minor * 100 + patch - int(bool(beta)),
     "versionName": version,
     "published": datetime.datetime.now(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y"),
     "critical": critical,

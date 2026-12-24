@@ -7,7 +7,13 @@ import app.farvater.vpn.core.model.NodeProfile
 import app.farvater.vpn.core.parser.LinkParser
 import app.farvater.vpn.engine.NodeTester
 import app.farvater.vpn.engine.ProbeClient
-import app.farvater.vpn.engine.DelayMeasurement
+import app.farvater.vpn.engine.ProbeLane
+import app.farvater.vpn.engine.TestResult
+import app.farvater.vpn.engine.TestMethod
+import app.farvater.vpn.core.xray.LocalProxyAuth
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
@@ -28,12 +34,30 @@ import java.util.concurrent.atomic.AtomicInteger
 @Config(sdk = [35], application = Application::class, shadows = [NodeTesterConcurrencyTest.Core::class],
     instrumentedPackages = ["app.farvater.vpn.engine.ProbeClient"] , qualifiers = "ru")
 class NodeTesterConcurrencyTest {
+    @Test fun idleWorkersRetireAndCanBeRecreated() {
+        val pool = NodeTester.workerPool(25)
+        try {
+            assertEquals(48, pool.maximumPoolSize)
+            val first = pool.submit<Thread> { Thread.currentThread() }.get(3, TimeUnit.SECONDS)
+            first.join(3000)
+            assertFalse(first.isAlive)
+            assertEquals(0, pool.poolSize)
+            val second = pool.submit<Thread> { Thread.currentThread() }.get(3, TimeUnit.SECONDS)
+            assertNotSame(first, second)
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
     @Test
     fun savedProfileIsAppliedToTheConfigurationMeasuredByTheCore() {
         Core.reset(1)
         Core.release.countDown()
         val node = LinkParser.parse("vless://test@profile.example.test:443?security=tls")!!
-        val result = NodeTester.test(node, "https://probe.example.test/", NodeProfile(fingerprint = "firefox"))
+        val result = runBlocking {
+            NodeTester.testAll(listOf(node), "https://probe.example.test/", 1,
+                mapOf(node.id to NodeProfile(fingerprint = "firefox"))).toList().single()
+        }
         assertTrue(result.alive)
         assertTrue(Core.configurations.single().contains("\"fingerprint\":\"firefox\""))
     }
@@ -73,14 +97,15 @@ class NodeTesterConcurrencyTest {
     }
 
     @Test
-    fun configuredConcurrencyIsClampedToOneThroughThirtyTwo() {
+    fun configuredConcurrencyIsClampedToTheInitialBudget() {
         exercise(concurrency = 0, sameSni = false, sameHost = false, expected = 1)
-        exercise(concurrency = 100, sameSni = false, sameHost = false, expected = 32)
+        exercise(concurrency = 8, sameSni = false, sameHost = false, expected = 2)
+        exercise(concurrency = 100, sameSni = false, sameHost = false, expected = 4)
     }
 
     @Test
-    fun sameSniLimitsCoreChecksToSix() {
-        exercise(concurrency = 16, sameSni = true, sameHost = false, expected = 6)
+    fun sameSniCannotExceedTheInitialBudget() {
+        exercise(concurrency = 16, sameSni = true, sameHost = false, expected = 4)
     }
 
     @Test
@@ -91,11 +116,13 @@ class NodeTesterConcurrencyTest {
     @Test
     fun cancellationInterruptsActiveChecksAndDoesNotPublishResults() = runBlocking {
         Core.reset(4)
-        val result = async(Dispatchers.Default) { NodeTester.testAll(nodes(false, false), "https://example.test/", 4).toList() }
+        val queue = nodes(false, false, 1000)
+        val result = async(Dispatchers.Default) { NodeTester.testAll(queue, "https://example.test/", 4).toList() }
         try {
             assertTrue(Core.entered.await(5, TimeUnit.SECONDS))
             result.cancelAndJoin()
             assertTrue(result.isCancelled)
+            assertEquals(4, Core.configurations.size)
             assertEquals(0, Core.active.get())
         } finally {
             Core.release.countDown()
@@ -118,6 +145,7 @@ class NodeTesterConcurrencyTest {
     @Test
     fun manualHttpsWaitsItsTurnOnALowMemoryDevice() = runBlocking {
         Core.reset(1)
+        Core.parallelism = 1
         val checked = async(Dispatchers.Default) {
             NodeTester.userCheck(nodes(false, false), "https://probe.example.test/", 32, emptyMap(),
                 app.farvater.vpn.data.ProbeMethod.HTTPS).toList()
@@ -131,6 +159,21 @@ class NodeTesterConcurrencyTest {
             Core.release.countDown()
             checked.cancelAndJoin()
         }
+    }
+
+    @Test
+    fun duplicateSubscriptionsPublishAllAliasesWithoutRepeatingWork() = runBlocking {
+        val queue = nodes(false, false, 20).let { source ->
+            List(1000) { i -> source[i % source.size].copy(id = i.toString()) }
+        }
+        Core.reset(4)
+        Core.release.countDown()
+        val results = NodeTester.userCheck(queue, app.farvater.vpn.data.ProbeUrls.GOOGLE, 16,
+            emptyMap(), app.farvater.vpn.data.ProbeMethod.HTTPS).toList()
+        assertEquals(queue.map { it.id }.toSet(), results.map { it.nodeId }.toSet())
+        assertEquals(20, Core.configurations.size)
+        assertTrue(Core.peak.get() <= 4)
+        assertEquals(0, Core.active.get())
     }
 
     @Test
@@ -159,23 +202,27 @@ class NodeTesterConcurrencyTest {
         }
     }
 
-    private fun nodes(sameSni: Boolean, sameHost: Boolean) = List(40) { index ->
+    private fun nodes(sameSni: Boolean, sameHost: Boolean, size: Int = 40) = List(size) { index ->
         ProxyNode("n$index", Protocol.HYSTERIA2, "n$index", if (sameHost) "node.example.test" else "node$index.example.test", 443,
             "test", params = mapOf("sni" to if (sameSni) "sni.example.test" else "sni$index.example.test"), raw = "hy2://test")
     }
 
     @Implements(value = ProbeClient::class, isInAndroidSdk = false)
-    class Core {
+    internal class Core {
         @Implementation
         fun isAvailable() = true
 
         @Implementation
-        fun getMeasurementParallelism() = 1
+        fun getMeasurementParallelism() = parallelism
 
         @Implementation
-        fun measureDelayDetailed(config: String, url: String): DelayMeasurement {
-            configurations += config
-            return DelayMeasurement(measureDelay(config, url))
+        fun measureSession(id: String, config: String, port: Int, account: LocalProxyAuth.Account,
+            url: String, deep: Boolean, lane: ProbeLane, queuedAt: Long, continuation: Continuation<TestResult>): Any? {
+            val suspended: suspend () -> TestResult = {
+                configurations += config
+                TestResult(id, runInterruptible { measureDelay(config, url) }, TestMethod.REAL)
+            }
+            return suspended.startCoroutineUninterceptedOrReturn(continuation)
         }
 
         private fun measureDelay(config: String, url: String): Long {
@@ -198,9 +245,11 @@ class NodeTesterConcurrencyTest {
             lateinit var entered: CountDownLatch
             lateinit var release: CountDownLatch
             lateinit var overLimit: CountDownLatch
+            var parallelism = 4
             var limit = 0
 
             fun reset(count: Int) {
+                parallelism = 4
                 configurations.clear()
                 active.set(0)
                 peak.set(0)

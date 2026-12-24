@@ -61,10 +61,10 @@ class FailoverEdgeCaseTest {
     }
 
     @Test
-    fun pickExcludesDeadMissingAndFailedAndPrefersRealBeforeTcp() {
+    fun pickExcludesDeadMissingFailedAndTcpOnly() {
         val nodes = listOf("missing", "dead", "failed", "tcp", "real", "tie").map { node(it) }
         val results = mapOf(alive("dead", 1), alive("failed", -1), alive("tcp", 1, TestMethod.TCP), alive("real", 50), alive("tie", 50))
-        assertEquals(listOf("real", "tie", "tcp"), Failover.pick(nodes, results, setOf("dead")).map { it.id })
+        assertEquals(listOf("real", "tie"), Failover.pick(nodes, results, setOf("dead")).map { it.id })
     }
 
     private fun node(id: String, source: String = "same") = ProxyNode(id, Protocol.VLESS, id, "$id.example.test", 443, "test", raw = "vless://test", sourceId = source)

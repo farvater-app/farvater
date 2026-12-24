@@ -746,9 +746,6 @@ class NodeCheckServiceTest {
         }
 
         @Implementation
-        fun throughTunnel(node: ProxyNode, url: String, continuation: Continuation<TestResult?>): Any? = liveResult
-
-        @Implementation
         fun measureLiveLatency(node: ProxyNode, url: String, continuation: Continuation<TestResult>): Any {
             onLive()
             return liveResult ?: TestResult(node.id, -1, TestMethod.REAL)

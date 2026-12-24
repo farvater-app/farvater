@@ -157,7 +157,8 @@ fun ConnectButton(
     )
     val spinning = mode == ConnectMode.Searching || mode == ConnectMode.Connecting || beamStrength > 0.01f
     val angle by loop(spinning && !still, 1800, LinearEasing)
-    val pulse by loop(ringStrength > 0.01f && !still, PULSE_MS, FastOutSlowInEasing)
+    val rawline = Ios.contour
+    val pulse by loop(ringStrength > 0.01f && !still, if (rawline) 3400 else PULSE_MS, if (rawline) LinearEasing else FastOutSlowInEasing)
 
     val description = when (mode) {
         ConnectMode.Idle -> stringResource(R.string.action_connect)
@@ -177,6 +178,16 @@ fun ConnectButton(
             },
         contentAlignment = Alignment.Center,
     ) {
+        if (rawline) {
+            RawlineOrb(size, mode, { pulse }, { angle })
+            Box(
+                Modifier.size(size * 0.83f).clip(CircleShape)
+                    .then(if (focused) Modifier.border(2.dp, c.tint, CircleShape) else Modifier)
+                    .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                    .semantics { contentDescription = description },
+            )
+            return@Box
+        }
         Canvas(Modifier.size(size)) {
             val radius = this.size.minDimension / 2
             val lampRadius = radius * 0.6f
