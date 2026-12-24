@@ -140,11 +140,11 @@ class ZefyActivity : ComponentActivity() {
     }
 
     private fun handleDeepLink(intent: Intent?) {
-        if (intent?.getBooleanExtra(UpdateWorker.EXTRA_OPEN_UPDATE, false) == true) vm.openUpdate()
+        if (runCatching { intent?.getBooleanExtra(UpdateWorker.EXTRA_OPEN_UPDATE, false) }.getOrNull() == true) vm.openUpdate()
+        if (intent?.action != Intent.ACTION_VIEW) return
         val uri = intent?.data ?: return
-        if (uri.scheme in setOf("zefy", "farvater") && uri.host == "import") {
-            val link = runCatching { uri.getQueryParameter("url") }.getOrNull()
-            ImportLink.sanitize(link)?.let(vm::requestImport) ?: vm.rejectImport()
+        if (ImportLink.isWrapper(uri)) {
+            ImportLink.unwrap(uri)?.let(vm::requestImport) ?: vm.rejectImport()
         }
     }
 }

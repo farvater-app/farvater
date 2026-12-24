@@ -109,6 +109,8 @@ data class SourceConfig(val mode: SourceMode? = null, val intervalHours: Int? = 
 
 @Serializable
 data class UserSource(val id: String, val url: String, val title: String) {
+    override fun toString(): String = "UserSource"
+
     fun displayTitle(profileTitle: String?): String? =
         listOfNotNull(profileTitle, title).firstOrNull { it.isNotBlank() && it.trim() != "kotlin.Unit" }
 }
@@ -203,6 +205,7 @@ class Prefs(context: Context) {
         set(value) { saveUserSources(value) }
 
     internal fun saveUserSources(value: List<UserSource>): Boolean = synchronized(selectionLock) {
+        if (value.distinctBy { it.id }.size != value.size) return@synchronized false
         write("user_sources", value).also { if (it) cachedUserSources = value }
     }
 

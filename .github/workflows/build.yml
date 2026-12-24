@@ -22,6 +22,8 @@ jobs:
       ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -58,8 +60,6 @@ jobs:
         run: python3 scripts/check-natives.py
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: "9.8.2"
 
       - name: Проверки сборочных контрактов
         run: python3 scripts/test-build-contracts.py
@@ -71,7 +71,7 @@ jobs:
         env:
           ZEFY_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
           ZEFY_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
-        run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       - name: Отчёт UI-тестов
         if: always()
@@ -113,6 +113,8 @@ jobs:
       ZEFY_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -149,11 +151,9 @@ jobs:
         run: python3 scripts/check-natives.py
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: "9.8.2"
 
       - name: Release без подписи
-        run: gradle --max-workers=2 :app:assembleRelease
+        run: ./gradlew --max-workers=2 :app:assembleRelease
 
       - name: Конструкторы и рефлексия пережили R8
         run: |

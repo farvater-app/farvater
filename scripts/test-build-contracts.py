@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -16,6 +17,48 @@ spec.loader.exec_module(natives)
 
 
 class BuildContractsTest(unittest.TestCase):
+    def test_native_libraries_require_full_linker_hardening(self):
+        import struct
+        from android_elf import verify_hardening
+
+        def fixture(load_flags=5, stack_flags=6, dynamic_flags=8):
+            data = bytearray(320)
+            data[:6] = b"\x7fELF\x02\x01"
+            struct.pack_into("<HH", data, 16, 3, 183)
+            struct.pack_into("<Q", data, 32, 64)
+            struct.pack_into("<HH", data, 54, 56, 4)
+            for index, (kind, flags, offset, length, alignment) in enumerate((
+                    (1, load_flags, 0, len(data), 16384),
+                    (0x6474E551, stack_flags, 0, 0, 16),
+                    (0x6474E552, 4, 288, 32, 1),
+                    (2, 6, 288, 32, 8))):
+                struct.pack_into("<IIQQQQQQ", data, 64 + index * 56,
+                                 kind, flags, offset, 0, 0, length, length, alignment)
+            struct.pack_into("<qQqQ", data, 288, 30, dynamic_flags, 0, 0)
+            return data
+
+        verify_hardening(fixture(), "arm64-v8a")
+        for kwargs in ({"load_flags": 7}, {"stack_flags": 7}, {"dynamic_flags": 0}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                verify_hardening(fixture(**kwargs), "arm64-v8a")
+
+    def test_private_components_and_backup_policy_are_explicit(self):
+        ns = "{http://schemas.android.com/apk/res/android}"
+        root = ROOT / "app/src/main"
+        app = ET.parse(root / "AndroidManifest.xml").getroot().find("application")
+        self.assertEqual("false", app.get(ns + "allowBackup"))
+        self.assertEqual("@xml/backup_rules", app.get(ns + "fullBackupContent"))
+        self.assertEqual("@xml/data_extraction_rules", app.get(ns + "dataExtractionRules"))
+        for component in ("app.farvater.vpn.vpn.VpnWidget", "app.farvater.vpn.vpn.BootReceiver",
+                          "app.farvater.vpn.vpn.ToggleActivity", "app.farvater.vpn.vpn.ZefyVpnService"):
+            declaration = next(child for child in app if child.get(ns + "name") == component)
+            self.assertEqual("false", declaration.get(ns + "exported"))
+        domains = {"root", "file", "database", "sharedpref", "external", "device_root", "device_file", "device_database", "device_sharedpref"}
+        legacy = ET.parse(root / "res/xml/backup_rules.xml").getroot()
+        modern = ET.parse(root / "res/xml/data_extraction_rules.xml").getroot()
+        for section in (legacy, modern.find("cloud-backup"), modern.find("device-transfer")):
+            self.assertEqual(domains, {entry.get("domain") for entry in section.findall("exclude") if entry.get("path") == "."})
+
     def test_dex_modified_utf8_does_not_hide_jni_methods(self):
         spec = importlib.util.spec_from_file_location("apk", ROOT / "scripts/check-release-apk.py")
         apk = importlib.util.module_from_spec(spec)

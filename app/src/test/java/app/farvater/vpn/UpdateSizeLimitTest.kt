@@ -127,8 +127,8 @@ class UpdateSizeLimitTest {
         assertTrue(bodies.single().closed)
     }
 
-    private fun info(hash: String = "wrong", size: Long = 0) = UpdateInfo(
-        10031, "1.0.31", assets = mapOf("universal" to UpdateAsset("https://updates.example.test/app.apk", hash, size)),
+    private fun info(hash: String = "0".repeat(64), size: Long = 0) = UpdateInfo(
+        10031, "1.0.31", applicationId = app.packageName, assets = mapOf("universal" to UpdateAsset("https://updates.example.test/app.apk", hash, size)),
     )
 
     private fun assertSizeError(result: Result<*>) {

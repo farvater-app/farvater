@@ -655,12 +655,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             toast(messageText(R.string.subscription_url_blocked))
             return
         }
-        if (prefs.userSources.any { it.url == clean }) {
-            toast(messageText(R.string.subscription_exists))
-            return
-        }
         val source = UserSource(id = "user-" + shortHash(clean), url = clean, title = hostOf(clean))
-        if (!prefs.saveUserSources(prefs.userSources + source)) return toast(messageText(R.string.profile_storage_unavailable))
+        synchronized(selectionLock) {
+            val existing = prefs.userSources
+            if (existing.any { it.url == clean || it.id == source.id }) {
+                toast(messageText(R.string.subscription_exists))
+                return
+            }
+            if (!prefs.saveUserSources(existing + source)) return toast(messageText(R.string.profile_storage_unavailable))
+        }
         rebuild()
         viewModelScope.launch(Dispatchers.IO) { refreshOne(source.id, listOf(clean), VpnBus.state.value is VpnState.Connected) }
     }

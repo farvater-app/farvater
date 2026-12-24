@@ -45,7 +45,7 @@ class UpdateDownloadTest {
     private lateinit var target: File
     private val bytes = ByteArray(100_000) { (it % 127).toByte() }
     private val calls = mutableListOf<String>()
-    private val info get() = UpdateInfo(10031, "1.0.31", assets = mapOf("universal" to
+    private val info get() = UpdateInfo(10031, "1.0.31", applicationId = app.packageName, assets = mapOf("universal" to
         UpdateAsset("https://updates.example.test/app.apk", hash(bytes), bytes.size.toLong())))
 
     @Before
@@ -113,6 +113,19 @@ class UpdateDownloadTest {
     fun withoutVpnOnlyDirectIsUsed() = runBlocking {
         assertTrue(repository().download(info, false) {}.isSuccess)
         assertEquals(listOf("direct"), calls)
+    }
+
+    @Test
+    fun invalidUpdateMetadataIsRejectedBeforeDownload() = runBlocking {
+        val asset = info.assets.getValue("universal")
+        for (invalid in listOf(info.copy(applicationId = "example.other"),
+            info.copy(versionCode = BuildConfig.VERSION_CODE),
+            info.copy(assets = mapOf("universal" to asset.copy(sha256 = "invalid"))),
+            info.copy(assets = mapOf("universal" to asset.copy(size = -1))))) {
+            assertTrue(repository().download(invalid, true) {}.isFailure)
+            assertTrue(calls.isEmpty())
+            assertFalse(target.exists())
+        }
     }
 
     @Test

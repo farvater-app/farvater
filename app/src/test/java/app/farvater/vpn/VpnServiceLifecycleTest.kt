@@ -430,7 +430,7 @@ class VpnServiceLifecycleTest {
         try {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             assertEquals(android.service.quicksettings.Tile.STATE_ACTIVE, tile.qsTile.state)
-            if (android.os.Build.VERSION.SDK_INT >= 29) assertEquals("Home", tile.qsTile.subtitle)
+            if (android.os.Build.VERSION.SDK_INT >= 29) assertEquals(tile.getString(R.string.state_connected), tile.qsTile.subtitle)
             command(TunnelCoordinator.ACTION_STOP, 1)
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             assertEquals(android.service.quicksettings.Tile.STATE_INACTIVE, tile.qsTile.state)

@@ -49,4 +49,15 @@ class ProfileQrTest {
         assertNull(ProfileQr.encode("x".repeat(5000)))
         assertNull(ProfileQr.read(resolver, Uri.parse("file:///unused")))
     }
+
+    @Test fun wrappedImportsRequireAnUnambiguousDestination() {
+        val url = Uri.encode("https://subscription.example.test/feed")
+        assertEquals("https://subscription.example.test/feed", ProfileQr.payload("farvater://import?url=$url"))
+        assertNull(ProfileQr.payload("farvater://import?url=$url&url=$url"))
+        assertNull(ProfileQr.payload("farvater://import?url=$url&extra=1"))
+        assertNull(ProfileQr.payload("farvater://import/path?url=$url"))
+        assertNull(ProfileQr.payload("farvater://import?url=$url#fragment"))
+        assertNull(ProfileQr.payload("farvater://import?%75rl=$url"))
+        assertNull(ProfileQr.payload("farvater://import?url=$url&"))
+    }
 }

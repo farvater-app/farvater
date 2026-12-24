@@ -932,14 +932,26 @@ class TunnelCoordinator : android.app.Service() {
         val stop = PendingIntent.getService(
             this, 1, Intent(this, ZefyVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
+        val icon = App.prefs.loadedSettings?.notificationIcon ?: R.drawable.ic_notification_arrow
+        val publicNotification = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(icon)
+            .setContentTitle(localizedString(R.string.app_name))
+            .setOngoing(true)
+            .setContentIntent(open)
+            .build()
+        val disconnect = Notification.Action.Builder(null as Icon?, localizedString(R.string.notification_disconnect), stop)
+            .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAuthenticationRequired(true) }
+            .build()
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(App.prefs.loadedSettings?.notificationIcon ?: R.drawable.ic_notification_arrow)
+            .setSmallIcon(icon)
             .setContentTitle(title)
             .setContentText(text)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicNotification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null as Icon?, localizedString(R.string.notification_disconnect), stop).build())
+            .addAction(disconnect)
             .apply {
                 if (sub != null) setSubText(sub)
                 if (details != null) setStyle(Notification.BigTextStyle().bigText(details))

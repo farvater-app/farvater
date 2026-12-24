@@ -45,7 +45,7 @@ class QsTileService : TileService() {
             tile.subtitle = when {
                 requested?.active == true -> localizedString(app.farvater.vpn.R.string.settings_connection)
                 requested?.active == false -> localizedString(app.farvater.vpn.R.string.vpn_state_off)
-                state is VpnState.Connected -> App.prefs.settings.nodeLabel(state.node)
+                state is VpnState.Connected -> localizedString(app.farvater.vpn.R.string.state_connected)
                 state is VpnState.Connecting -> localizedString(app.farvater.vpn.R.string.settings_connection)
                 else -> localizedString(app.farvater.vpn.R.string.vpn_state_off)
             }
@@ -54,7 +54,20 @@ class QsTileService : TileService() {
     }
 
     override fun onClick() {
-        if (isActive(VpnBus.state.value)) {
+        val current = isActive(VpnBus.state.value)
+        if (isSecure && isLocked) {
+            unlockAndRun { toggle(current) }
+            return
+        }
+        toggle(current)
+    }
+
+    private fun toggle(wasActive: Boolean) {
+        if (isActive(VpnBus.state.value) != wasActive) {
+            render(VpnBus.state.value)
+            return
+        }
+        if (wasActive) {
             TunnelCoordinator.stop(this)
         } else {
             val node = App.prefs.lastNode

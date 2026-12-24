@@ -1,9 +1,22 @@
 package app.farvater.vpn.net
 
+import android.net.Uri
 import app.farvater.vpn.core.parser.SubscriptionLimitException
 
 object ImportLink {
     private val schemes = setOf("http", "https", "vless", "vmess", "trojan", "ss", "hysteria2", "hy2")
+    private val wrapperSchemes = setOf("zefy", "farvater")
+
+    fun isWrapper(uri: Uri): Boolean = uri.scheme in wrapperSchemes
+
+    fun unwrap(uri: Uri): String? = runCatching {
+        if (!isWrapper(uri) || !uri.isHierarchical || uri.encodedAuthority != "import" ||
+            uri.encodedPath.orEmpty() !in setOf("", "/") || uri.encodedFragment != null ||
+            uri.toString().length > SafeHttp.MAX_URL_LENGTH * 12 + 128) return null
+        val query = uri.encodedQuery ?: return null
+        if (!query.startsWith("url=") || '&' in query) return null
+        sanitize(uri.getQueryParameter("url"))
+    }.getOrNull()
 
     fun endpoint(url: String): String? = SafeHttp.parse(url)?.let {
         val host = if (':' in it.host) "[${it.host}]" else it.host

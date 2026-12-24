@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from android_elf import verify_elf
+from android_elf import verify_hardening
 
 
 def dex_classes(dump: bytes):
@@ -29,7 +29,16 @@ def check(apk, build_tools):
                 name = f"lib/{abi}/{library}"
                 if names.count(name) != 1:
                     raise ValueError(f"Missing or duplicate native library: {abi}/{library}")
-                verify_elf(archive.read(name), abi)
+        for name in names:
+            if not name.startswith("lib/") or not name.endswith(".so"):
+                continue
+            parts = name.split("/")
+            if len(parts) != 3 or parts[1] not in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86") or names.count(name) != 1:
+                raise ValueError(f"Unexpected native library: {name}")
+            try:
+                verify_hardening(archive.read(name), parts[1])
+            except ValueError as error:
+                raise ValueError(f"{name}: {error}") from error
         dex_files = [name for name in names if re.fullmatch(r"classes\d*\.dex", name)]
         if not dex_files:
             raise ValueError("APK has no DEX files")
@@ -43,9 +52,10 @@ def check(apk, build_tools):
                              if re.fullmatch(r"classes\d*\.dex", name)}
                 if split_dex != dex_hashes:
                     raise ValueError(f"Different R8 bytecode in {split.name}")
-                libraries = {name for name in variant.namelist() if name.startswith("lib/") and name.endswith(".so")}
+                split_names = variant.namelist()
+                libraries = {name for name in split_names if name.startswith("lib/") and name.endswith(".so")}
                 expected = {name for name in names if name.startswith(f"lib/{abi}/") and name.endswith(".so")}
-                if libraries != expected:
+                if libraries != expected or any(split_names.count(name) != 1 for name in libraries):
                     raise ValueError(f"Wrong native libraries in {split.name}")
                 for name in expected:
                     if variant.read(name) != archive.read(name):

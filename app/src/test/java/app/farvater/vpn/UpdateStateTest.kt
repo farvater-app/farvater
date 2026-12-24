@@ -78,7 +78,7 @@ class UpdateStateTest {
             .get(vm) as MutableStateFlow<UiState>
         state = flow
         state.value = state.value.copy(
-            update = UpdateInfo(version, "audit-existing", assets = mapOf("universal" to asset)),
+            update = UpdateInfo(version, "audit-existing", applicationId = app.packageName, assets = mapOf("universal" to asset)),
             updateStage = UpdateStage.Idle,
             showUpdate = true,
         )

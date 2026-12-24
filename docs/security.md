@@ -11,7 +11,7 @@ The secure-node filter, enabled by default for public sources, screens for known
 | Operation | Who can receive a connection |
 | --- | --- |
 | VPN session | The node operator sees your connecting IP and can observe destinations and timing. End-to-end encryption such as HTTPS protects application contents in transit to the destination. |
-| Subscription refresh | The provider receives a request through the selected node when the VPN is active, or directly otherwise. Personal subscriptions can also receive HWID headers. |
+| Subscription refresh | The provider receives a request through the selected node when the VPN is active, or directly otherwise. An enabled personal HTTPS subscription can also receive HWID headers. |
 | Network-mode detection | Probe hosts receive direct requests and can see the device's ordinary external IP. Gals also checks the network before searching. |
 | Node or service test | Candidate nodes and test destinations receive the test traffic. A success measures reachability at that time. |
 | Version check | Update hosts can receive a direct request if the check through the node fails. |
@@ -19,9 +19,11 @@ The secure-node filter, enabled by default for public sources, screens for known
 
 ## Local data and exports
 
-Settings and saved connection data use encryption backed by Android Keystore. Test results and traffic totals use app-private storage. Android automatic backup is disabled. A manually exported backup is a plaintext file: protect it like the provider credentials it contains.
+Settings and saved connection data use encryption backed by Android Keystore. Test results and traffic totals use app-private storage. The manifest disables Android automatic backup, and the backup rules exclude app data from cloud backup and device transfer. A manually exported backup is a plaintext file: protect it like the provider credentials it contains.
 
-Personal subscription requests can send an installation-specific random ID, phone model, and Android version. The ID is independent of the IMEI. Disabling HWID sharing stops future transmission of these headers. It cannot revoke information the provider has received.
+Personal subscription requests can send an installation-specific random ID, phone model, and Android version only over HTTPS to the original origin. The ID is independent of the IMEI. Disabling HWID sharing stops future transmission of these headers. It cannot revoke information the provider has received.
+
+Quick Settings displays connection status rather than the selected node name. On a securely locked device, changing the VPN state from the tile requires unlocking. The VPN notification provides a separate version without node details for the lock screen; Android 12 and later can also require authentication for the disconnect action.
 
 ## Updates and the tunnel
 

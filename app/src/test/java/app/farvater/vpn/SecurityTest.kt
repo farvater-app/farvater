@@ -3,6 +3,11 @@ package app.farvater.vpn
 import app.farvater.vpn.net.ImportLink
 import app.farvater.vpn.net.SafeHttp
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,6 +17,33 @@ import org.junit.Test
 import java.io.IOException
 
 class SecurityTest {
+    @Test
+    fun privateHeadersAreLimitedToTheOriginalHttpsOrigin() {
+        val requests = mutableListOf<Request>()
+        val client = OkHttpClient.Builder().followRedirects(false).addInterceptor { chain ->
+            val request = chain.request()
+            requests += request
+            val destination = when (request.url.encodedPath) {
+                "/start" -> "/next"
+                "/next" -> "https://mirror.example.test/result"
+                else -> null
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
+                .code(if (destination == null) 200 else 302).message("Fixture")
+                .apply { if (destination != null) header("Location", destination) }
+                .body("".toResponseBody()).build()
+        }.build()
+        for (scheme in listOf("https", "http")) {
+            requests.clear()
+            SafeHttp.execute(client, "$scheme://provider.example.test/start".toHttpUrl(),
+                mapOf("User-Agent" to "Fixture"), mapOf("X-Device-Id" to "fixture-private")).close()
+            assertEquals(3, requests.size)
+            assertTrue(requests.all { it.header("User-Agent") == "Fixture" })
+            assertEquals(if (scheme == "https") listOf("fixture-private", "fixture-private", null) else listOf(null, null, null),
+                requests.map { it.header("X-Device-Id") })
+        }
+    }
+
     @Test
     fun localHostsAreRejected() {
         listOf("localhost", "LOCALHOST.", "api.localhost", "127.0.0.1", "127.1.2.3", "0.0.0.0", "::1", "[::1]", "::", "169.254.169.254", "fe80::1", "224.0.0.1")
