@@ -1,5 +1,6 @@
 package app.farvater.vpn.data
 
+import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.net.SafeHttp
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl
@@ -77,6 +78,17 @@ object ServiceChecks {
 
     fun due(check: ServiceCheck?, now: Long = System.currentTimeMillis()): Boolean =
         check == null || now - check.at !in 0 until (if (check.reason == ServiceReason.BUSY) 60_000L else RETRY_MS)
+
+    internal fun plan(
+        nodes: List<ProxyNode>,
+        targets: List<ServiceTarget>,
+        history: Map<String, ServiceCheck>,
+        mode: String,
+        now: Long = System.currentTimeMillis(),
+    ): List<Pair<ProxyNode, List<ServiceTarget>>> = nodes.asSequence().mapNotNull { node ->
+        val pending = targets.filter { due(history[key(mode, node.id, it)], now) }
+        if (pending.isEmpty()) null else node to pending
+    }.take(MAX_NODES).toList()
 
     fun prune(history: Map<String, ServiceCheck>, now: Long = System.currentTimeMillis()): Map<String, ServiceCheck> =
         history.filterValues { fresh(it, now) }.entries.sortedBy { it.value.at }.takeLast(3000).associate { it.key to it.value }

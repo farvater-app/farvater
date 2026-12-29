@@ -19,9 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      ZEFY_TEST_NATIVE: "1"
+      FARVATER_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -58,8 +60,6 @@ jobs:
         run: python3 scripts/check-natives.py
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: "9.8.2"
 
       - name: Проверки сборочных контрактов
         run: python3 scripts/test-build-contracts.py
@@ -69,12 +69,12 @@ jobs:
 
       - name: Тесты и debug-сборка
         env:
-          ZEFY_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
-          ZEFY_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
-        run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          FARVATER_XRAY_BINARY: ${{ runner.temp }}/xray-test/xray
+          FARVATER_XRAY_CONFIG_DIR: ${{ runner.temp }}/xray-configs
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       - name: Отчёт UI-тестов
-        if: always()
+        if: failure() || !github.event.repository.private
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: farvater-test-reports
@@ -82,6 +82,21 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Проверочные снимки Rawline
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        run: ./gradlew :app:recordRoborazziDebug --tests 'app.farvater.vpn.ui.ScreenshotTest.contourSimplifiedHeader' --tests 'app.farvater.vpn.ui.ScreenshotTest.contourSystemVpnIdle'
+
+      - name: Снимки проверочной сборки
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: farvater-review-screenshots
+          path: |
+            app/build/outputs/roborazzi/rawline_header.png
+            app/build/outputs/roborazzi/rawline_vpn_idle_dark.png
+          if-no-files-found: error
           retention-days: 7
 
       - name: Состав APK
@@ -110,9 +125,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
-      ZEFY_TEST_NATIVE: "1"
+      FARVATER_TEST_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
@@ -149,14 +166,21 @@ jobs:
         run: python3 scripts/check-natives.py
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: "9.8.2"
 
       - name: Release без подписи
-        run: gradle --max-workers=2 :app:assembleRelease
+        run: ./gradlew --max-workers=2 :app:assembleRelease
 
       - name: Конструкторы и рефлексия пережили R8
         run: |
           apk=$(ls app/build/outputs/apk/release/*universal*.apk)
           build_tools=$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           python3 scripts/check-release-apk.py "$apk" "$build_tools"
+
+      - name: Артефакты проверочной сборки без подписи
+        if: github.ref_name == 'ci/farvater-review-20261224'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: farvater-review-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7

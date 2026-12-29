@@ -5,7 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.farvater.vpn.data.AppSettings
 import app.farvater.vpn.ui.screens.SourcesScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,11 +17,22 @@ import org.robolectric.annotation.Config
 class CatalogUiTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun refreshErrorIsVisibleEvenOutsideTheCurrentMode() {
+        val source = SourceUi("public", "Example", "Author", "", "https://example.test/", description = "",
+            community = true, enabled = true, nodeCount = 0, updatedAt = 0, error = "HTTP 429",
+            loading = false, inMode = false)
+        rule.setContent { FarvaterTheme(dynamicColor = false) {
+            SourcesScreen(UiState(settings = AppSettings(communityEnabled = true), sources = listOf(source)), {}, { _, _ -> }, {}, {}, {}, {})
+        } }
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("HTTP 429", substring = true))
+        rule.onNodeWithText("HTTP 429", substring = true).assertIsDisplayed()
+    }
+
     @Test fun failedCatalogueOffersOwnSubscription() {
         val source = SourceUi("public", "Example", "Author", "", "https://example.test/", description = "",
             community = true, enabled = true, nodeCount = 0, updatedAt = 0,
             error = "Unavailable", loading = false, networkUnavailable = true)
-        rule.setContent { ZefyTheme(dynamicColor = false) {
+        rule.setContent { FarvaterTheme(dynamicColor = false) {
             SourcesScreen(UiState(settings = AppSettings(communityEnabled = true), sources = listOf(source)), {}, { _, _ -> }, {}, {}, {}, {})
         } }
         rule.onNodeWithText("Каталог рассчитан на Россию").performClick()
@@ -31,7 +42,7 @@ class CatalogUiTest {
     @Test
     @Config(qualifiers = "en-w393dp-h852dp")
     fun englishExplainsCatalogueEvenBeforeFirstDownload() {
-        rule.setContent { ZefyTheme(dynamicColor = false) { SourcesScreen(UiState(), {}, { _, _ -> }, {}, {}, {}, {}) } }
+        rule.setContent { FarvaterTheme(dynamicColor = false) { SourcesScreen(UiState(), {}, { _, _ -> }, {}, {}, {}, {}) } }
         rule.onNodeWithText("This catalogue is intended for Russia").assertExists()
     }
 }

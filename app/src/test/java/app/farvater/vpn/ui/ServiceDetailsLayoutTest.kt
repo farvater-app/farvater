@@ -29,7 +29,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.farvater.vpn.data.*
 import app.farvater.vpn.ui.components.ServiceCheckDetails
 import app.farvater.vpn.ui.ios.IosSection
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertFalse
@@ -53,7 +53,7 @@ class ServiceDetailsLayoutTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
-                ZefyTheme {
+                FarvaterTheme {
                     val verdict = if (success.value) ServiceVerdict.RESPONDED else ServiceVerdict.UNKNOWN
                     val checks = targets.associate { ServiceChecks.key("ANY", "node", it) to ServiceCheck(verdict, ServiceReason.NETWORK, now) }
                     app.farvater.vpn.ui.components.ServiceBadges("node", "ANY", targets, checks, now)
@@ -97,7 +97,7 @@ class ServiceDetailsLayoutTest {
                 LocalLayoutDirection provides if (language.value == "fa") LayoutDirection.Rtl else LayoutDirection.Ltr,
                 LocalDensity provides Density(LocalDensity.current.density, scale.value),
             ) {
-                ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+                FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         IosSection {
                             Column(Modifier.padding(16.dp)) {

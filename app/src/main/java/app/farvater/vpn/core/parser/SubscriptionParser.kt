@@ -15,8 +15,13 @@ data class ParsedSubscription(
 )
 
 object SubscriptionParser {
-    fun parse(body: String, sourceId: String, headers: Map<String, String> = emptyMap()): ParsedSubscription {
-        val budget = SubscriptionBudget(body, headers)
+    fun parse(body: String, sourceId: String, headers: Map<String, String> = emptyMap()): ParsedSubscription =
+        parse(body, sourceId, headers, SubscriptionBudget(body, headers))
+
+    internal fun parseRemote(body: String, sourceId: String, headers: Map<String, String> = emptyMap()): ParsedSubscription =
+        parse(body, sourceId, headers, SubscriptionBudget(body, headers, MAX_REMOTE_NODES, MAX_REMOTE_SCANNED_ENTRIES))
+
+    private fun parse(body: String, sourceId: String, headers: Map<String, String>, budget: SubscriptionBudget): ParsedSubscription {
         var text = body.trim().removePrefix("\uFEFF")
         val skipped = HashMap<String, Int>()
         fun rejected(reason: String) { skipped[reason] = (skipped[reason] ?: 0) + 1 }
@@ -46,9 +51,9 @@ object SubscriptionParser {
 
         json?.forEach(::add)
         if (json == null) text.lineSequence().forEach { rawLine ->
+            if (rawLine.isBlank()) return@forEach
             budget.scanEntry(rawLine.length)
             val line = rawLine.trim()
-            if (line.isEmpty()) return@forEach
             if (line.startsWith("{")) {
                 XrayJsonParser.parseSubscription(line, sourceId, ::rejected, budget)?.forEach(::add)
                 return@forEach
@@ -108,6 +113,8 @@ object SubscriptionParser {
         SubscriptionBudget(text, emptyMap()).checkJson(text, SubscriptionBudget.MAX_BACKUP_JSON_CONTAINER_ENTRIES)
 
     internal const val MAX_NODES = SubscriptionBudget.MAX_NODES
+    internal const val MAX_REMOTE_NODES = SubscriptionBudget.MAX_REMOTE_NODES
+    internal const val MAX_REMOTE_SCANNED_ENTRIES = SubscriptionBudget.MAX_REMOTE_SCANNED_ENTRIES
     internal const val MAX_SCANNED_ENTRIES = SubscriptionBudget.MAX_SCANNED_ENTRIES
     internal const val MAX_LINK_CHARS = SubscriptionBudget.MAX_LINK_CHARS
     internal const val MAX_QUERY_PARAMETERS = SubscriptionBudget.MAX_QUERY_PARAMETERS

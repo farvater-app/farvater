@@ -347,6 +347,39 @@ object XrayJsonParser {
 
     private val RAW_OBJECTS = setOf("settings", "extra", "proxysettings")
 
+    // Xray 26.12 reads credentials directly from settings. Keep the saved subscription unchanged.
+    internal fun forCurrentCore(output: JsonObject): JsonObject {
+        val protocol = output.str("protocol")?.lowercase()
+        val key = when (protocol) {
+            "vless", "vmess" -> "vnext"
+            "trojan", "shadowsocks", "socks", "http" -> "servers"
+            else -> return output
+        }
+        val settings = output.obj("settings") ?: return output
+        if (settings.value(key) == null) return output
+        val flat = if (settings.str("address") != null) {
+            settings.filterKeys { !it.equals(key, true) }
+        } else {
+            val server = settings.array(key).singleOrNull() as? JsonObject ?: return output
+            val users = server.array("users")
+            when {
+                key == "vnext" -> {
+                    val user = users.singleOrNull() as? JsonObject ?: return output
+                    val endpoint = server.filterKeys { it.equals("address", true) || it.equals("port", true) }
+                    endpoint + user.filterKeys { !it.equals("address", true) && !it.equals("port", true) }
+                }
+                protocol == "http" || protocol == "socks" -> {
+                    val user: Map<String, JsonElement> = if (users.isEmpty()) emptyMap()
+                        else users.singleOrNull() as? JsonObject ?: return output
+                    server.filterKeys { !it.equals("users", true) } +
+                        user.filterKeys { it.equals("user", true) || it.equals("pass", true) }
+                }
+                else -> server
+            }
+        }
+        return JsonObject(output.filterKeys { !it.equals("settings", true) } + ("settings" to JsonObject(flat)))
+    }
+
     private fun proxyUsers(settings: JsonObject, server: JsonObject, protocol: Protocol): List<JsonObject> {
         if (protocol == Protocol.VLESS && settings.str("address") != null) return listOf(settings)
         return server.array("users").filterIsInstance<JsonObject>().ifEmpty { listOf(server) }

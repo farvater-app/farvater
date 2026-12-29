@@ -17,7 +17,6 @@ import app.farvater.vpn.core.model.NetModeChoice
 import app.farvater.vpn.core.model.NodeProfile
 import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.core.model.SourceMode
-import app.farvater.vpn.core.model.onePerEndpoint
 import app.farvater.vpn.core.parser.SubscriptionParser
 import app.farvater.vpn.core.parser.SubscriptionLimitException
 import app.farvater.vpn.core.parser.Usage
@@ -37,6 +36,10 @@ import app.farvater.vpn.data.UpdateInfo
 import app.farvater.vpn.data.UserSource
 import app.farvater.vpn.engine.Failover
 import app.farvater.vpn.engine.ProbeNetwork
+import app.farvater.vpn.engine.NetworkContext
+import app.farvater.vpn.engine.NetworkAssessment
+import app.farvater.vpn.engine.RouteState
+import kotlinx.coroutines.flow.collectLatest
 import app.farvater.vpn.engine.AutomaticContext
 import app.farvater.vpn.engine.AutomaticNodes
 import app.farvater.vpn.engine.GalsProbe
@@ -44,6 +47,7 @@ import app.farvater.vpn.engine.PathResult
 import app.farvater.vpn.data.GalsStrategy
 import app.farvater.vpn.data.ServiceVerdict
 import app.farvater.vpn.engine.GalsPlan
+import app.farvater.vpn.engine.BlockSignal
 import app.farvater.vpn.engine.NetModeDetector
 import app.farvater.vpn.engine.NodeTester
 import app.farvater.vpn.engine.NodeCheckCoordinator
@@ -53,6 +57,7 @@ import app.farvater.vpn.engine.VpnExclusivity
 import app.farvater.vpn.engine.Pathfinder
 import app.farvater.vpn.engine.TestMethod
 import app.farvater.vpn.engine.TestResult
+import app.farvater.vpn.net.ImportLink
 import app.farvater.vpn.net.SafeHttp
 import app.farvater.vpn.vpn.TunnelCoordinator
 import app.farvater.vpn.vpn.VpnBus
@@ -125,6 +130,7 @@ data class UiState(
     val netMode: NetMode? = null,
     val detectedMode: NetMode? = null,
     val detecting: Boolean = false,
+    val assessment: NetworkAssessment = NetworkAssessment(),
     val savedNode: ProxyNode? = null,
     val pathfinding: GalsStep? = null,
     val gals: Boolean = false,
@@ -145,7 +151,10 @@ data class UiState(
     val serviceChecking: Boolean = false,
 ) {
     val selectedNode: ProxyNode?
-        get() = nodes.firstOrNull { it.id == selectedId } ?: savedNode?.takeIf { it.id == selectedId }
+        get() {
+            val id = selectedId ?: return null
+            return nodes.firstOrNull { it.id == id } ?: savedNode?.takeIf { it.id == id }
+        }
     fun sourceTitle(id: String, manualTitle: String): String =
         if (id == ProxyNode.MANUAL_SOURCE) manualTitle else sources.firstOrNull { it.id == id }?.title ?: id
 }
@@ -176,6 +185,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val results = cachedResults
     private val displayOnlyResults = MutableStateFlow<Map<String, TestResult>>(emptyMap())
 
+    private fun restoreDisplay(mode: String) {
+        displayOnlyResults.value = NodeHealth.forDisplay(prefs.displayChecks, mode, prefs.settings.probeMethod == ProbeMethod.TCP)
+    }
+
     private fun displayResults(): Map<String, TestResult> {
         val paths = results.value
         val transient = displayOnlyResults.value
@@ -188,33 +201,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
 
     private val _state = MutableStateFlow(
-        cachedState?.copy(
+        cachedState?.let { previous ->
+            previous.copy(
+                settings = prefs.settings,
+                selectedId = prefs.selectedNodeId,
+                savedNode = savedSelection(),
+                progress = null,
+                pathfinding = null,
+                gals = false,
+                sensing = false,
+                refining = false,
+                galsNet = null,
+                preflight = null,
+                deadPrompt = null,
+                checking = emptySet(),
+                collapsedGroups = prefs.collapsedGroups,
+                refreshing = false,
+                message = null,
+                pendingImport = null,
+                backupBusy = false,
+                backupPreview = null,
+                serviceChecking = false,
+                updateStage = UpdateStage.Idle,
+                showUpdate = false,
+                detecting = false,
+                assessment = NetworkContext.route.value.withPreviousForDisplay(previous.assessment),
+            )
+        } ?: UiState(
             settings = prefs.settings,
             selectedId = prefs.selectedNodeId,
             savedNode = savedSelection(),
-            progress = null,
-            pathfinding = null,
-            gals = false,
-            sensing = false,
-            refining = false,
-            galsNet = null,
-            preflight = null,
-            deadPrompt = null,
-            checking = emptySet(),
             collapsedGroups = prefs.collapsedGroups,
-            refreshing = false,
-            message = null,
-            pendingImport = null,
-            backupBusy = false,
-            backupPreview = null,
-            serviceChecking = false,
-            updateStage = UpdateStage.Idle,
-            showUpdate = false,
-        ) ?: UiState(
-            settings = prefs.settings,
-            selectedId = prefs.selectedNodeId,
-            savedNode = savedSelection(),
-            collapsedGroups = prefs.collapsedGroups,
+            assessment = NetworkContext.route.value,
         ),
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -250,12 +268,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         NodeCheckCoordinator.cancelIfModeChanged(modeKey())
         if (results.value.isEmpty() || cachedResultsMode != modeKey()) results.value = NodeHealth.results(prefs.nodeHealth, modeKey())
         cachedResultsMode = modeKey()
-        _state.update { it.copy(results = results.value, dead = deadFor(prefs.nodeHealth, modeKey()), groupedDead = groupedDeadFor(it.nodes)) }
+        restoreDisplay(modeKey())
+        _state.update { it.copy(results = displayResults(), dead = deadFor(prefs.nodeHealth, modeKey()), groupedDead = groupedDeadFor(it.nodes)) }
         viewModelScope.launch(Dispatchers.Default) {
             healthLock.withLock {
                 val history = prefs.nodeHealth
                 val fresh = NodeHealth.prune(history)
                 if (fresh.size != history.size) prefs.nodeHealth = fresh
+                val display = prefs.displayChecks
+                val recent = NodeHealth.prune(display)
+                if (recent.size != display.size) prefs.displayChecks = recent
                 val services = prefs.serviceChecks
                 if (prefs.settings.serviceChecksEnabled) _state.update { it.copy(serviceChecks = services) }
             }
@@ -270,24 +292,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { snapshots.collect { rebuildRequests.trySend(Unit) } }
         viewModelScope.launch { _state.collect { cachedState = it } }
         viewModelScope.launch {
+            NetworkContext.revisions.collect { revision ->
+                if (revision > 0) {
+                    detected = NetMode.entries.find { it.name == prefs.lastNetMode }
+                    results.value = emptyMap()
+                    displayOnlyResults.value = emptyMap()
+                    reloadHealth()
+                    rebuild()
+                }
+            }
+        }
+        viewModelScope.launch {
             var failureSession = -1L
             NodeCheckCoordinator.state.collect { work ->
                 val mode = modeKey()
                 val sameMode = work.mode == mode
                 if (cachedResultsMode != mode) {
-                    displayOnlyResults.value = emptyMap()
+                    restoreDisplay(mode)
                     results.value = NodeHealth.results(prefs.nodeHealth, mode)
                     cachedResultsMode = mode
                 }
                 testing = sameMode && work.progress != null
-                if (sameMode) {
+                if (sameMode && work.results.isNotEmpty()) {
                     results.update { current ->
-                        current + work.results.filter { (id, r) -> r.evaluated && !r.endpointOnly && (current[id]?.at ?: Long.MIN_VALUE) <= r.at }
+                        mergeChecks(current, work.results, transient = false)
                     }
                     displayOnlyResults.update { current ->
-                        current + work.results.filter { (id, r) ->
-                            (r.endpointOnly || !r.evaluated) && (current[id]?.at ?: Long.MIN_VALUE) <= r.at
-                        }
+                        mergeChecks(current, work.results, transient = true)
                     }
                 }
                 val display = displayResults()
@@ -300,7 +331,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     serviceChecks = if (prefs.settings.serviceChecksEnabled) prefs.serviceChecks else emptyMap(),
                     dead = deadFor(prefs.nodeHealth, modeKey()),
                     groupedDead = groupedDeadFor(old.nodes),
-                    nodes = if (prefs.settings.liveSort || !testing) sortNodes(old.nodes, display) else old.nodes,
+                    nodes = if (prefs.settings.liveSort || !testing) NodeQuality.orderForDisplay(old.nodes, display) else old.nodes,
                 ) }
                 if (sameMode && work.failure != null && failureSession != work.session) {
                     failureSession = work.session
@@ -324,7 +355,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 refreshDue()
             }
         }
-        detectNetMode()
+        viewModelScope.launch {
+            NetworkContext.route.collectLatest { route ->
+                detectJob?.cancel()
+                detectJob = null
+                _state.update { it.copy(assessment = route.withPreviousForDisplay(it.assessment), detecting = false) }
+                if (route.route == RouteState.ONLINE) {
+                    delay(750)
+                    detectNetMode(force = true)
+                }
+            }
+        }
         viewModelScope.launch {
             VpnBus.failedChecks.collect { failures ->
                 if (failures == VpnBus.STALL_CHECKS) reportDeadNode()
@@ -342,7 +383,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch {
             VpnBus.netMode.collect { mode ->
-                if (prefs.settings.netMode != NetModeChoice.AUTO || mode == detected) return@collect
+                if (prefs.settings.netMode != NetModeChoice.AUTO) return@collect
+                if (mode == detected) return@collect
                 val before = modeKey()
                 detected = mode
                 lastDetect = System.currentTimeMillis()
@@ -352,7 +394,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var foregroundCheck: Job? = null
+
+    fun onBackground() {
+        foregroundCheck?.cancel()
+        foregroundCheck = null
+    }
+
     fun onForeground() {
+        if (foregroundCheck?.isActive != true) foregroundCheck = viewModelScope.launch {
+            while (true) {
+                delay(DETECT_GAP_MS)
+                val state = _state.value
+                if (!state.sensing && !state.assessment.fresh(System.currentTimeMillis())) detectNetMode()
+            }
+        }
         rebuild()
         detectNetMode()
         if (prefs.settings.autoUpdates && System.currentTimeMillis() - prefs.lastUpdateCheck > UPDATE_CHECK_GAP_MS) {
@@ -431,30 +487,49 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         NetModeChoice.AUTO -> detected
     }
 
+    private fun recordAssessment(route: NetworkAssessment, mode: NetMode?, reason: BlockSignal?) {
+        val now = System.currentTimeMillis()
+        _state.update {
+            if (route != NetworkContext.route.value) it
+            else it.copy(assessment = it.assessment.withMeasurement(route, mode, now, reason))
+        }
+    }
+
     fun detectNetMode(force: Boolean = false): Job? {
-        if (prefs.settings.netMode != NetModeChoice.AUTO) return null
+        val route = NetworkContext.route.value
+        if (prefs.settings.netMode != NetModeChoice.AUTO || route.route != RouteState.ONLINE ||
+            _state.value.gals || _state.value.refining || NodeCheckCoordinator.state.value.active) return null
         detectJob?.takeIf { it.isActive }?.let { return it }
         val now = System.currentTimeMillis()
-        if (!force && now - lastDetect < DETECT_GAP_MS) return null
+        if (!force && now - lastDetect in 0 until DETECT_GAP_MS) return null
         lastDetect = now
         return viewModelScope.launch {
             _state.update { it.copy(detecting = true) }
-            val mode = NetModeDetector.detect()
-            var changed = false
-            if (mode != null) {
+            try {
+                val verdict = NetModeDetector.measure()
+                val mode = verdict?.mode
+                if (route != NetworkContext.route.value || prefs.settings.netMode != NetModeChoice.AUTO ||
+                    NodeCheckCoordinator.state.value.active) return@launch
+                recordAssessment(route, mode, verdict?.signal ?: BlockSignal.UNKNOWN)
                 val before = modeKey()
                 detected = mode
-                prefs.lastNetMode = mode.name
-                changed = modeKey() != before
+                prefs.lastNetMode = mode?.name
+                val changed = modeKey() != before
                 if (changed) reloadHealth()
+                rebuildNow()
+                if (changed) switchForMode(mode)
+            } finally {
+                if (route == NetworkContext.route.value) _state.update { it.copy(detecting = false) }
             }
-            _state.update { it.copy(detecting = false) }
-            rebuildNow()
-            if (changed) switchForMode(mode)
         }.also { detectJob = it }
     }
 
     fun setNetMode(choice: NetModeChoice) {
+        if (choice != prefs.settings.netMode) {
+            detectJob?.cancel()
+            detectJob = null
+            _state.update { it.copy(detecting = false) }
+        }
         val before = modeKey()
         updateSettings { it.copy(netMode = choice) }
         if (modeKey() != before) {
@@ -522,17 +597,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var refreshAllJob: Job? = null
+
     fun refreshAll() {
-        viewModelScope.launch {
+        if (refreshAllJob?.isActive == true) return
+        refreshAllJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             _state.update { it.copy(refreshing = true) }
-            val viaTunnel = VpnBus.state.value is VpnState.Connected
-            fetchTargets().map { (id, urls) -> async(Dispatchers.IO) { refreshOne(id, urls, viaTunnel) } }.awaitAll()
-            _state.update { it.copy(refreshing = false) }
-            val loaded = fetchTargets().count { snapshots.value[it.first]?.error == null }
-            if (loaded == 0 && fetchTargets().isNotEmpty() && !viaTunnel) {
-                toast(messageText(R.string.sources_unreachable))
+            try {
+                val viaTunnel = VpnBus.state.value is VpnState.Connected
+                fetchTargets().map { (id, urls) -> async(Dispatchers.IO) { refreshOne(id, urls, viaTunnel) } }.awaitAll()
+                val targets = fetchTargets()
+                if (targets.isNotEmpty() && targets.all { snapshots.value[it.first]?.error != null }) {
+                    toast(messageText(R.string.sources_unreachable))
+                }
+            } finally {
+                _state.update { it.copy(refreshing = false) }
             }
         }
+        refreshAllJob?.start()
     }
 
     private suspend fun refreshOne(id: String, urls: List<String>, viaTunnel: Boolean, manual: Boolean = false,
@@ -581,7 +663,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshSource(id: String) {
         val urls = BuiltInCatalog.byId(id)?.mirrors ?: prefs.userSources.firstOrNull { it.id == id }?.let { listOf(it.url) } ?: return
         val consent = prefs.settings.communityEnabled
-        viewModelScope.launch { refreshOne(id, urls, VpnBus.state.value is VpnState.Connected, manual = true, communityConsent = consent) }
+        viewModelScope.launch(Dispatchers.IO) { refreshOne(id, urls, VpnBus.state.value is VpnState.Connected, manual = true, communityConsent = consent) }
     }
 
     fun setSourceEnabled(id: String, enabled: Boolean) {
@@ -603,8 +685,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addSubscription(url: String) {
-        val clean = url.trim()
-        if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
+        val clean = ImportLink.subscriptionUrl(url.trim())
+        if (clean == null) {
             toast(messageText(R.string.subscription_url_invalid))
             return
         }
@@ -612,14 +694,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             toast(messageText(R.string.subscription_url_blocked))
             return
         }
-        if (prefs.userSources.any { it.url == clean }) {
-            toast(messageText(R.string.subscription_exists))
-            return
-        }
         val source = UserSource(id = "user-" + shortHash(clean), url = clean, title = hostOf(clean))
-        if (!prefs.saveUserSources(prefs.userSources + source)) return toast(messageText(R.string.profile_storage_unavailable))
+        synchronized(selectionLock) {
+            val existing = prefs.userSources
+            if (existing.any { it.url == clean || it.id == source.id }) {
+                toast(messageText(R.string.subscription_exists))
+                return
+            }
+            if (!prefs.saveUserSources(existing + source)) return toast(messageText(R.string.profile_storage_unavailable))
+        }
         rebuild()
-        viewModelScope.launch { refreshOne(source.id, listOf(clean), VpnBus.state.value is VpnState.Connected) }
+        viewModelScope.launch(Dispatchers.IO) { refreshOne(source.id, listOf(clean), VpnBus.state.value is VpnState.Connected) }
     }
 
     fun removeUserSource(id: String) {
@@ -643,8 +728,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             toast(messageText(R.string.import_too_large))
             return
         }
-        if ('\n' !in trimmed && '\r' !in trimmed && (trimmed.startsWith("https://") || trimmed.startsWith("http://"))) {
-            addSubscription(trimmed)
+        ImportLink.subscriptionUrl(trimmed)?.let {
+            addSubscription(it)
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -839,15 +924,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun testForServices() = checkNodes(_state.value.nodes, fullScope = true, method = ProbeMethod.HTTPS)
 
-    private fun checkNodes(nodes: List<ProxyNode>, fullScope: Boolean, method: ProbeMethod = prefs.settings.probeMethod) {
+    private fun checkNodes(nodes: List<ProxyNode>, fullScope: Boolean, method: ProbeMethod = prefs.settings.probeMethod,
+        shortlist: Int = 0) {
         if (testJob?.isActive == true) return
         if (nodes.isEmpty()) {
             toast(messageText(R.string.nodes_list_empty))
             return
         }
-        val connected = (VpnBus.state.value as? VpnState.Connected)?.node?.takeIf { node -> nodes.any { it.id == node.id } }
-        testJob = NodeCheckCoordinator.testAll(getApplication(), nodes, prefs.settings.copy(probeMethod = method), modeKey(), connected,
-            sameAccount(nodes), !_state.value.gals && pathJob?.isActive != true, fullScope = fullScope)
+        val selected = if (method == ProbeMethod.DEEP) {
+            app.farvater.vpn.engine.NodeQuality.rankMatches(nodes, results.value).take(8)
+        } else nodes
+        val connected = (VpnBus.state.value as? VpnState.Connected)?.node?.takeIf { node -> selected.any { it.id == node.id } }
+        testJob = NodeCheckCoordinator.testAll(getApplication(), selected, prefs.settings.copy(probeMethod = method), modeKey(), connected,
+            sameAccount(selected), method != ProbeMethod.DEEP && !_state.value.gals && pathJob?.isActive != true,
+            fullScope = fullScope && selected.size == nodes.size, shortlist = shortlist)
     }
 
     fun toggleGroup(sourceId: String) {
@@ -869,6 +959,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             toast(when {
                 result.reason == app.farvater.vpn.engine.TestFailure.UNSUPPORTED -> messageText(R.string.probe_unsupported)
                 result.method == TestMethod.TCP && result.alive -> messageText(R.string.latency_tcp, result.delayMs)
+                result.stats?.payloadVerified == false -> messageText(R.string.probe_payload_unknown)
                 !result.evaluated -> messageText(R.string.node_test_incomplete)
                 result.alive -> messageText(R.string.node_test_alive, name, result.delayMs)
                 else -> messageText(R.string.dead_node_title, name)
@@ -898,10 +989,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cancelServiceChecks() = NodeCheckCoordinator.cancelServices()
 
-    fun findWorking() {
-        if (pathJob?.isActive == true || testJob?.isActive == true) return
+    fun findWorking(method: ProbeMethod = ProbeMethod.HTTPS) {
+        if (method != ProbeMethod.HTTPS && method != ProbeMethod.DEEP) return
+        if (method == ProbeMethod.DEEP && !app.farvater.vpn.engine.TunnelMeasurement.standard(prefs.settings.testUrl)) {
+            toast(messageText(R.string.search_custom_hint))
+            return
+        }
+        if (pathJob?.isActive == true || testJob?.isActive == true || NodeCheckCoordinator.state.value.progress != null) return
         cancelServiceChecks()
         val stopEpoch = VpnBus.stopEpoch.get()
+        val revision = automaticRevision
+        val initialNetwork = ProbeNetwork(getApplication<Application>())
         pathJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val me = coroutineContext.job
             _state.update { it.copy(gals = true, sensing = true) }
@@ -911,44 +1009,107 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (pathJob === me) _state.update { it.copy(sensing = false) }
             }
             coroutineContext.ensureActive()
-            if (stopEpoch != VpnBus.stopEpoch.get()) {
-                cancelTest()
+            if (stopEpoch != VpnBus.stopEpoch.get() || revision != automaticRevision || !initialNetwork.current()) {
+                if (pathJob === me) cancelGals()
                 return@launch
             }
             _state.update { it.copy(galsNet = net) }
-            findWorkingNow(stopEpoch)
+            try {
+                val deep = if (method == ProbeMethod.DEEP) {
+                    val verified = deepSearch(stopEpoch)
+                    coroutineContext.ensureActive()
+                    if (verified.isEmpty()) {
+                        toast(messageText(R.string.node_test_incomplete))
+                        return@launch
+                    }
+                    verified
+                } else null
+                if (revision == automaticRevision && initialNetwork.current() && stopEpoch == VpnBus.stopEpoch.get()) {
+                    findWorkingNow(stopEpoch, deep)
+                }
+            } finally {
+                if (pathJob === me) _state.update { it.copy(gals = false, galsNet = null) }
+            }
         }
         pathJob?.start()
     }
 
     private suspend fun senseNetwork(): NetMode? {
         val network = ProbeNetwork(getApplication<Application>())
-        val net = NetModeDetector.detect() ?: return null
-        if (!network.current()) return null
+        val route = NetworkContext.route.value
+        if (prefs.settings.netMode == NetModeChoice.AUTO) {
+            val pending = detectJob?.takeIf { it.isActive }
+            pending?.join()
+            if (route != NetworkContext.route.value) return null
+            val last = _state.value.assessment
+            if (last.reusable(route, System.currentTimeMillis())) return last.mode
+            if (pending != null) return null
+        }
+        if (route.route != RouteState.ONLINE || route != NetworkContext.route.value) return null
+        val verdict = NetModeDetector.measure()
+        if (!network.current() || route != NetworkContext.route.value) return null
+        val net = verdict?.mode
+        recordAssessment(route, net, verdict?.signal ?: BlockSignal.UNKNOWN)
         val choice = prefs.settings.netMode
         if (choice == NetModeChoice.AUTO) {
             val before = modeKey()
             detected = net
-            prefs.lastNetMode = net.name
+            prefs.lastNetMode = net?.name
             if (modeKey() != before) reloadHealth()
             lastDetect = System.currentTimeMillis()
             rebuildNow()
-        } else if (choice.name != net.name) {
+        } else if (net != null && choice.name != net.name) {
             toast(
                 if (net == NetMode.WHITE) messageText(R.string.gals_white_mismatch)
                 else messageText(R.string.gals_black_mismatch)
             )
         }
-        return net
+        return if (choice == NetModeChoice.AUTO) net else effectiveMode(prefs.settings)
     }
 
-    private fun findWorkingNow(stopEpoch: Long = VpnBus.stopEpoch.get()) {
+    private suspend fun searchCandidates(policy: GalsPolicy): List<ProxyNode> {
+        val visible = _state.value.nodes
+        val mode = effectiveMode(prefs.settings)
+        return withContext(Dispatchers.Default) {
+            val allowed = AutomaticNodes.candidates(prefs, repo, mode, policy).associateBy { it.id }
+            visible.filter { allowed[it.id] == it }
+        }
+    }
+
+    private suspend fun deepSearch(stopEpoch: Long): Map<String, TestResult> {
+        val snapshot = NetworkContext(getApplication<Application>())
+        val policy = GalsPolicy.from(prefs.settings)
+        val revision = automaticRevision
+        fun current() = stopEpoch == VpnBus.stopEpoch.get() && revision == automaticRevision && snapshot.current()
+        var candidates = searchCandidates(policy)
+        for (method in listOf(ProbeMethod.HTTPS, ProbeMethod.DEEP)) {
+            if (!current() || candidates.isEmpty() || NodeCheckCoordinator.state.value.active) return emptyMap()
+            val since = System.currentTimeMillis()
+            checkNodes(candidates, fullScope = false, method = method,
+                shortlist = if (method == ProbeMethod.HTTPS) PATH_CANDIDATES else 0)
+            val job = testJob ?: return emptyMap()
+            val session = NodeCheckCoordinator.state.value.session
+            try {
+                job.join()
+            } finally {
+                if (!job.isCompleted) job.cancel()
+            }
+            val work = NodeCheckCoordinator.state.value
+            if (!current() || work.session != session || job.isCancelled || work.failure != null) return emptyMap()
+            candidates = GalsPlan.shortlist(candidates, work.results, since, System.currentTimeMillis(), method == ProbeMethod.DEEP)
+                .filter { snapshot.sameProfile(it.id) && eligibleAutomaticNode(it, policy) }
+            if (method == ProbeMethod.DEEP) return candidates.associate { it.id to work.results.getValue(it.id) }
+        }
+        return emptyMap()
+    }
+
+    private fun findWorkingNow(stopEpoch: Long, deep: Map<String, TestResult>?) {
         val network = ProbeNetwork(getApplication<Application>())
         val policy = GalsPolicy.from(prefs.settings)
         val revision = automaticRevision
         fun eligible(node: ProxyNode) = revision == automaticRevision && eligibleAutomaticNode(node, policy)
         if (!policy.legacy) {
-            findConfigured(policy, revision, stopEpoch, network)
+            findConfigured(policy, revision, stopEpoch, network, deep)
             return
         }
         if (_state.value.nodes.isEmpty()) {
@@ -973,15 +1134,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
             suspend fun attempt(node: ProxyNode): Boolean {
                 if (!network.current() || stopEpoch != VpnBus.stopEpoch.get() || !eligible(node)) return false
+                val saved = prefs.profileFor(node.id)
                 val found = try {
-                    Pathfinder.find(node, prefs.profileFor(node.id), ordinaryBlocking, checkDns = settings.encryptedDns) { t ->
-                        _state.update { it.copy(pathfinding = GalsStep(prefs.settings.nodeLabel(node), t)) }
-                    }
+                    val retry = node.id in deferred
+                    kotlinx.coroutines.withTimeoutOrNull(if (retry) 45_000L else 12_000L) {
+                        Pathfinder.find(node, saved, ordinaryBlocking, checkDns = settings.encryptedDns) { t ->
+                            _state.update { it.copy(pathfinding = GalsStep(prefs.settings.nodeLabel(node), t)) }
+                        }
+                    } ?: PathResult(null, deferred = true)
                 } finally {
                     if (pathJob === me) _state.update { it.copy(pathfinding = null) }
                 }
                 coroutineContext.ensureActive()
                 if (!network.current() || stopEpoch != VpnBus.stopEpoch.get() || !eligible(node)) return false
+                if (prefs.profileFor(node.id) != saved) {
+                    tried += node.id
+                    return false
+                }
                 if (found.deferred) {
                     deferred += node.id
                     return false
@@ -1010,24 +1179,43 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 return true
             }
 
-            val since = System.currentTimeMillis()
+            val since = deep?.values?.minOfOrNull { it.at } ?: System.currentTimeMillis()
             val fails = NodeQuality.failsByNode(prefs.nodeHealth, modeKey())
             try {
-                checkNodes(_state.value.nodes.filter(prefs::allowedForAuto), fullScope = prefs.settings.excludedAutoNodeIds.isEmpty(), method = ProbeMethod.AUTO)
+                val candidates = searchCandidates(policy)
+                if (!network.current() || revision != automaticRevision || stopEpoch != VpnBus.stopEpoch.get()) return@launch
+                if (deep == null && (testJob?.isActive == true || NodeCheckCoordinator.state.value.progress != null)) return@launch
+                if (deep == null && candidates.isNotEmpty()) checkNodes(candidates,
+                    fullScope = candidates.size == _state.value.nodes.size, method = ProbeMethod.AUTO)
+                val scout = if (deep == null && candidates.isNotEmpty()) testJob else null
                 var scanned = 0
-                while (scanned + deferred.size < PATH_CANDIDATES && network.current() && stopEpoch == VpnBus.stopEpoch.get()) {
-                    val running = testJob?.isActive == true
-                    val node = GalsPlan.next(_state.value.nodes.filter(::eligible), results.value,
-                        _state.value.dead, tried + deferred, failedKinds, failedHosts, since, fails, useQuality = true)
+                while (scanned + deferred.size < PATH_CANDIDATES && revision == automaticRevision && network.current() && stopEpoch == VpnBus.stopEpoch.get()) {
+                    val running = scout?.isActive == true
+                    val snapshot = deep ?: results.value
+                    val node = GalsPlan.next(candidates, snapshot,
+                        _state.value.dead, tried + deferred, failedKinds, failedHosts,
+                        System.currentTimeMillis(), fails, useQuality = true, since = since)
                     if (node == null) {
                         if (!running) break
-                        delay(SCOUT_MS)
+                        if (deep == null) {
+                            kotlinx.coroutines.withTimeoutOrNull(SCOUT_MS) {
+                                results.first { it !== snapshot }
+                            }
+                        } else delay(SCOUT_MS)
+                        continue
+                    }
+                    if (!eligible(node)) {
+                        tried += node.id
                         continue
                     }
                     if (attempt(node)) scanned++
                 }
-                testJob?.join()
-                for (node in _state.value.nodes.filter { it.id in deferred && eligible(it) }.take(PATH_CANDIDATES - scanned)) {
+                if (deep == null && (connected != null || deferred.isNotEmpty()) && scanned + deferred.size >= PATH_CANDIDATES) {
+                    scout?.cancel()
+                }
+                scout?.join()
+                for (node in candidates.filter { it.id in deferred && eligible(it) }.take(PATH_CANDIDATES - scanned)) {
+                    if (connected != null) break
                     if (attempt(node)) scanned++
                 }
             } finally {
@@ -1055,8 +1243,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 toast(messageText(R.string.node_test_incomplete))
                 return@launch
             }
-            val target = GalsPlan.fallback(_state.value.nodes.filter(::eligible), results.value,
-                _state.value.dead, tried, partial, since, fails, useQuality = true)
+            val now = System.currentTimeMillis()
+            val fresh = (deep ?: results.value).filterValues { it.at >= since && NodeQuality.isFresh(it, now) }
+            val target = GalsPlan.fallback(_state.value.nodes.filter { it.id in fresh && eligible(it) }, fresh,
+                _state.value.dead, tried, partial, now, fails, useQuality = true)
             if (target == null) {
                 toast(
                     when {
@@ -1082,7 +1272,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var configuredCursor = 0
 
-    private fun findConfigured(policy: GalsPolicy, revision: Long, stopEpoch: Long, network: ProbeNetwork) {
+    private fun findConfigured(policy: GalsPolicy, revision: Long, stopEpoch: Long, network: ProbeNetwork,
+        deep: Map<String, TestResult>?) {
         pathJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val me = coroutineContext.job
             val settings = prefs.settings
@@ -1090,10 +1281,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val group = policy.group
             fun eligible(node: ProxyNode) = stopEpoch == VpnBus.stopEpoch.get() && revision == automaticRevision &&
                 eligibleAutomaticNode(node, policy)
-            val availableNodes = AutomaticNodes.candidates(prefs, repo, mode, policy)
+            val availableNodes = AutomaticNodes.candidates(prefs, repo, mode, policy).filter { node ->
+                deep == null || deep[node.id]?.let { NodeQuality.isFresh(it) } == true
+            }
             val live = (VpnBus.state.value as? VpnState.Connected)?.node?.takeIf { it in availableNodes }
+            val ranking = deep ?: results.value
+            val rankedAt = System.currentTimeMillis()
             val remaining = availableNodes.filter { it != live }
-                .sortedBy { results.value[it.id]?.delayMs?.takeIf { delay -> delay > 0 } ?: Long.MAX_VALUE }
+                .sortedBy { node ->
+                    ranking[node.id]?.takeIf { NodeQuality.isFresh(it, rankedAt) }?.delayMs ?: Long.MAX_VALUE
+                }
             val count = minOf(remaining.size, PATH_CANDIDATES - if (live == null) 0 else 1)
             val candidates = listOfNotNull(live) + if (remaining.isEmpty()) emptyList() else {
                 val start = configuredCursor.mod(remaining.size)
@@ -1114,6 +1311,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 else selectAutomatic(node, mode, stopEpoch, policy, revision, network)
             }
 
+            val steps = linkedMapOf<String, GalsStep>()
+            fun showStep(node: ProxyNode, step: GalsStep?) {
+                if (step == null) steps.remove(node.id) else steps[node.id] = step
+                if (pathJob === me) _state.update { it.copy(pathfinding = steps.values.firstOrNull()) }
+            }
+
             suspend fun attempt(node: ProxyNode) {
                 if (group == null || !network.current() || !eligible(node)) return
                 val saved = prefs.profileFor(node.id)
@@ -1122,12 +1325,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         GalsProbe.live(node, saved, group, settings.testUrl, settings.encryptedDns)
                     } else GalsProbe.find(node, saved, (_state.value.galsNet ?: mode) == NetMode.BLACK,
                         settings.encryptedDns, group, settings.testUrl) { profile ->
-                        if (pathJob === me && eligible(node)) _state.update { it.copy(pathfinding = GalsStep(prefs.settings.nodeLabel(node), profile)) }
+                        if (eligible(node)) showStep(node, GalsStep(prefs.settings.nodeLabel(node), profile))
                     }
                 } finally {
-                    if (pathJob === me) _state.update { it.copy(pathfinding = null) }
+                    showStep(node, null)
                 }
-                coroutineContext.ensureActive()
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val accepted = synchronized(selectionLock) {
                     if (!network.current() || !eligible(node) || prefs.profileFor(node.id) != saved) return@synchronized false
                     if (result.deferred) {
@@ -1151,7 +1354,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
 
             try {
-                candidates.forEach { attempt(it) }
+                val parallel = group?.strategy != GalsStrategy.THROUGHPUT &&
+                    settings.concurrency > 1 && app.farvater.vpn.engine.ProbeClient.measurementParallelism > 1
+                GalsPlan.checkCandidates(candidates, live, parallel, ::attempt)
                 deferred.toList().forEach { attempt(it) }
                 coroutineContext.ensureActive()
                 if (!network.current() || revision != automaticRevision || stopEpoch != VpnBus.stopEpoch.get() ||
@@ -1201,7 +1406,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun bestNode(): ProxyNode? =
-        _state.value.nodes.firstOrNull { prefs.allowedForAuto(it) && results.value[it.id]?.alive == true && it.id !in _state.value.dead }
+        _state.value.nodes.firstOrNull { prefs.allowedForAuto(it) && results.value[it.id]?.confirmed == true && it.id !in _state.value.dead }
 
     private fun modeKey(): String = effectiveMode(prefs.settings)?.name ?: "ANY"
 
@@ -1211,17 +1416,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun groupedDeadFor(nodes: List<ProxyNode>): Set<String> {
         if (!prefs.settings.groupDead) return emptySet()
         val mode = effectiveMode(prefs.settings)
-        val eligible = nodes.filter { node ->
-            val sourceMode = prefs.sourceConfigs[node.sourceId]?.mode ?: BuiltInCatalog.byId(node.sourceId)?.mode ?: SourceMode.ANY
-            prefs.eligibleSource(node) && sourceMode.fits(mode)
-        }.mapTo(HashSet()) { it.id }
+        val key = modeKey()
+        val failed = NodeHealth.groupedDead(prefs.nodeHealth, prefs.fullNodeChecks[key], key)
+        if (failed.isEmpty()) return emptySet()
         val current = when (val vpn = VpnBus.state.value) {
-            is VpnState.Connected -> vpn.node.id
-            is VpnState.Connecting -> vpn.node.id
+            is VpnState.Connected -> vpn.node
+            is VpnState.Connecting -> vpn.node
             else -> null
         }
-        return NodeHealth.groupedDead(prefs.nodeHealth, prefs.fullNodeChecks[modeKey()], modeKey(),
-            eligible, sameAccount(nodes) + setOfNotNull(current))
+        val account = current?.sourceId?.takeIf { id -> prefs.userSources.any { it.id == id } }
+        val configs = prefs.sourceConfigs
+        return eligibleFailures(nodes, failed, current?.id, account) { node ->
+            val sourceMode = configs[node.sourceId]?.mode ?: BuiltInCatalog.byId(node.sourceId)?.mode ?: SourceMode.ANY
+            sourceMode.fits(mode) && prefs.eligibleSource(node)
+        }
     }
 
     private fun sameAccount(nodes: List<ProxyNode>): Set<String> {
@@ -1244,7 +1452,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun recordHealth(checked: Collection<TestResult>, exempt: Set<String> = emptySet()) {
         if (checked.isEmpty()) return
         val mode = modeKey()
-        val batch = checked.toList()
+        val batch = checked.filter { it.control && it.method == TestMethod.REAL }
+        if (batch.isEmpty()) return
         val dead = withContext(NonCancellable + Dispatchers.Default) {
             healthLock.withLock {
                 val history = NodeHealth.record(prefs.nodeHealth, mode, batch, exempt = exempt)
@@ -1261,15 +1470,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun reloadHealth() {
-        displayOnlyResults.value = emptyMap()
         val mode = modeKey()
+        restoreDisplay(mode)
         NodeCheckCoordinator.cancelIfModeChanged(mode)
         val work = NodeCheckCoordinator.state.value
         testing = work.mode == mode && work.progress != null
         if (testing) return
         results.value = NodeHealth.results(prefs.nodeHealth, mode)
         cachedResultsMode = mode
-        _state.update { it.copy(results = results.value, dead = deadFor(prefs.nodeHealth, mode), groupedDead = groupedDeadFor(it.nodes),
+        _state.update { it.copy(results = displayResults(), dead = deadFor(prefs.nodeHealth, mode), groupedDead = groupedDeadFor(it.nodes),
             progress = null, checking = if (work.mode == mode) work.checking else emptySet(), serviceChecking = work.mode == mode && work.services) }
         rebuild()
     }
@@ -1281,21 +1490,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val stopEpoch = VpnBus.stopEpoch.get()
         preflightJob = viewModelScope.launch {
             val me = coroutineContext.job
+            val context = NetworkContext(getApplication<Application>())
             _state.update { it.copy(preflight = node) }
             val r = try {
                 testOne(node)
             } finally {
                 if (preflightJob === me) _state.update { it.copy(preflight = null) }
             }
-            if (!r.evaluated) {
+            if (!context.current(node.id) || !r.evaluated) {
                 toast(messageText(R.string.node_test_incomplete))
                 return@launch
             }
-            results.update { it + (r.nodeId to r) }
+            if (r.control) results.update { it + (r.nodeId to r) }
+            else displayOnlyResults.update { it + (r.nodeId to r) }
             _state.update { it.copy(results = displayResults()) }
             recordHealth(listOf(r))
             coroutineContext.ensureActive()
-            if (stopEpoch != VpnBus.stopEpoch.get()) return@launch
+            if (stopEpoch != VpnBus.stopEpoch.get() || !context.current(node.id)) return@launch
             if (r.alive) connect(node, expectedStopEpoch = stopEpoch) else _state.update { it.copy(deadPrompt = node) }
         }
     }
@@ -1419,11 +1630,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 (expectedRevision != automaticRevision || !eligibleAutomaticNode(node, automaticPolicy)))) return
         val checked = if (automatic) AutomaticContext.capture(network ?: return, node, prefs, repo, effectiveMode(prefs.settings),
             automaticPolicy ?: return) ?: return else null
-        if (VpnExclusivity.activeVpn(getApplication())) {
-            toast(messageText(R.string.vpn_interface_failed))
+        val permission = VpnService.prepare(getApplication())
+        val vpn = VpnBus.state.value
+        val ownSession = permission == null && (vpn is VpnState.Connected || vpn is VpnState.Connecting)
+        if (VpnExclusivity.activeVpn(getApplication(), ownSession)) {
+            toast(messageText(R.string.vpn_already_active))
             return
         }
-        val permission = VpnService.prepare(getApplication())
         if (permission != null) {
             pendingNode = node
             pendingAutomatic = automatic
@@ -1469,7 +1682,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val old = prefs.settings
         val new = transform(old)
         if (!prefs.saveSettings(new)) return toast(messageText(R.string.profile_storage_unavailable))
-        if (old.probeMethod != new.probeMethod) displayOnlyResults.value = emptyMap()
+        if (old.probeMethod != new.probeMethod) restoreDisplay(modeKey())
         if (!GalsPolicy.from(old).sameBehavior(GalsPolicy.from(new))) cancelGals()
         if (old.serviceChecksEnabled != new.serviceChecksEnabled || old.checkedServices != new.checkedServices ||
             old.serviceCustomUrl != new.serviceCustomUrl || old.serviceExpectedCode != new.serviceExpectedCode) cancelServiceChecks()
@@ -1486,6 +1699,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             old.directRuServices != new.directRuServices ||
             old.encryptedDns != new.encryptedDns ||
             old.mtu != new.mtu
+        if (tunnelChanged || old.testUrl != new.testUrl) NetworkContext.invalidate()
         if (tunnelChanged && (vpn is VpnState.Connected || vpn is VpnState.Connecting)) reconnectSoon()
     }
 
@@ -1544,7 +1758,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val configs = prefs.sourceConfigs
         val mode = effectiveMode(settings)
 
-        fun hideInsecure(node: ProxyNode) = settings.safeMode && node.isInsecure && node.sourceId in communityIds
+        fun hideInsecure(node: ProxyNode) = settings.safeMode && node.sourceId in communityIds && node.isInsecure
         fun shown(snap: SourceSnapshot?) = snap?.nodes?.count { !hideInsecure(it) } ?: 0
         fun hiddenNote(snap: SourceSnapshot?): String? {
             snap ?: return null
@@ -1588,19 +1802,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val sources = (community + own).map { it.copy(inMode = it.mode.fits(mode)) }
         val active = sources.filter { it.enabled && it.inMode }.map { it.id }.toSet() + ProxyNode.MANUAL_SOURCE
         val activeSnaps = (sources.map { it.id } + ProxyNode.MANUAL_SOURCE).filter { it in active }.mapNotNull { snaps[it] }
-        val all = activeSnaps.flatMap { it.nodes }.distinctBy { it.id }
-        val secure = all.filterNot(::hideInsecure)
-        val single = secure.onePerEndpoint(prefs.selectedNodeId)
+        val seen = HashSet<String>()
+        val all = buildList {
+            activeSnaps.forEach { snap -> snap.nodes.forEach { if (seen.add(it.id)) add(it) } }
+        }
+        val secure = if (settings.safeMode) all.filterNot(::hideInsecure) else all
+        val selectedId = prefs.selectedNodeId
+        val single = NodeTester.batches(secure, prefs.nodeProfiles).map { group ->
+            group.firstOrNull { it.id == selectedId } ?: group.first()
+        }
         val nodes = if (settings.dropDuplicates) single else secure
         val selected = reconcileSelection(nodes)
         reconcileModeNodes(nodes)
-        val res = displayResults()
-
         _state.update {
+            val res = displayResults()
             it.copy(
                 settings = settings,
                 sources = sources,
-                nodes = if (testing && !settings.liveSort) keepOrder(it.nodes, nodes) else sortNodes(nodes, res),
+                nodes = if (testing && !settings.liveSort) NodeQuality.keepOrder(it.nodes, nodes) else NodeQuality.orderForDisplay(nodes, res),
                 hiddenInsecure = all.size - secure.size,
                 groupedDead = groupedDeadFor(nodes),
                 duplicates = secure.size - single.size,
@@ -1614,32 +1833,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun keepOrder(previous: List<ProxyNode>, nodes: List<ProxyNode>): List<ProxyNode> {
-        val index = HashMap<String, Int>(previous.size * 2)
-        previous.forEachIndexed { i, n -> index[n.id] = i }
-        return nodes.sortedBy { index[it.id] ?: Int.MAX_VALUE }
-    }
-
-    private fun sortNodes(nodes: List<ProxyNode>, res: Map<String, TestResult>): List<ProxyNode> =
-        nodes.sortedWith(
-            compareBy<ProxyNode>(
-                { node ->
-                    val r = res[node.id]
-                    when {
-                        r == null || !r.evaluated -> 2
-                        !r.alive -> 3
-                        r.method == TestMethod.REAL -> 0
-                        else -> 1
-                    }
-                },
-                { res[it.id]?.delayMs ?: Long.MAX_VALUE },
-            ),
-        )
-
     private fun shortHash(s: String) =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).take(5).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
 
-    private fun hostOf(url: String) = app.farvater.vpn.net.ImportLink.endpoint(url) ?: messageText(R.string.subscription_title)
+    private fun hostOf(url: String) = ImportLink.endpoint(url) ?: messageText(R.string.subscription_title)
 
     companion object {
         @Volatile private var cachedResultsMode: String? = null
@@ -1661,5 +1858,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private val rebuildVersion = MutableStateFlow(0L)
         private val cachedResults = MutableStateFlow<Map<String, TestResult>>(emptyMap())
         @Volatile private var cachedState: UiState? = null
+    }
+}
+
+internal fun mergeChecks(
+    current: Map<String, TestResult>,
+    incoming: Map<String, TestResult>,
+    transient: Boolean,
+): Map<String, TestResult> {
+    var updated: MutableMap<String, TestResult>? = null
+    for ((id, result) in incoming) {
+        if ((result.endpointOnly || !result.evaluated || !result.control) != transient) continue
+        val old = current[id]
+        if (old != null && (old.at > result.at || old == result)) continue
+        if (updated == null) updated = current.toMutableMap()
+        updated[id] = result
+    }
+    return updated ?: current
+}
+
+internal inline fun eligibleFailures(
+    nodes: List<ProxyNode>,
+    failed: Set<String>,
+    activeId: String?,
+    activeSubscription: String?,
+    eligible: (ProxyNode) -> Boolean,
+): Set<String> {
+    if (failed.isEmpty()) return emptySet()
+    return nodes.mapNotNullTo(HashSet()) { node ->
+        if (node.id in failed && node.id != activeId && node.sourceId != activeSubscription && eligible(node)) node.id else null
     }
 }

@@ -12,7 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.StatusIsland
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class StatusIslandContrastTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+            FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                 StatusIsland(mode.value, "Test", null, { 0L }, null)
             }
         }

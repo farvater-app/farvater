@@ -55,7 +55,9 @@ class GalsMonitorTest {
         assertNull(selected)
         current = PathResult(null)
         assertEquals(false, tick())
-        assertEquals(listOf(ProbeLane.NORMAL), lanes)
+        assertNull(selected)
+        assertEquals(false, tick())
+        assertEquals(listOf(ProbeLane.NORMAL, ProbeLane.RECOVERY), lanes)
         assertEquals(spare, selected?.node)
         assertEquals(live, App.prefs.lastNode)
         assertNull(App.prefs.profileFor(spare.id))
@@ -68,6 +70,7 @@ class GalsMonitorTest {
         tick()
         App.repo.snapshots.value = App.repo.snapshots.value.mapValues { it.value.copy(nodes = listOf(live)) }
         current = PathResult(null)
+        tick()
         tick()
         assertNull(selected)
         assertEquals(live, App.prefs.lastNode)
@@ -84,9 +87,18 @@ class GalsMonitorTest {
         assertNull(selected)
     }
 
+    @Test fun deferredChecksDoNotStartAReserveSearch() = runBlocking {
+        current = PathResult(null, deferred = true)
+        repeat(5) { assertNull(tick()) }
+        assertTrue(lanes.isEmpty())
+        assertNull(selected)
+    }
+
     @Test fun failedTargetUsesRecoveryLaneAndCannotUseUnverifiedAlternative() = runBlocking {
         current = PathResult(null)
         alternative = PathResult(null)
+        tick()
+        assertTrue(lanes.isEmpty())
         tick()
         assertEquals(listOf(ProbeLane.RECOVERY), lanes)
         assertNull(selected)
@@ -97,6 +109,8 @@ class GalsMonitorTest {
             it.copy(strategy = GalsStrategy.THROUGHPUT)
         })
         alternative = working.copy(delayMs = 90, speedBps = 2000)
+        tick()
+        assertNull(selected)
         tick()
         assertEquals(spare, selected?.node)
     }
@@ -112,6 +126,8 @@ class GalsMonitorTest {
             assertTrue(lanes.isEmpty())
             assertNull(selected)
             current = PathResult(null)
+            assertEquals(false, tick())
+            assertNull(selected)
             assertEquals(false, tick())
             assertEquals(listOf(ProbeLane.RECOVERY), lanes)
             assertEquals(spare, selected?.node)

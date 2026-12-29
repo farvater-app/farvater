@@ -22,7 +22,7 @@ import app.farvater.vpn.engine.TunBridge
 import app.farvater.vpn.engine.XrayEngine
 import java.util.concurrent.Executors
 
-class ZefyVpnService : VpnService() {
+class FarvaterVpnService : VpnService() {
     private val main = Handler(Looper.getMainLooper())
     private class Command(val intent: Intent?, val id: Int) {
         var acknowledged = false
@@ -235,6 +235,6 @@ class ZefyVpnService : VpnService() {
     private companion object {
         val nativeLock = Any()
         var owner: Endpoint? = null
-        val cleanup = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zefy-core-cleanup").apply { isDaemon = true } }
+        val cleanup = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "farvater-core-cleanup").apply { isDaemon = true } }
     }
 }

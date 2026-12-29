@@ -34,8 +34,9 @@ internal data class GalsMetrics(
     val target: ServiceCheck? = null,
     val dns: String? = null,
     val dnsBlocked: Boolean = false,
+    val deferred: Boolean = false,
 ) {
-    val usable: Boolean get() = delayMs > 0 && !dnsBlocked &&
+    val usable: Boolean get() = !deferred && delayMs > 0 && !dnsBlocked &&
         (target == null || target.verdict == ServiceVerdict.RESPONDED)
 }
 
@@ -60,7 +61,7 @@ object GalsProbe {
         } finally { pool.evictAll() }
         if (VpnBus.state.value != session || VpnBus.stopEpoch.get() != epoch) return PathResult(null, deferred = true)
         return PathResult((saved ?: NodeProfile()).takeIf { metrics.usable }, dnsBlocked = metrics.dnsBlocked, speedBps = metrics.speedBps,
-            delayMs = metrics.delayMs, targetCheck = metrics.target)
+            delayMs = metrics.delayMs, targetCheck = metrics.target, deferred = metrics.deferred)
     }
 
     suspend fun find(node: ProxyNode, saved: NodeProfile?, ordinaryBlocking: Boolean, checkDns: Boolean,
@@ -86,7 +87,7 @@ object GalsProbe {
     private suspend fun check(node: ProxyNode, profile: NodeProfile, group: GalsGroup, probeUrl: String,
         dns: List<String>?, lane: ProbeLane): PathResult = withContext(Dispatchers.IO) {
         val port = runCatching { ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort } }
-            .getOrNull() ?: return@withContext PathResult(null)
+            .getOrNull() ?: return@withContext PathResult(null, deferred = true)
         val account = LocalProxyAuth.Account()
         val config = ServiceProbe.configuration(node, profile, port, account = account)
         val probe = try {
@@ -94,16 +95,21 @@ object GalsProbe {
                 recovery = lane == ProbeLane.RECOVERY)
         } catch (_: ProbeDeferredException) {
             return@withContext PathResult(null, deferred = true)
-        } ?: return@withContext PathResult(null)
+        } ?: return@withContext PathResult(null, deferred = true)
         val pool = ConnectionPool()
         try {
             coroutineContext.ensureActive()
             LocalProxyAuth.open(port, account) { ProbeClient.alive(probe) }
             val client = base.newBuilder().connectionPool(pool)
                 .proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", port))).build()
-            val metrics = withTimeoutOrNull(20_000) { measure(client, group, probeUrl, dns) } ?: GalsMetrics()
+            val metrics = withTimeoutOrNull(20_000) {
+                measure(client, group, probeUrl, dns) {
+                    ProbeClient.sampleNative(probe, node.id, port, account, probeUrl, deep = false, bulk = lane != ProbeLane.RECOVERY)
+                }
+            } ?: GalsMetrics(deferred = true)
+            if (!ProbeClient.alive(probe)) return@withContext PathResult(null, deferred = true)
             PathResult(profile.takeIf { metrics.usable }?.copy(dns = metrics.dns), dnsBlocked = metrics.dnsBlocked,
-                speedBps = metrics.speedBps, delayMs = metrics.delayMs, targetCheck = metrics.target)
+                speedBps = metrics.speedBps, delayMs = metrics.delayMs, targetCheck = metrics.target, deferred = metrics.deferred)
         } finally {
             pool.evictAll()
             LocalProxyAuth.close(port, account)
@@ -111,7 +117,8 @@ object GalsProbe {
         }
     }
 
-    internal suspend fun measure(client: OkHttpClient, group: GalsGroup, probeUrl: String, dns: List<String>?): GalsMetrics {
+    internal suspend fun measure(client: OkHttpClient, group: GalsGroup, probeUrl: String, dns: List<String>?,
+        nativeControl: (suspend () -> TestResult)? = null): GalsMetrics {
         if (!GalsGroups.valid(group)) return GalsMetrics()
         val target = when (group.target) {
             null -> null
@@ -126,14 +133,20 @@ object GalsProbe {
         var checked: ServiceCheck? = null
         val latency = if (target == null) {
             if (probeUrl !in ProbeUrls.all) return GalsMetrics()
-            LatencyProbe.measure(bounded, probeUrl).delayMs
+            val control = if (nativeControl != null && TunnelMeasurement.standard(probeUrl)) nativeControl()
+                else TunnelMeasurement.sample("", bounded, probeUrl, bulk = true)
+            if (!control.evaluated || !control.control) return GalsMetrics(deferred = true)
+            control.delayMs
         } else {
             var best = Long.MAX_VALUE
             repeat(2) {
                 val start = System.nanoTime()
                 val response = ServiceProbe.request(bounded, target)
                 checked = response
-                if (response.verdict != ServiceVerdict.RESPONDED) return GalsMetrics(target = response)
+                if (response.verdict != ServiceVerdict.RESPONDED) {
+                    return GalsMetrics(target = response, deferred = response.verdict == ServiceVerdict.UNKNOWN &&
+                        response.reason == app.farvater.vpn.data.ServiceReason.HTTP_ERROR)
+                }
                 best = minOf(best, ((System.nanoTime() - start) / 1_000_000).coerceAtLeast(1))
             }
             best

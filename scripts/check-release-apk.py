@@ -6,12 +6,13 @@ import subprocess
 import tempfile
 import zipfile
 
-from android_elf import verify_elf
+from android_elf import verify_hardening
 
 
-def dex_classes(dump):
+def dex_classes(dump: bytes):
+    text = dump.decode("utf-8", errors="surrogateescape")
     classes = {}
-    for block in re.split(r"(?m)^Class #\d+", dump)[1:]:
+    for block in re.split(r"(?m)^Class #\d+", text)[1:]:
         descriptor = re.search(r"Class descriptor\s*:\s*'([^']+)'", block)
         if descriptor:
             classes[descriptor.group(1)] = re.findall(
@@ -28,7 +29,16 @@ def check(apk, build_tools):
                 name = f"lib/{abi}/{library}"
                 if names.count(name) != 1:
                     raise ValueError(f"Missing or duplicate native library: {abi}/{library}")
-                verify_elf(archive.read(name), abi)
+        for name in names:
+            if not name.startswith("lib/") or not name.endswith(".so"):
+                continue
+            parts = name.split("/")
+            if len(parts) != 3 or parts[1] not in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86") or names.count(name) != 1:
+                raise ValueError(f"Unexpected native library: {name}")
+            try:
+                verify_hardening(archive.read(name), parts[1])
+            except ValueError as error:
+                raise ValueError(f"{name}: {error}") from error
         dex_files = [name for name in names if re.fullmatch(r"classes\d*\.dex", name)]
         if not dex_files:
             raise ValueError("APK has no DEX files")
@@ -42,9 +52,10 @@ def check(apk, build_tools):
                              if re.fullmatch(r"classes\d*\.dex", name)}
                 if split_dex != dex_hashes:
                     raise ValueError(f"Different R8 bytecode in {split.name}")
-                libraries = {name for name in variant.namelist() if name.startswith("lib/") and name.endswith(".so")}
+                split_names = variant.namelist()
+                libraries = {name for name in split_names if name.startswith("lib/") and name.endswith(".so")}
                 expected = {name for name in names if name.startswith(f"lib/{abi}/") and name.endswith(".so")}
-                if libraries != expected:
+                if libraries != expected or any(split_names.count(name) != 1 for name in libraries):
                     raise ValueError(f"Wrong native libraries in {split.name}")
                 for name in expected:
                     if variant.read(name) != archive.read(name):
@@ -52,7 +63,7 @@ def check(apk, build_tools):
         for name in dex_files:
             path = pathlib.Path(temp) / name
             path.write_bytes(archive.read(name))
-            dump = subprocess.check_output([str(build_tools / "dexdump"), str(path)], text=True)
+            dump = subprocess.check_output([str(build_tools / "dexdump"), str(path)])
             classes.update(dex_classes(dump))
     contracts = {
         "androidx/work/impl/WorkDatabase_Impl": [("<init>", "()V")],
@@ -62,7 +73,7 @@ def check(apk, build_tools):
         "hev/sockstun/TProxyService": [("TProxyStartServiceFromConfig", "([BI)Z"),
             ("TProxyStopService", "()Z"), ("TProxyGetStats", "()[J")],
     }
-    for component in ("App", "ZefyActivity", "vpn/ToggleActivity", "vpn/ZefyVpnService",
+    for component in ("App", "FarvaterActivity", "vpn/ToggleActivity", "vpn/FarvaterVpnService",
                       "vpn/TunnelCoordinator", "engine/ProbeProvider", "vpn/AutomationReceiver", "vpn/QsTileService", "vpn/NodeCheckService", "vpn/VpnWidget", "vpn/BootReceiver", "data/ApkProvider"):
         contracts["app/farvater/vpn/" + component] = [("<init>", "()V")]
     for name, methods in contracts.items():

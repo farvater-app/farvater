@@ -14,7 +14,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.farvater.vpn.App
-import app.farvater.vpn.ZefyActivity
+import app.farvater.vpn.FarvaterActivity
 import app.farvater.vpn.R
 import app.farvater.vpn.vpn.VpnBus
 import app.farvater.vpn.vpn.VpnState
@@ -56,7 +56,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         fun notify(context: Context, info: UpdateInfo) {
             val open = PendingIntent.getActivity(
                 context, 3,
-                Intent(context, ZefyActivity::class.java).putExtra(EXTRA_OPEN_UPDATE, true)
+                Intent(context, FarvaterActivity::class.java).putExtra(EXTRA_OPEN_UPDATE, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )

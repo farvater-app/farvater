@@ -46,7 +46,7 @@ object XrayEngine {
             try {
                 val memory = app.getSystemService(ActivityManager::class.java)
                 val lowRam = memory?.isLowRamDevice != false
-                probeBudget = NativeProbeBudget(if (lowRam) 2 else 8)
+                probeBudget = NativeProbeBudget(if (lowRam) 1 else 7)
                 if (!isAvailable) return@thread
                 Class.forName("go.Seq").getMethod("setContext", Context::class.java).invoke(null, app)
                 requireNotNull(libMethod("configureMobileRuntime")).invoke(null, (memory?.memoryClass ?: 96).toLong(), lowRam)
@@ -76,14 +76,14 @@ object XrayEngine {
     }
 
     private val cleanup = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { task ->
-        Thread(task, "zefy-probe-release").apply { isDaemon = true }
+        Thread(task, "farvater-probe-release").apply { isDaemon = true }
     }
 
     internal fun releaseProbe(core: NativeProbeHandle<*>) {
         core.release { retry -> cleanup.schedule(retry, 5, TimeUnit.SECONDS) }
     }
 
-    internal fun startProbe(config: String, lane: ProbeLane): NativeProbeHandle<Any>? {
+    internal fun startProbe(config: String, lane: ProbeLane, onStartup: (Long) -> Unit): NativeProbeHandle<Any>? {
         var lease: NativeProbeBudget.Lease? = null
         var created: Any? = null
         return try {
@@ -91,7 +91,10 @@ object XrayEngine {
             if (!initialized) return null
             val acquired = probeBudget.acquire(lane, 4_000) ?: throw ProbeDeferredException()
             lease = acquired
-            NativeProbeHandle(launch(config) { created = it }, acquired, ::stopController)
+            val start = System.nanoTime()
+            val controller = launch(config) { created = it }
+            onStartup((System.nanoTime() - start) / 1_000_000)
+            NativeProbeHandle(controller, acquired, ::stopController)
         } catch (error: Exception) {
             val partial = created
             val acquired = lease
@@ -113,7 +116,7 @@ object XrayEngine {
             when (method.name) {
                 "hashCode" -> System.identityHashCode(proxy)
                 "equals" -> proxy === args?.getOrNull(0)
-                "toString" -> "ZefyCoreCallback"
+                "toString" -> "FarvaterCoreCallback"
                 else -> when (method.returnType) {
                     java.lang.Long.TYPE -> 0L
                     java.lang.Integer.TYPE -> 0

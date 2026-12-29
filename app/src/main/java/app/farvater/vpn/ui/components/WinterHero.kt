@@ -3,17 +3,20 @@ package app.farvater.vpn.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -22,8 +25,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,90 +62,108 @@ fun WinterHero(mode: ConnectMode, onClick: () -> Unit, modifier: Modifier = Modi
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
-    Box(modifier.size(240.dp, 290.dp).graphicsLayer {
-        scaleX = if (pressed) 0.98f else 1f
-        scaleY = scaleX
+    Box(modifier.widthIn(max = 288.dp).aspectRatio(1f).drawWithContent {
+        if (pressed) scale(0.98f) { this@drawWithContent.drawContent() } else drawContent()
     }.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description }) {
-        Canvas(Modifier.matchParentSize().graphicsLayer()) {
-            scale(size.width / 240f, size.height / 300f, pivot = Offset.Zero) { winterTree(dark, if (focused) focusColor else null) }
-        }
-        Canvas(Modifier.matchParentSize().graphicsLayer()) {
-            scale(size.width / 240f, size.height / 300f, pivot = Offset.Zero) {
-                winterLights(mode, illumination.value, clock.value, still)
+        Image(
+            painter = painterResource(if (dark) R.drawable.winter_harbour_night else R.drawable.winter_harbour_day),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().graphicsLayer()
+        )
+        Canvas(Modifier.matchParentSize()) {
+            scale(size.width / 300f, size.height / 300f, pivot = Offset.Zero) {
+                if (focused) drawCircle(focusColor, 128f, Offset(150f, 133f), style = Stroke(2f))
+                val time = if (still) 0f else clock.value
+                harbourBeacon(mode, time)
+                // The tree in both harbour vectors uses the original 240-unit lamp grid.
+                translate(68.4f, 29f) {
+                    scale(0.68f, 0.68f, pivot = Offset.Zero) {
+                        winterLights(mode, illumination.value, time, still)
+                    }
+                }
             }
         }
     }
 }
 
-private fun DrawScope.winterTree(dark: Boolean, focusColor: Color?) {
-    drawOval(Color(0xFF244E68).copy(alpha = if (dark) 0.3f else 0.12f), Offset(56f, 278f), Size(128f, 12f))
-    drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF5D4434), Color(0xFF977359))), Offset(113f, 248f), Size(15f, 36f), androidx.compose.ui.geometry.CornerRadius(3f))
-    for (tier in 5 downTo 0) {
-        val top = 38f + tier * 32f
-        val width = 28f + tier * 14f
-        val branch = Path().apply {
-            moveTo(120f, top)
-            cubicTo(120f - width * 0.22f, top + 23f, 120f - width * 0.72f, top + 47f, 120f - width, top + 60f)
-            lineTo(120f - width * 0.72f, top + 57f)
-            lineTo(120f - width * 0.82f, top + 67f)
-            quadraticTo(120f, top + 80f, 120f + width * 0.82f, top + 67f)
-            lineTo(120f + width * 0.72f, top + 57f)
-            lineTo(120f + width, top + 60f)
-            cubicTo(120f + width * 0.72f, top + 47f, 120f + width * 0.22f, top + 23f, 120f, top)
-            close()
-        }
-        drawPath(branch, Brush.horizontalGradient(listOf(Color(0xFF194F47), Color(0xFF357B67), Color(0xFF173F3D)), startX = 120f - width, endX = 120f + width))
-        if (focusColor != null) drawPath(branch, focusColor, style = Stroke(2f))
-        val snow = Path().apply {
-            moveTo(120f - width * 0.82f, top + 66f)
-            cubicTo(120f - width * 0.34f, top + 75f, 120f + width * 0.38f, top + 76f, 120f + width * 0.82f, top + 66f)
-        }
-        drawPath(snow, Color(0xFFE6F5F5), style = Stroke(3.5f, cap = StrokeCap.Round))
-        val wire = Path().apply {
-            moveTo(120f - width * 0.75f, top + 52f)
-            quadraticTo(120f, top + 76f, 120f + width * 0.75f, top + 52f)
-        }
-        drawPath(wire, Color(0xFF9DB69A).copy(alpha = 0.65f), style = Stroke(1.1f))
-        for (bauble in 0..2) {
-            val x = 120f + (bauble - 1) * width * 0.55f
-            val y = top + 44f + if (bauble == 1) 14f else 0f
-            val color = if ((tier + bauble) % 2 == 0) Color(0xFFA95751) else Color(0xFFC5AF76)
-            drawLine(Color(0xFFCAD7C7), Offset(x, y - 7f), Offset(x, y), 0.7f)
-            drawCircle(color, 3.6f, Offset(x, y + 2f))
-            drawCircle(Color.White.copy(alpha = 0.5f), 1f, Offset(x - 1f, y + 0.8f))
-        }
-    }
-    drawPath(winterStar(Offset(120f, 33f), 14f), Color(0xFF9C9E7D))
+private val beam = Path().apply {
+    moveTo(0f, -1f)
+    lineTo(96f, -11f)
+    lineTo(96f, 11f)
+    lineTo(0f, 1f)
+    close()
 }
+private val beamLight = Brush.horizontalGradient(listOf(Color(0xFFFFEDAB), Color(0x00FFEDAB)), 0f, 96f)
+private val lantern = Brush.radialGradient(listOf(Color(0xFFFFE590), Color(0x00FFE590)), Offset.Zero, 13f)
+private val ring = Stroke(2.4f, cap = StrokeCap.Round)
+
+private fun DrawScope.harbourBeacon(mode: ConnectMode, time: Float) {
+    if (mode == ConnectMode.Idle) return
+    val moving = mode == ConnectMode.Searching || mode == ConnectMode.Connecting
+    val color = when (mode) {
+        ConnectMode.Connected -> Color(0xFF66FFE1)
+        ConnectMode.Error -> Color(0xFFFF7872)
+        else -> Color(0xFFFFEFBB)
+    }
+    translate(230f, 105f) {
+        if (mode != ConnectMode.Error) {
+            val sweep = when (mode) {
+                ConnectMode.Searching -> 18f * sin(time * 2f)
+                ConnectMode.Connecting -> 6f * sin(time * 3f)
+                else -> 0f
+            }
+            rotate(-146.2f + sweep, pivot = Offset.Zero) {
+                drawPath(beam, beamLight, alpha = 0.76f)
+            }
+            drawCircle(lantern, 13f, Offset.Zero)
+        }
+        drawCircle(color, 2.6f, Offset.Zero)
+    }
+    if (moving) {
+        drawArc(color, time * 150f - 90f, if (mode == ConnectMode.Searching) 95f else 245f,
+            false, Offset(134f, 247f), Size(32f, 32f), style = ring)
+    } else {
+        drawCircle(color, 16f, Offset(150f, 263f), style = ring)
+    }
+}
+
+private val lampColors = listOf(Color(0xFFFFCE70), Color(0xFFFF7B75), Color(0xFF82F7E5))
+private val lampOffsets = List(42) { index ->
+    val tier = 5 - index / 7
+    val lamp = index % 7
+    val width = 28f + tier * 14f
+    Offset(120f + (lamp - 3) * width * 0.25f, 90f + tier * 32f + 12f * sin(lamp * PI.toFloat() / 6f))
+}
+private val lampHalos = lampColors.map { color ->
+    Brush.radialGradient(listOf(color.copy(alpha = 0.54f), color.copy(alpha = 0f)), Offset.Zero, 10f)
+}
+private val summit = winterStar(Offset(120f, 33f), 14f)
+private val flareBrush = Brush.radialGradient(listOf(Color(0x99FFCF63), Color(0x00FFCF63)), Offset(120f, 33f), 32f)
 
 private fun DrawScope.winterLights(mode: ConnectMode, progress: Float, time: Float, still: Boolean) {
-    val busy = mode == ConnectMode.Searching || mode == ConnectMode.Connecting
-    val palette = listOf(Color(0xFFFFD98C), Color(0xFFFF9D88), Color(0xFFA8E5CE))
-    for (tier in 5 downTo 0) {
-        val width = 28f + tier * 14f
-        for (lamp in 0..6) {
-            val index = (5 - tier) * 7 + lamp
-            val power = winterLampPower(mode, progress, time, index, still)
-            val x = 120f - width * 0.75f + lamp * width * 0.25f
-            val y = 38f + tier * 32f + 52f + 12f * sin(lamp * PI.toFloat() / 6f)
-            val point = Offset(x, y)
-            val color = palette[(tier + lamp) % palette.size]
-            if (power > 0f) {
-                drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.42f * power), Color.Transparent), point, 10f), 10f, point)
+    for (index in lampOffsets.indices) {
+        val power = winterLampPower(mode, progress, time, index, still)
+        val point = lampOffsets[index]
+        val shade = (5 - index / 7 + index % 7) % lampColors.size
+        if (power > 0f) {
+            translate(point.x, point.y) {
+                drawCircle(lampHalos[shade], 10f, Offset.Zero, alpha = power)
             }
-            drawCircle(Color(0xFF52796A), 2.2f, point)
-            drawCircle(color.copy(alpha = power), 2.2f, point)
-            if (power > 0.7f) drawCircle(Color(0xFFFFF6DD), 0.8f, point)
         }
+        drawCircle(Color(0xFF52796A), 2.2f, point)
+        if (power > 0f) drawCircle(lampColors[shade], 2.2f, point, alpha = power)
+        if (power > 0.7f) drawCircle(Color(0xFFFFF6DD), 0.8f, point)
     }
     val starPower = winterStarPower(mode, progress, time, still)
     val center = Offset(120f, 33f)
     val starColor = if (mode == ConnectMode.Error) Color(0xFFD96C65) else Color(0xFFFFDF92)
     if (starPower > 0f) {
         val flare = if (progress in 0.83f..0.99f && !still) 1.3f else 1f
-        drawCircle(Brush.radialGradient(listOf(starColor.copy(alpha = starPower * 0.5f), Color.Transparent), center, 32f * flare), 32f * flare, center)
-        drawPath(winterStar(center, 14f), starColor.copy(alpha = starPower))
+        scale(flare, flare, pivot = center) {
+            drawCircle(flareBrush, 32f, center, alpha = starPower)
+        }
+        drawPath(summit, starColor, alpha = starPower)
     }
     if (mode == ConnectMode.Error) drawPath(winterStar(center, 17f), starColor, style = Stroke(1.5f))
 }

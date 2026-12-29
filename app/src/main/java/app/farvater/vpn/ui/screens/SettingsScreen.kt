@@ -98,11 +98,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -288,7 +286,7 @@ fun SettingsScreen(
 
 private const val Divider = 59
 private const val StyleDivider = 100
-private const val ChannelUrl = "https://t.me/zefy_app"
+private const val ChannelUrl = "https://t.me/farvater_app"
 
 @Composable
 private fun SettingsRoot(
@@ -348,6 +346,7 @@ private fun SettingsRoot(
                         UiStyle.WITCH -> stringResource(R.string.style_witch)
                         UiStyle.WINTER -> stringResource(R.string.style_winter)
                         UiStyle.COLOROS -> stringResource(R.string.style_coloros)
+                        UiStyle.CONTOUR -> stringResource(R.string.style_contour)
                         UiStyle.OBSERVATORY -> stringResource(R.string.style_observatory)
                         UiStyle.FLYME -> stringResource(R.string.style_flyme)
                     },
@@ -489,7 +488,7 @@ private fun SettingsRoot(
                     title = stringResource(R.string.telegram_channel),
                     icon = ImageVector.vectorResource(R.drawable.ic_telegram),
                     iconTint = c.blue,
-                    value = app.farvater.vpn.ui.ltrText("@zefy_app"),
+                    value = app.farvater.vpn.ui.ltrText("@farvater_app"),
                     chevron = true,
                     onClick = { runCatching { uri.openUri(ChannelUrl) } },
                 )
@@ -677,7 +676,11 @@ private fun AppearancePage(
             badge = stringResource(R.string.style_exclusive),
             selected = settings.uiStyle == UiStyle.WINTER,
             leading = { StyleMark {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_tree_foreground), null)
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.winter_harbour_night),
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                )
             } },
             onClick = { onChange { it.copy(uiStyle = UiStyle.WINTER) } },
         )
@@ -700,6 +703,16 @@ private fun AppearancePage(
             selected = settings.uiStyle == UiStyle.FLYME,
             leading = { StyleMark { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_style_flyme), null, Modifier.size(36.dp)) } },
             onClick = { onChange { it.copy(uiStyle = UiStyle.FLYME) } },
+        )
+    }
+
+    IosSection {
+        IosChoiceRow(
+            title = stringResource(R.string.style_contour),
+            subtitle = stringResource(R.string.contour_hint),
+            selected = settings.uiStyle == UiStyle.CONTOUR,
+            leading = { StyleMark { IosIcon(Icons.Rounded.Hub, Ios.colors.purple) } },
+            onClick = { onChange { it.copy(uiStyle = UiStyle.CONTOUR) } },
         )
     }
 
@@ -929,7 +942,7 @@ private fun SubscriptionsPage(
     onCopied: () -> Unit,
 ) {
     val c = Ios.colors
-    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     IosSection(
         footer = stringResource(R.string.hwid_hint),
     ) {
@@ -947,7 +960,7 @@ private fun SubscriptionsPage(
             iconTint = c.gray,
             value = if (hwid.length > 12) hwid.take(8) + "…" + hwid.takeLast(4) else hwid,
             onClick = if (hwid.isEmpty()) null else ({
-                clipboard.setText(AnnotatedString(hwid))
+                context.copySensitiveText(hwid)
                 onCopied()
             }),
         )
@@ -1010,9 +1023,14 @@ private fun TestingPage(settings: AppSettings, onChange: ((AppSettings) -> AppSe
         )
     }
     IosSection(header = stringResource(R.string.probe_method), footer = stringResource(R.string.probe_method_hint)) {
-        listOf(ProbeMethod.HTTPS, ProbeMethod.TCP).forEachIndexed { i, method ->
+        listOf(ProbeMethod.HTTPS, ProbeMethod.DEEP, ProbeMethod.TCP).forEachIndexed { i, method ->
             if (i > 0) IosDivider()
-            IosChoiceRow(method.name, selected = settings.probeMethod == method, onClick = { onChange { it.copy(probeMethod = method) } })
+            val label = when (method) {
+                ProbeMethod.DEEP -> R.string.probe_deep
+                ProbeMethod.TCP -> R.string.probe_tcp_only
+                else -> R.string.probe_quick
+            }
+            IosChoiceRow(stringResource(label), selected = settings.probeMethod == method, onClick = { onChange { it.copy(probeMethod = method) } })
         }
     }
     IosSection(
@@ -1184,7 +1202,7 @@ private fun AboutPage() {
             stringResource(R.string.telegram_channel),
             icon = ImageVector.vectorResource(R.drawable.ic_telegram),
             iconTint = c.blue,
-            value = app.farvater.vpn.ui.ltrText("@zefy_app"),
+            value = app.farvater.vpn.ui.ltrText("@farvater_app"),
             chevron = true,
             onClick = { runCatching { uri.openUri(ChannelUrl) } },
         )

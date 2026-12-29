@@ -21,7 +21,7 @@ import app.farvater.vpn.ui.components.ConnectButton
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.OriginConnect
 import app.farvater.vpn.ui.ios.powerSave
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +54,7 @@ class AnimationLifecycleTest {
         rule.setContent {
             view = LocalView.current
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-                ZefyTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
+                FarvaterTheme(style = style.value, darkTheme = dark.value, dynamicColor = false) {
                     key(style.value, dark.value) { Scene(style.value) }
                 }
             }
@@ -104,7 +104,7 @@ class AnimationLifecycleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = style.value, dynamicColor = false) {
+            FarvaterTheme(style = style.value, dynamicColor = false) {
                 key(style.value) { Scene(style.value) }
             }
         }

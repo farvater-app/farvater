@@ -68,15 +68,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.farvater.vpn.core.model.NetMode
 import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.engine.TestResult
 import app.farvater.vpn.ui.LocalBottomInset
@@ -103,7 +101,12 @@ import app.farvater.vpn.ui.ios.IosSegmented
 import app.farvater.vpn.ui.ios.IosSpinner
 import app.farvater.vpn.ui.ios.SectionCorner
 import app.farvater.vpn.ui.normalizeSearch
+import app.farvater.vpn.ui.FlatGroup
+import app.farvater.vpn.ui.DeadGroup
+import app.farvater.vpn.ui.groupNodesForDisplay
+import app.farvater.vpn.engine.NodeQuality
 import app.farvater.vpn.ui.splitFlag
+import app.farvater.vpn.ui.components.rawlinePlate
 import app.farvater.vpn.ui.theme.Ios
 import app.farvater.vpn.ui.theme.IosType
 import app.farvater.vpn.ui.theme.NothingLabel
@@ -128,6 +131,8 @@ fun ServersScreen(
     onRename: (ProxyNode, String) -> Unit = { _, _ -> },
     onTestForServices: () -> Unit = onTestAll,
     onToggleAuto: (ProxyNode) -> Unit = {},
+    vpn: app.farvater.vpn.vpn.VpnState? = null,
+    onRecheck: () -> Unit = {},
 ) {
     val c = Ios.colors
     val winter = Ios.winter
@@ -149,22 +154,28 @@ fun ServersScreen(
     var menuFor by remember { mutableStateOf<ProxyNode?>(null) }
     var editing by remember { mutableStateOf<ProxyNode?>(null) }
     var qr by remember { mutableStateOf<String?>(null) }
-    val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.share_node)
     val list = rememberLazyListState()
     EdgeHaptics(list)
     val collapsed by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 70 } }
 
-    val relevantResults = if (filter == 1 || state.settings.hideDead) state.results else null
+    val needle = remember(query) { normalizeSearch(query) }
+    val searching = needle.isNotEmpty()
+    val searchText = remember(searching, state.nodes, state.settings.nodeNames) {
+        if (searching) state.nodes.associate { node ->
+            node.id to normalizeSearch("${state.settings.nodeLabel(node)}\n${node.protocol.title}\n${node.address}")
+        } else emptyMap()
+    }
+    val rankSearch = searching && (state.progress == null || state.settings.liveSort)
+    val relevantResults = if (rankSearch || filter == 1 || state.settings.hideDead) state.results else null
     val serviceFilterChecks = if (selectedService == null) null else state.serviceChecks
     val serviceFilterTime = if (selectedService == null) 0L else serviceNow
     val favorites = if (favoritesOnly) state.settings.favoriteNodeIds else null
-    val visible = remember(state.nodes, relevantResults, filter, state.settings.hideDead, query, favorites,
-        selectedService, serviceFilterChecks, serviceFilterTime, serviceMode, state.settings.nodeNames) {
-        if (filter == 0 && !state.settings.hideDead && query.isBlank() && favorites == null && selectedService == null)
+    val visible = remember(state.nodes, relevantResults, filter, state.settings.hideDead, needle, favorites,
+        selectedService, serviceFilterChecks, serviceFilterTime, serviceMode, searchText, rankSearch) {
+        if (filter == 0 && !state.settings.hideDead && !searching && favorites == null && selectedService == null)
             return@remember state.nodes
-        val needle = normalizeSearch(query)
         state.nodes.filter { node ->
             val r = relevantResults?.get(node.id)
             val passesDead = !state.settings.hideDead || r == null || !r.evaluated || r.alive
@@ -174,8 +185,7 @@ fun ServersScreen(
                 3 -> node.transport == "xhttp"
                 else -> true
             }
-            val passesQuery = needle.isEmpty() || normalizeSearch(state.settings.nodeLabel(node)).contains(needle) ||
-                normalizeSearch(node.protocol.title).contains(needle) || normalizeSearch(node.address).contains(needle)
+            val passesQuery = !searching || searchText.getValue(node.id).contains(needle)
             val serviceCheck = selectedService?.let { serviceFilterChecks?.get(app.farvater.vpn.data.ServiceChecks.key(serviceMode, node.id, it)) }
             val passesService = selectedService == null || serviceCheck?.let {
                 app.farvater.vpn.data.ServiceChecks.fresh(it, serviceFilterTime) &&
@@ -183,24 +193,16 @@ fun ServersScreen(
             } == true
             passesDead && passesFilter && passesQuery && passesService && (favorites == null || node.id in favorites)
         }.let { matched ->
-            if (needle.isEmpty() || state.results.isEmpty()) matched
-            else matched.sortedByDescending { node ->
-                state.results[node.id]?.let { app.farvater.vpn.engine.NodeQuality.score(it) } ?: Long.MIN_VALUE
-            }
+            if (rankSearch) NodeQuality.rankMatches(matched, state.results) else matched
         }
     }
-    val alive = remember(state.nodes, state.results) { state.nodes.count { state.results[it.id]?.alive == true } }
-    val bestNodeId = remember(visible, state.results) { app.farvater.vpn.engine.NodeQuality.bestId(state.results) }
-    val groups = remember(visible, state.sources, state.groupedDead, state.settings.flatNodes) {
-        if (state.settings.flatNodes) return@remember listOf(FlatGroup to visible)
-        val order = (state.sources.map { it.id } + ProxyNode.MANUAL_SOURCE).withIndex().associate { it.value to it.index }
-        val (dead, rest) = visible.partition { it.id in state.groupedDead }
-        val bySource = rest.groupBy { it.sourceId }.entries
-            .sortedBy { order[it.key] ?: Int.MAX_VALUE }
-            .map { it.key to it.value }
-        if (dead.isEmpty()) bySource else bySource + (DeadGroup to dead)
+    val bestNodeId = if (searching && state.progress == null) visible.firstOrNull()?.id?.takeIf { id ->
+        state.results[id]?.let { NodeQuality.score(it) != Long.MIN_VALUE } == true
+    } else null
+    val sourceOrder = remember(state.sources) { state.sources.map { it.id } }
+    val groups = remember(visible, sourceOrder, state.groupedDead, state.settings.flatNodes) {
+        groupNodesForDisplay(visible, sourceOrder, state.groupedDead, state.settings.flatNodes)
     }
-    val searching = query.isNotBlank()
 
     val backdrop = rememberGlassBackdrop()
     Box(Modifier.fillMaxSize()) {
@@ -210,28 +212,30 @@ fun ServersScreen(
             contentPadding = PaddingValues(bottom = 20.dp + LocalBottomInset.current),
         ) {
             item(key = "title") {
-                val modeNote = when (state.netMode) {
-                    NetMode.WHITE -> stringResource(R.string.mode_whitelist_note)
-                    NetMode.BLACK -> stringResource(R.string.mode_blocklist_note)
-                    null -> ""
-                }
                 IosLargeTitle(
                     stringResource(R.string.tab_nodes),
                     subtitle = (
                         if (state.results.isEmpty()) stringResource(R.string.nodes_untested, state.nodes.size)
-                        else stringResource(R.string.nodes_tested, state.nodes.size, alive)
-                        ) + modeNote + (if (state.hiddenInsecure > 0) stringResource(R.string.hidden_insecure, state.hiddenInsecure) else "") +
+                        else stringResource(R.string.nodes_tested, state.nodes.size, remember(state.nodes, state.results) {
+                            state.nodes.count { state.results[it.id]?.alive == true }
+                        })
+                        ) + (if (state.hiddenInsecure > 0) stringResource(R.string.hidden_insecure, state.hiddenInsecure) else "") +
                         if (state.settings.dropDuplicates && state.duplicates > 0) stringResource(R.string.hidden_duplicates, state.duplicates) else "",
                 ) {
                     if (state.progress != null || state.serviceChecking) {
                         IosCircleButton(Icons.Rounded.Stop, stringResource(R.string.stop_testing), onCancelTest, tint = c.red)
                     } else {
-                        IosCircleButton(Icons.Rounded.Speed, stringResource(R.string.test_all_nodes), onTestAll)
+                        val label = if (state.settings.probeMethod == app.farvater.vpn.data.ProbeMethod.DEEP)
+                        R.string.probe_deep else R.string.test_all_nodes
+                    IosCircleButton(Icons.Rounded.Speed, stringResource(label), onTestAll)
                     }
                 }
             }
             if (winter) item(key = "winter-decoration") {
                 app.farvater.vpn.ui.components.WinterHeaderDecoration(app.farvater.vpn.ui.components.WinterDecoration.Nodes)
+            }
+            item(key = "network") {
+                NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing, vpn, onRecheck)
             }
             item(key = "search") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
@@ -320,7 +324,16 @@ fun ServersScreen(
 
             if (visible.isEmpty()) {
                 item(key = "empty") {
-                    if (favoritesOnly && state.nodes.none { it.id in state.settings.favoriteNodeIds }) {
+                    if (state.nodes.isEmpty() && state.sources.any { it.enabled && it.loading }) {
+                        Row(Modifier.padding(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IosSpinner(size = 16.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(R.string.source_refreshing), style = IosType.body, color = c.label)
+                        }
+                    } else if (state.nodes.isEmpty() && state.sources.any { it.enabled && it.error != null }) {
+                        Text(stringResource(R.string.sources_unreachable), modifier = Modifier.padding(32.dp),
+                            style = IosType.body, color = c.label)
+                    } else if (favoritesOnly && state.nodes.none { it.id in state.settings.favoriteNodeIds }) {
                         Column(Modifier.padding(32.dp)) {
                             Text(stringResource(R.string.favorites_empty), style = IosType.headline, color = c.label)
                             Text(stringResource(R.string.favorites_hint), style = IosType.body, color = c.secondaryLabel)
@@ -357,8 +370,9 @@ fun ServersScreen(
                             else state.sourceTitle(sourceId, stringResource(R.string.interval_manual))
                         val canCheck = !isDead && onTestSource != null && state.progress == null && !state.gals && !state.refining
                         Row(Modifier.fillMaxWidth().animateItem().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (canCheck) Spacer(Modifier.width(48.dp))
-                            GroupHeader(title, nodes.size, nodes.count { state.results[it.id]?.alive == true }, collapsed,
+                            if (canCheck && Ios.material && !Ios.contour) Spacer(Modifier.width(48.dp))
+                            val alive = remember(nodes, state.results) { nodes.count { state.results[it.id]?.alive == true } }
+                            GroupHeader(title, nodes.size, alive, collapsed,
                                 { onToggleGroup(if (isDead) DeadGroupOpen else sourceId) }, Modifier.weight(1f))
                             if (canCheck) {
                                 Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { onTestSource(sourceId) },
@@ -371,9 +385,11 @@ fun ServersScreen(
                     }
                     if (!collapsed) {
                         itemsIndexed(nodes, key = { _, n -> n.id }, contentType = { _, _ -> "node" }) { i, node ->
-                            val corner = app.farvater.vpn.ui.ios.sectionCorner()
+                            val corner = if (Ios.contour) 20.dp else app.farvater.vpn.ui.ios.sectionCorner()
+                            val card = !Ios.material || Ios.contour
+                            val selected = node.id == state.selectedId
                             val shape = when {
-                                nodes.size == 1 -> RoundedCornerShape(corner)
+                                card || nodes.size == 1 -> RoundedCornerShape(corner)
                                 i == 0 -> RoundedCornerShape(topStart = corner, topEnd = corner)
                                 i == nodes.lastIndex -> RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
                                 else -> RoundedCornerShape(0.dp)
@@ -381,16 +397,21 @@ fun ServersScreen(
                             Column(
                                 Modifier
                                     .animateItem()
-                                    .padding(horizontal = 16.dp)
+                                    .padding(horizontal = 16.dp, vertical = if (card) 4.dp else 0.dp)
                                     .clip(shape)
-                                    .background(c.cell)
+                                    .then(when {
+                                        Ios.contour -> Modifier.rawlinePlate(highlight = if (selected) c.tint else null)
+                                        !card -> Modifier.background(c.cell)
+                                        selected -> Modifier.background(c.cell).background(c.tint.copy(alpha = 0.08f)).border(1.dp, c.tint, shape)
+                                        else -> Modifier.background(c.cell).border(1.dp, c.barBorder, shape)
+                                    })
                                     .iosRowPress(onLongClick = { menuFor = node }, onClick = { onSelect(node) }),
                             ) {
                                 NodeRow(
                                     node = node,
                                     name = state.settings.nodeLabel(node),
                                     result = state.results[node.id],
-                                    selected = node.id == state.selectedId,
+                                    selected = selected,
                                     checking = node.id in state.checking,
                                     favorite = node.id in state.settings.favoriteNodeIds,
                                     best = searching && node.id == bestNodeId,
@@ -399,7 +420,7 @@ fun ServersScreen(
                                 if (serviceTargets.isNotEmpty()) app.farvater.vpn.ui.components.ServiceBadges(
                                     node.id, serviceMode, serviceTargets, state.serviceChecks, serviceNow,
                                 )
-                                if (i != nodes.lastIndex) IosDivider(start = 68.dp)
+                                if (!card && i != nodes.lastIndex) IosDivider(start = 68.dp)
                             }
                         }
                     }
@@ -463,7 +484,7 @@ fun ServersScreen(
                     stringResource(R.string.action_copy),
                     onClick = {
                         close {
-                            clipboard.setText(AnnotatedString(node.raw))
+                            context.copySensitiveText(node.raw)
                             onCopied()
                         }
                     },
@@ -495,8 +516,6 @@ fun ServersScreen(
     }
 }
 
-private const val FlatGroup = "all:flat"
-private const val DeadGroup = "dead"
 private const val DeadGroupOpen = "dead:open"
 
 @Composable
@@ -513,20 +532,21 @@ private fun GroupHeader(title: String, count: Int, alive: Int, collapsed: Boolea
             .semantics { stateDescription = groupState }
             .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (Ios.material && !Ios.contour) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.Center,
     ) {
         val material = Ios.material && !Ios.nothing
         Text(
-            if (material) title else title.uppercase(),
+            if (Ios.nothing) title.uppercase() else title,
             style = when {
                 Ios.nothing -> NothingLabel
+                Ios.contour -> MaterialTheme.typography.titleMedium
                 material -> MaterialTheme.typography.titleSmall
-                else -> IosType.footnote
+                else -> IosType.subheadline.copy(fontWeight = FontWeight.SemiBold)
             },
-            color = if (material) c.tint else c.secondaryLabel,
+            color = if (material) c.tint else if (Ios.nothing) c.secondaryLabel else c.label,
             maxLines = 2,
-            textAlign = TextAlign.Center,
+            textAlign = if (Ios.material && !Ios.contour) TextAlign.Center else TextAlign.Start,
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -556,12 +576,23 @@ private fun NodeRow(
     val c = Ios.colors
     val selectedLabel = stringResource(R.string.node_selected)
     val (flag, title) = remember(name) { splitFlag(name) }
-    val subtitle = (securityLabel(node.securityIssue)?.let { "$it · " } ?: "") + nodeSummary(node)
+    val stats = result?.stats
+    val subtitle = when {
+        node.securityIssue != null -> securityLabel(node.securityIssue)
+        stats?.payloadVerified == false -> stringResource(R.string.probe_payload_unknown)
+        stats?.payloadVerified == true && stats.spreadMs != null ->
+            stringResource(R.string.probe_details, stats.successes, stats.attempts, stats.spreadMs)
+        result?.endpointOnly == true && result.alive -> stringResource(R.string.probe_tcp_only)
+        result?.control == false -> stringResource(R.string.probe_custom)
+        else -> nodeSummary(node)
+    }
     IosRow(
         title = if (Ios.observatory) name else title,
+        nodeRow = true,
+        titleLines = if (Ios.contour) 2 else 1,
         subtitle = subtitle,
         subtitleColor = if (node.isInsecure) c.red else null,
-        subtitleLines = 1,
+        subtitleLines = 2,
         leading = { if (Ios.observatory) app.farvater.vpn.ui.OrbitMark(node.id.hashCode(), selected, Modifier.size(42.dp)) else NodeAvatar(flag, node) },
         trailing = {
             Box(
@@ -576,12 +607,13 @@ private fun NodeRow(
                 )
             }
             if (best) {
-                val bestLabel = stringResource(R.string.node_best)
-                Text(bestLabel, style = IosType.caption2, color = c.green,
-                    modifier = Modifier.semantics { contentDescription = bestLabel })
+                Text(stringResource(R.string.node_best), style = IosType.caption2, color = c.green)
                 Spacer(Modifier.width(4.dp))
             }
-            if (checking) IosSpinner(size = 16.dp) else DelayLabel(result)
+            if (checking) {
+                val label = stringResource(R.string.node_checking)
+                Box(Modifier.semantics { contentDescription = label }) { IosSpinner(size = 16.dp) }
+            } else DelayLabel(result)
             AnimatedVisibility(
                 visible = selected,
                 enter = fadeIn() + scaleIn(spring(dampingRatio = 0.5f, stiffness = 600f), initialScale = 0.4f),

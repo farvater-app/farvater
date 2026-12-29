@@ -7,7 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import app.farvater.vpn.App
-import app.farvater.vpn.ZefyActivity
+import app.farvater.vpn.FarvaterActivity
 
 class ToggleActivity : ComponentActivity() {
     override fun attachBaseContext(base: android.content.Context) {
@@ -28,7 +28,7 @@ class ToggleActivity : ComponentActivity() {
                 val node = App.prefs.lastNode
                 val request = VpnService.prepare(this)
                 when {
-                    node == null -> startActivity(Intent(this, ZefyActivity::class.java))
+                    node == null -> startActivity(Intent(this, FarvaterActivity::class.java))
                     request != null -> return consent.launch(request)
                     else -> TunnelCoordinator.start(this, node)
                 }

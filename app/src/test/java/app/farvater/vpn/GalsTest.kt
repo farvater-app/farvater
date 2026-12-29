@@ -8,6 +8,7 @@ import app.farvater.vpn.engine.DohProbe
 import app.farvater.vpn.engine.Failover
 import app.farvater.vpn.core.model.NetMode
 import app.farvater.vpn.engine.GalsPlan
+import app.farvater.vpn.engine.NodeQuality
 import app.farvater.vpn.engine.ModeStep
 import app.farvater.vpn.engine.ModeSwitch
 import app.farvater.vpn.engine.Pathfinder
@@ -33,6 +34,31 @@ class GalsTest {
     )
 
     private fun alive(id: String, delay: Long, at: Long = 1_000, method: TestMethod = TestMethod.REAL) = id to TestResult(id, delay, method, at)
+
+    @Test
+    fun onePassSelectionMatchesStableSortOnLargeSubscription() {
+        val nodes = List(1000) { node(it.toString()) }.shuffled(kotlin.random.Random(42))
+        val times = nodes.associate { alive(it.id, 10L + it.id.toLong() % 173) }
+        var visits = 0
+        val failed = object : Set<String> by emptySet<String>() {
+            override fun contains(element: String): Boolean {
+                visits++
+                return element.startsWith("1")
+            }
+        }
+        val reference = nodes.sortedWith(compareBy(
+            { it.address.lowercase() in failed },
+            { -NodeQuality.score(times.getValue(it.id), 1000) },
+        )).first()
+        val sortedVisits = visits
+        visits = 0
+        val selected = GalsPlan.next(nodes, times, emptySet(), emptySet(), emptySet(), failed,
+            1000, emptyMap(), useQuality = true, since = 1000)
+        assertEquals(reference, selected)
+        assertTrue(visits <= 2 * nodes.size)
+        assertTrue(visits < sortedVisits)
+        println("Candidate host checks: sort=$sortedVisits, minimum=$visits")
+    }
 
     @Test
     fun dohQueryIsDnsWireFormat() {
@@ -201,8 +227,8 @@ class GalsTest {
         val d = node("d").copy(sourceId = "paid")
         val results = mapOf(alive("a", 50), alive("b", 20), alive("c", 90), alive("d", 10, method = TestMethod.TCP))
         val backups = Failover.pick(listOf(a, b, c, d), results, dead = setOf("c"))
-        assertEquals(listOf("b", "a", "d"), backups.map { it.id })
-        assertEquals(listOf("d", "b"), Failover.order(backups, current = a).map { it.id })
+        assertEquals(listOf("b", "a"), backups.map { it.id })
+        assertEquals(listOf("b"), Failover.order(backups, current = a).map { it.id })
     }
 
     @Test

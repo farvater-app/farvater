@@ -1,33 +1,33 @@
 package app.farvater.vpn.engine
 
-import app.farvater.vpn.core.model.Protocol
+import android.os.Process
 import app.farvater.vpn.core.model.NodeProfile
+import app.farvater.vpn.core.model.Protocol
 import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.core.xray.LocalProxyAuth
-import app.farvater.vpn.core.xray.XrayConfigBuilder
-import app.farvater.vpn.net.await
-import app.farvater.vpn.net.orDefault
 import app.farvater.vpn.data.ProbeMethod
-import android.os.Process
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runInterruptible
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.serialization.Serializable
-import okhttp3.ConnectionPool
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.Socket
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import okhttp3.ConnectionPool
+import okhttp3.OkHttpClient
 
 @Serializable
 enum class TestMethod { REAL, TCP }
@@ -41,20 +41,27 @@ data class TestResult(
     val at: Long = System.currentTimeMillis(),
     val reason: TestFailure = TestFailure.UNKNOWN,
     val endpointOnly: Boolean = false,
+    val stats: ProbeStats? = null,
+    val control: Boolean = true,
 ) {
     val alive: Boolean get() = delayMs > 0
+    val confirmed: Boolean get() = alive && evaluated && method == TestMethod.REAL && control && !endpointOnly
     val evaluated: Boolean get() = reason != TestFailure.BUSY && reason != TestFailure.STALE && reason != TestFailure.UNSUPPORTED
 }
 
 object NodeTester {
-    private val workers = Executors.newFixedThreadPool(48) { task ->
+    private const val TCP_CONCURRENCY = 48
+    private val workers = workerPool(60_000L).asCoroutineDispatcher()
+
+    internal fun workerPool(idleMs: Long) = ThreadPoolExecutor(
+        TCP_CONCURRENCY, TCP_CONCURRENCY, idleMs, TimeUnit.MILLISECONDS, LinkedBlockingQueue<Runnable>(),
+    ) { task ->
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             task.run()
-        }, "zefy-test").apply { isDaemon = true }
-    }.asCoroutineDispatcher()
+        }, "farvater-test").apply { isDaemon = true }
+    }.apply { allowCoreThreadTimeOut(true) }
 
-    private const val TCP_CONCURRENCY = 48
     private const val TCP_TIMEOUT_MS = 2500
 
     private const val PER_HOST = 3
@@ -70,40 +77,108 @@ object NodeTester {
         if (method == ProbeMethod.AUTO) testAll(nodes, url, concurrency, profiles)
         else measureNodes(nodes, url, concurrency, profiles, method)
 
+    internal fun batches(nodes: List<ProxyNode>, profiles: Map<String, NodeProfile>): Collection<List<ProxyNode>> =
+        nodes.groupBy { node ->
+            node.copy(id = "", name = "", sourceId = "", raw = if (node.isJson) node.raw else "") to profiles[node.id]
+        }.values
+
+    // TCP measures only the socket. Never share a tunnel result across different profiles.
+    internal fun tcpBatches(nodes: List<ProxyNode>): Collection<List<ProxyNode>> =
+        nodes.groupBy { node ->
+            Triple(node.address, node.port, node.protocol == Protocol.HYSTERIA2 || node.isJson)
+        }.values
+
+    // Visit one batch per host per pass. Otherwise a run of one provider can leave
+    // all workers waiting for its semaphore while other hosts have no work in flight.
+    internal fun interleaveHosts(groups: Collection<List<ProxyNode>>): List<List<ProxyNode>> {
+        val queues = groups.groupByTo(LinkedHashMap()) { it.first().address.lowercase() }
+        if (queues.size <= 1 || queues.size == groups.size) return groups.toList()
+        val activeHosts = ArrayDeque(queues.values.map { it.iterator() })
+        return buildList(groups.size) {
+            while (activeHosts.isNotEmpty()) {
+                val host = activeHosts.removeFirst()
+                add(host.next())
+                if (host.hasNext()) activeHosts.addLast(host)
+            }
+        }
+    }
+
+    private val active = MutableStateFlow(0)
+
+    internal fun budget(setting: Int, capacity: Int): Int = when (setting) {
+        8 -> 2
+        16 -> 4
+        else -> setting
+    }.coerceIn(1, capacity)
+
+    internal fun bulkWorkers(setting: Int, auto: Boolean): Int {
+        val ceiling = if (auto) ProbeCapacity.MAX_PARALLELISM - 1 else ProbeCapacity.MAX_PARALLELISM
+        return if (setting == 16) minOf(6, ceiling) else budget(setting, ceiling)
+    }
+
+    private suspend fun withSlot(block: suspend () -> TestResult): TestResult {
+        while (true) {
+            val used = active.first { it < ProbeClient.measurementParallelism }
+            if (active.compareAndSet(used, used + 1)) break
+        }
+        return try { block() } finally { active.update { it - 1 } }
+    }
+
     private fun measureNodes(nodes: List<ProxyNode>, url: String, concurrency: Int, profiles: Map<String, NodeProfile>,
         method: ProbeMethod): Flow<TestResult> = channelFlow {
-        val real = ProbeClient.isAvailable
-        val tcpGate = Semaphore(TCP_CONCURRENCY)
-        val limit = if (method == ProbeMethod.HTTPS) ProbeClient.measurementParallelism else 32
-        val realGate = Semaphore(concurrency.coerceIn(1, limit))
-        val hostGates = ConcurrentHashMap<String, Semaphore>()
-        val sniGates = ConcurrentHashMap<String, Semaphore>()
-        val cursor = AtomicInteger()
-        repeat(minOf(nodes.size, TCP_CONCURRENCY)) {
+        val queuedAt = System.nanoTime()
+        val tcpOnly = method == ProbeMethod.TCP
+        val batches = withContext(Dispatchers.Default) {
+            val groups = if (tcpOnly) tcpBatches(nodes) else NodeTester.batches(nodes, profiles)
+            // Preserve explicit HTTPS retry priority after an interrupted run.
+            if (method == ProbeMethod.HTTPS) groups.toList() else interleaveHosts(groups)
+        }
+        // Waiting workers are cheap coroutines. withSlot still enforces the current
+        // device budget, including any capacity earned during this same run.
+        val bulk = batches.size > 1 && (method == ProbeMethod.HTTPS || method == ProbeMethod.AUTO) &&
+            TunnelMeasurement.standard(url)
+        val lane = if (bulk) ProbeLane.BULK else ProbeLane.NORMAL
+        val limit = when {
+            tcpOnly -> TCP_CONCURRENCY
+            bulk -> bulkWorkers(concurrency, method == ProbeMethod.AUTO)
+            else -> budget(concurrency, ProbeCapacity.MAX_PARALLELISM)
+        }
+        val queue = withContext(Dispatchers.Default) {
+            GalsQueue(
+                Array(batches.size) { batches[it].first().address.lowercase() },
+                Array(batches.size) { handshakeKey(batches[it].first()) },
+                PER_HOST, PER_SNI,
+            )
+        }
+        val generation = MutableStateFlow(0L)
+        repeat(minOf(batches.size, concurrency.coerceIn(1, limit))) {
             launch(workers) {
                 while (true) {
-                    val node = nodes.getOrNull(cursor.getAndIncrement()) ?: break
-                    val coreOnly = node.protocol == Protocol.HYSTERIA2 || node.isJson
-                    val host = hostGates.getOrPut(node.address.lowercase()) { Semaphore(PER_HOST) }
-                    if (method == ProbeMethod.TCP) {
-                        val result = if (coreOnly) DelayMeasurement(-1, TestFailure.UNSUPPORTED)
-                            else host.withPermit { runInterruptible { tcping(node) } }
-                        send(TestResult(node.id, result.delayMs, TestMethod.TCP, reason = result.reason, endpointOnly = true))
+                    currentCoroutineContext().ensureActive()
+                    val before = generation.value
+                    val index = queue.claim()
+                    if (index == GalsQueue.DONE) break
+                    if (index == GalsQueue.WAIT) {
+                        generation.first { it != before }
                         continue
                     }
-                    if (method == ProbeMethod.HTTPS && !real) {
-                        send(TestResult(node.id, -1, TestMethod.REAL, reason = TestFailure.UNSUPPORTED))
-                        continue
+                    val batch = batches[index]
+                    val node = batch.first()
+                    val result = try {
+                        if (tcpOnly) {
+                            val tcp = if (node.protocol == Protocol.HYSTERIA2 || node.isJson)
+                                DelayMeasurement(-1, TestFailure.UNSUPPORTED)
+                            else runInterruptible { tcping(node) }
+                            TestResult(node.id, tcp.delayMs, TestMethod.TCP, reason = tcp.reason, endpointOnly = true)
+                        } else withSlot {
+                            TunnelMeasurement.run(node, profiles[node.id], url, method == ProbeMethod.DEEP,
+                                lane, queuedAt).also { ProbeClient.observe(it, bulk) }
+                        }
+                    } finally {
+                        queue.release(index)
+                        generation.update { it + 1 }
                     }
-                    val tcp = if (coreOnly || method == ProbeMethod.HTTPS) DelayMeasurement(0) else host.withPermit { tcpGate.withPermit { tcping(node) } }
-                    if (tcp.delayMs < 0 || !real) {
-                        send(TestResult(node.id, if (coreOnly) -1L else tcp.delayMs, TestMethod.TCP, reason = tcp.reason))
-                        continue
-                    }
-                    val sni = sniGates.getOrPut(handshakeKey(node)) { Semaphore(PER_SNI) }
-                    send(host.withPermit { sni.withPermit { realGate.withPermit {
-                        runInterruptible { test(node, url, profiles[node.id]) }
-                    } } })
+                    for (alias in batch) send(if (alias === node) result else result.copy(nodeId = alias.id))
                 }
             }
         }
@@ -112,49 +187,23 @@ object NodeTester {
     val tunnelClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", LocalProxyAuth.probePort)))
-            .followRedirects(false).followSslRedirects(false)
+            .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
             .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
             .callTimeout(8, TimeUnit.SECONDS)
             .build()
     }
 
-    suspend fun throughTunnel(node: ProxyNode, url: String): TestResult? = orDefault(null) {
-        val start = System.nanoTime()
-        val ok = tunnelClient.newCall(Request.Builder().url(url).build()).await { it.code == 204 || it.code == 200 }
-        if (ok) TestResult(node.id, ((System.nanoTime() - start) / 1_000_000).coerceAtLeast(1), TestMethod.REAL) else null
-    }
-
     suspend fun measureLiveLatency(node: ProxyNode, url: String): TestResult =
-        LatencyProbe.measure(tunnelClient, url).let { TestResult(node.id, it.delayMs, TestMethod.REAL, reason = it.reason) }
+        TunnelMeasurement.sample(node.id, tunnelClient, url)
 
     private fun handshakeKey(node: ProxyNode): String {
         val p = node.params
         return (p["sni"] ?: p["peer"] ?: p["host"])?.takeIf { it.isNotBlank() }?.lowercase() ?: node.address.lowercase()
     }
 
-    fun test(node: ProxyNode, url: String): TestResult = test(node, url, null)
-
-    fun test(node: ProxyNode, url: String, profile: NodeProfile?): TestResult {
-        if (!ProbeClient.isAvailable) {
-            if (node.protocol == Protocol.HYSTERIA2) return TestResult(node.id, -1, TestMethod.TCP)
-            return tcping(node).let { TestResult(node.id, it.delayMs, TestMethod.TCP, reason = it.reason) }
-        }
-        val config = try {
-            XrayConfigBuilder.build(node, directRuServices = false, forTest = true, profile = profile)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: RuntimeException) {
-            return TestResult(node.id, -1, TestMethod.REAL, reason = TestFailure.UNSUPPORTED)
-        }
-        return ProbeClient.measureDelayDetailed(config, url).let {
-            TestResult(node.id, it.delayMs, TestMethod.REAL, reason = it.reason)
-        }
+    fun testRecovery(node: ProxyNode, url: String, profile: NodeProfile?): TestResult = runBlocking {
+        TunnelMeasurement.run(node, profile, url, false, ProbeLane.RECOVERY, System.nanoTime())
     }
-
-    fun testRecovery(node: ProxyNode, url: String, profile: NodeProfile?): TestResult =
-        if (!ProbeClient.isAvailable) test(node, url) else
-            ProbeClient.measureRecovery(XrayConfigBuilder.build(node, directRuServices = false, forTest = true, profile = profile), url)
-                .let { TestResult(node.id, it.delayMs, TestMethod.REAL, reason = it.reason) }
 
     private fun tcping(node: ProxyNode): DelayMeasurement = try {
         val start = System.nanoTime()

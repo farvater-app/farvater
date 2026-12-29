@@ -51,7 +51,7 @@ object SafeHttp {
 
     fun execute(client: OkHttpClient, url: HttpUrl, headers: Map<String, String>, privateHeaders: Map<String, String> = emptyMap()): Response {
         var current = url
-        var keepPrivate = true
+        var keepPrivate = url.isHttps
         repeat(MAX_REDIRECTS + 1) {
             val request = Request.Builder()
                 .url(current)

@@ -8,7 +8,7 @@ object MotionDuration {
     const val EXIT = 200
     const val STANDARD = 300
     const val EMPHASIZED = 500
-    const val THEME_FADE = 350
+    const val THEME_FADE = 220
     const val TAB = 340
     const val SHELL_TAB = 280
     const val QUICK = 160

@@ -55,6 +55,25 @@ class ProfileStorageTest {
         assertFalse(context.getSharedPreferences("farvater", 0).all.values.any { marker in it.toString() })
     }
 
+    @Test fun sourceIdentifiersRemainUniqueInProtectedStorage() {
+        val prefs = Prefs(context)
+        val original = UserSource("user-fixture", "https://first.example.test/sub", "test")
+        val duplicate = original.copy(url = "https://second.example.test/sub")
+        assertTrue(prefs.saveUserSources(listOf(original)))
+        assertFalse(prefs.saveUserSources(listOf(original, duplicate)))
+        assertEquals(listOf(original), prefs.userSources)
+        assertEquals(listOf(original), Prefs(context).userSources)
+    }
+
+    @Test fun nodeDiagnosticTextDoesNotContainProfileData() {
+        val diagnostic = node.toString()
+        assertFalse(diagnostic.contains(marker))
+        assertFalse(diagnostic.contains(node.address))
+        assertFalse(diagnostic.contains(node.raw))
+        val subscription = UserSource("user-fixture", "https://example.test/$marker", "test")
+        assertFalse(subscription.toString().contains(marker))
+    }
+
     @Test fun oldSubscriptionCacheKeepsItsContentsAndFreshnessAfterMigration() {
         val old = File(context.filesDir, "subs/upgrade.txt")
         old.parentFile!!.mkdirs()

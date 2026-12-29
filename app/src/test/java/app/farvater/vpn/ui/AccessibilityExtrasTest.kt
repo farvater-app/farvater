@@ -17,7 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.farvater.vpn.core.parser.LinkParser
 import app.farvater.vpn.ui.screens.HomeScreen
 import app.farvater.vpn.ui.screens.ServersScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.vpn.Traffic
 import app.farvater.vpn.vpn.VpnState
 import org.junit.Assert.assertEquals
@@ -35,7 +35,7 @@ class AccessibilityExtrasTest {
     @Test fun groupAnnouncesStateAndChangesItAfterClick() {
         rule.setContent {
             var collapsed by remember { mutableStateOf(emptySet<String>()) }
-            ZefyTheme(dynamicColor = false) {
+            FarvaterTheme(dynamicColor = false) {
                 ServersScreen(state = UiState(nodes = listOf(node), collapsedGroups = collapsed), onSelect = {},
                     onTestAll = {}, onCancelTest = {}, onDeleteManual = {}, onCopied = {},
                     onToggleGroup = { collapsed = if (it in collapsed) collapsed - it else collapsed + it })
@@ -54,7 +54,7 @@ class AccessibilityExtrasTest {
 
     private fun connectionStatusLiveRegion(style: app.farvater.vpn.data.UiStyle) {
         rule.setContent {
-            ZefyTheme(dynamicColor = false, style = style) {
+            FarvaterTheme(dynamicColor = false, style = style) {
                 HomeScreen(state = UiState(nodes = listOf(node)), vpn = VpnState.Idle, traffic = { Traffic() }, history = { emptyList() },
                     onToggle = {}, onFindWorking = {}, onCancelTest = {}, onOpenServers = {})
             }

@@ -26,6 +26,8 @@ internal class GalsMonitor(
             GalsProbe.findInLane(checked.node, checked.profile, checked.mode == NetMode.BLACK, dns, group, url, 2, lane)
         },
 ) {
+    internal var recovery = RecoveryPolicy()
+    private var previousEpoch = VpnBus.networkEpoch.get()
     private data class Reserve(val context: AutomaticContext, val profile: NodeProfile, val observedAt: Long)
     private var reserve: Reserve? = null
     private var cursor = 0
@@ -47,29 +49,38 @@ internal class GalsMonitor(
             policy.sameBehavior(GalsPolicy.from(prefs.settings)) && prefs.profileFor(session.node.id) == saved &&
             prefs.lastNode == session.node && VpnBus.request.value == null
         if (!current()) return null
+        if (previousEpoch != VpnBus.networkEpoch.get()) {
+            reserve = null
+            previousEpoch = VpnBus.networkEpoch.get()
+            recovery.observe(true, SystemClock.elapsedRealtime())
+            recovery.prefer("", false)
+        }
         val live = liveCheck(session.node, saved, group, settings.testUrl, settings.encryptedDns)
         if (!current() || live.deferred) return null
         val healthy = live.profile != null
-        if (healthy && (!group.periodicOptimization || NodeCheckCoordinator.state.value.active)) return true
+        val phase = recovery.observe(healthy, SystemClock.elapsedRealtime())
+        if (phase == RecoveryPolicy.State.SUSPECT) return false
+        if (healthy && (!settings.autoSwitch || !group.periodicOptimization || NodeCheckCoordinator.state.value.active ||
+                phase == RecoveryPolicy.State.COOLDOWN)) {
+            recovery.prefer("", false)
+            return true
+        }
         if (!healthy && !settings.autoSwitch) return false
         val reason = if (healthy) AutomaticReason.OPTIMIZATION else AutomaticReason.FAILOVER
 
         fun select(candidate: Reserve): Boolean = synchronized(Prefs.selectionLock) {
             if (!current() || !candidate.context.valid(prefs, repository)) return@synchronized false
             if (healthy && NodeCheckCoordinator.state.value.active) return@synchronized false
-            if (!healthy && !prefs.settings.autoSwitch) return@synchronized false
+            if (!prefs.settings.autoSwitch) return@synchronized false
             val command = candidate.context.withProbeResult(candidate.profile, reason)
             if (!command.valid(prefs, repository)) return@synchronized false
+            recovery.switched(SystemClock.elapsedRealtime())
             activate(command)
             true
         }
 
-        val cached = reserve
-        if (!healthy && cached != null &&
-            SystemClock.elapsedRealtime() - cached.observedAt in 0..group.intervalSeconds * 2_000L && select(cached)) {
-            reserve = null
-            return false
-        }
+        val cached = reserve?.takeIf { !healthy && it.context.valid(prefs, repository) &&
+            SystemClock.elapsedRealtime() - it.observedAt in 0..group.intervalSeconds * 2_000L }
         val sources = buildSet {
             add(ProxyNode.MANUAL_SOURCE)
             addAll(prefs.userSources.map { it.id })
@@ -79,7 +90,8 @@ internal class GalsMonitor(
             .forEach { repository.loadSnapshot(it) }
         val nodes = AutomaticNodes.candidates(prefs, repository, mode, policy).filter { it.id != session.node.id }
         if (nodes.isEmpty()) return healthy
-        val attempts = if (healthy) 1 else minOf(8, nodes.size)
+        if (cached != null) cursor = nodes.indexOfFirst { it == cached.context.node }.coerceAtLeast(0)
+        val attempts = if (healthy) 1 else minOf(2, nodes.size)
         repeat(attempts) {
             currentCoroutineContext().ensureActive()
             if (!current()) return null
@@ -90,14 +102,22 @@ internal class GalsMonitor(
             val lane = if (healthy) ProbeLane.NORMAL else ProbeLane.RECOVERY
             val result = candidateCheck(checked, group, settings.testUrl, settings.encryptedDns, lane)
             currentCoroutineContext().ensureActive()
-            if (result.deferred || !current()) return null
-            val profile = result.profile ?: return@repeat
+            if (result.deferred || !current()) {
+                recovery.prefer(node.id, false)
+                return null
+            }
+            val profile = result.profile ?: run {
+                recovery.prefer(node.id, false)
+                return@repeat
+            }
             if (!checked.valid(prefs, repository)) return@repeat
             val next = Reserve(checked, profile, SystemClock.elapsedRealtime())
             reserve = next
             val improved = if (group.strategy == GalsStrategy.THROUGHPUT) GalsPlan.worthSwitching(live.speedBps, result.speedBps)
-                else live.delayMs - result.delayMs >= 20 && result.delayMs < live.delayMs * 0.75
-            if ((!healthy || improved) && select(next)) {
+                else recovery.improves(live.delayMs, result.delayMs)
+            val switch = !healthy || recovery.prefer(node.id, improved)
+            if (!switch && improved) cursor = index
+            if (switch && select(next)) {
                 reserve = null
                 return healthy
             }

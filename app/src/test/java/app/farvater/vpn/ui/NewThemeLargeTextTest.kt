@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.ios.IosRow
 import app.farvater.vpn.ui.ios.IosSegmented
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +34,7 @@ class NewThemeLargeTextTest {
         val labels = listOf("Все", "Живые", "Reality", "XHTTP")
         val title = "Проверять страницы сервисов"
         try {
-            rule.setContent { ZefyTheme(style = style.value) {
+            rule.setContent { FarvaterTheme(style = style.value) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     IosRow(title, checked = false, onCheckedChange = {})
                     IosSegmented(labels, selected.value, { selected.value = it })

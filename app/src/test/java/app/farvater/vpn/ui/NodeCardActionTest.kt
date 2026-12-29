@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.farvater.vpn.core.parser.LinkParser
 import app.farvater.vpn.data.*
 import app.farvater.vpn.ui.screens.ServersScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -24,12 +24,26 @@ import org.robolectric.annotation.GraphicsMode
 class NodeCardActionTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun serviceHistoryObservesWritesFromAnotherReaderAndClears() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<Application>()
+        val first = Prefs(app)
+        val second = Prefs(app)
+        val check = ServiceCheck(ServiceVerdict.RESPONDED, ServiceReason.PAGE, System.currentTimeMillis())
+        first.serviceChecks = mapOf("one" to check)
+        val stored = first.serviceChecks
+        org.junit.Assert.assertSame(stored, first.serviceChecks)
+        second.serviceChecks = mapOf("two" to check, "old" to check.copy(at = check.at - ServiceChecks.TTL_MS))
+        assertEquals(mapOf("two" to check), first.serviceChecks)
+        app.getSharedPreferences("farvater_health", android.content.Context.MODE_PRIVATE).edit().clear().apply()
+        assertEquals(emptyMap<String, ServiceCheck>(), first.serviceChecks)
+    }
+
     @Test fun unsupportedTcpDoesNotHideAnUntestedNode() {
         val node = LinkParser.parse("hysteria2://test@udp.example.test:443#UDP")!!
         val result = app.farvater.vpn.engine.TestResult(node.id, -1, app.farvater.vpn.engine.TestMethod.TCP,
             reason = app.farvater.vpn.engine.TestFailure.UNSUPPORTED, endpointOnly = true)
         val state = UiState(nodes = listOf(node), results = mapOf(node.id to result), settings = AppSettings(flatNodes = true, hideDead = true))
-        rule.setContent { ZefyTheme { ServersScreen(state, {}, {}, {}, {}, {}) } }
+        rule.setContent { FarvaterTheme { ServersScreen(state, {}, {}, {}, {}, {}) } }
         rule.onNodeWithText("UDP").performScrollTo().assertIsDisplayed()
     }
 
@@ -38,7 +52,7 @@ class NodeCardActionTest {
         val state = UiState(nodes = listOf(node), settings = AppSettings(flatNodes = true).rename(node, "Мой узел"),
             collapsedGroups = setOf(node.sourceId))
         var selected = ""
-        rule.setContent { ZefyTheme {
+        rule.setContent { FarvaterTheme {
             ServersScreen(state, { selected = it.raw }, {}, {}, {}, {})
         } }
         rule.onNodeWithText("Мой узел").performScrollTo().performTouchInput { click(center) }
@@ -54,7 +68,7 @@ class NodeCardActionTest {
             ServiceChecks.key("ANY", node.id, target) to ServiceCheck(ServiceVerdict.RESPONDED, ServiceReason.PAGE, System.currentTimeMillis())))
         var selected = 0
         var favorites = 0
-        rule.setContent { ZefyTheme {
+        rule.setContent { FarvaterTheme {
             ServersScreen(state, { selected++ }, {}, {}, {}, {}, onToggleFavorite = { favorites++ })
         } }
         val badge = rule.onNodeWithContentDescription("YouTube: страница ответила или получен ожидаемый код", useUnmergedTree = true)
@@ -73,7 +87,7 @@ class NodeCardActionTest {
             ServiceChecks.key("ANY", node.id, target) to ServiceCheck(ServiceVerdict.UNKNOWN, ServiceReason.TIMEOUT, System.currentTimeMillis())))
         var selected = 0
         var tested = false
-        rule.setContent { ZefyTheme {
+        rule.setContent { FarvaterTheme {
             ServersScreen(state, { selected++ }, {}, {}, {}, {}, onTestNode = { tested = true })
         } }
         val message = "Gemini: время ожидания ответа истекло"

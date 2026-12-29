@@ -24,6 +24,8 @@ data class ProxyNode(
     val raw: String,
     val sourceId: String = MANUAL_SOURCE,
 ) {
+    override fun toString(): String = "ProxyNode(protocol=$protocol)"
+
     val security: String get() = params["security"].orEmpty().lowercase()
     val transport: String get() = params["type"].orEmpty().ifBlank { "tcp" }.lowercase()
 

@@ -44,7 +44,7 @@ class UpdateSizeLimitTest {
     fun prepare() {
         app = ApplicationProvider.getApplicationContext()
         File(app.cacheDir, "updates").deleteRecursively()
-        target = File(app.cacheDir, "updates/zefy-10031.apk")
+        target = File(app.cacheDir, "updates/farvater-10031.apk")
         val installed = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_SIGNATURES)
         installed.signatures = arrayOf(Signature(byteArrayOf(1, 2, 3)))
         shadowOf(app.packageManager).installPackage(installed)
@@ -74,7 +74,7 @@ class UpdateSizeLimitTest {
 
     @Test
     fun manifestExactlyAtLimitIsAcceptedWithUnknownLength() = runBlocking {
-        val json = "{\"applicationId\":\"app.farvater.vpn\",\"versionCode\":10031,\"versionName\":\"1.0.31\"}"
+        val json = "{\"applicationId\":\"farvater.app\",\"versionCode\":10031,\"versionName\":\"1.0.31\"}"
         val bytes = json.padEnd(limits.manifestBytes.toInt()).toByteArray()
         val info = repository(-1, bytes).check(false).getOrThrow()
         assertEquals(10031, info?.versionCode)
@@ -127,8 +127,8 @@ class UpdateSizeLimitTest {
         assertTrue(bodies.single().closed)
     }
 
-    private fun info(hash: String = "wrong", size: Long = 0) = UpdateInfo(
-        10031, "1.0.31", assets = mapOf("universal" to UpdateAsset("https://updates.example.test/app.apk", hash, size)),
+    private fun info(hash: String = "0".repeat(64), size: Long = 0) = UpdateInfo(
+        10031, "1.0.31", applicationId = app.packageName, assets = mapOf("universal" to UpdateAsset("https://updates.example.test/app.apk", hash, size)),
     )
 
     private fun assertSizeError(result: Result<*>) {

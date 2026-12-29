@@ -38,7 +38,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class, shadows = [MainViewModelLifecycleTest.Repository::class],
+@Config(sdk = [35], application = Application::class, shadows = [MainViewModelLifecycleTest.Repository::class, VpnServiceLifecycleTest.TilePlatform::class],
     instrumentedPackages = ["app.farvater.vpn.data.SubscriptionRepository"] , qualifiers = "ru")
 class MainViewModelLifecycleTest {
     private lateinit var vm: MainViewModel

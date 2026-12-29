@@ -1,6 +1,6 @@
 # Участие в разработке
 
-Спасибо, что хотите помочь Zefy. Ниже написано, как сообщить об ошибке, предложить идею и прислать изменения.
+Спасибо, что хотите помочь Фарватер. Ниже написано, как сообщить об ошибке, предложить идею и прислать изменения.
 
 ## Ошибки
 
@@ -20,18 +20,18 @@
 
 1. Сделайте форк и создайте ветку от `main`.
 2. Внесите изменения и проверьте их на телефоне или эмуляторе.
-3. Запустите тесты: `gradle :app:testDebugUnitTest`.
+3. Запустите тесты: `./gradlew :app:testDebugUnitTest`.
 4. Откройте pull request и заполните шаблон.
 
 Проверочная сборка GitHub Actions соберёт APK для всех архитектур, проверит его состав и сделает release-сборку с R8. Pull request принимается, когда все проверки прошли.
 
 ## Сборка на Linux
 
-Установите JDK 17, Android SDK Platform 36, NDK `27.2.12479018` и Go `1.27.3`. Нативные скрипты используют Bash, Git, Python 3, curl, unzip, patch и GNU Coreutils. Задайте `ANDROID_SDK_ROOT` для установленного SDK.
+Установите JDK 17, Android SDK Platform 37.1, NDK `27.2.12479018` и Go `1.27.5`. Нативные скрипты используют Bash, Git, Python 3, curl, unzip, patch и GNU Coreutils. Задайте `ANDROID_SDK_ROOT` для установленного SDK.
 
 ```sh
 git clone https://github.com/farvater-app/farvater.git
-cd zefy
+cd farvater
 export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
 ```
 
@@ -51,4 +51,4 @@ export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
 
 ## Лицензия
 
-Присылая изменения, вы соглашаетесь, что они будут распространяться под лицензией [GPL-3.0](LICENSE), как и весь Zefy.
+Присылая изменения, вы соглашаетесь, что они будут распространяться под лицензией [GPL-3.0](LICENSE), как и весь Фарватер.

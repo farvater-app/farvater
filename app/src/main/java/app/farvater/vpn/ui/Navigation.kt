@@ -91,12 +91,7 @@ import androidx.compose.ui.unit.sp
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.dotGrid
 import app.farvater.vpn.ui.components.paperGrain
-import app.farvater.vpn.ui.ios.GlassBackdrop
-import app.farvater.vpn.ui.ios.GlassStyles
-import app.farvater.vpn.ui.ios.glassSource
-import app.farvater.vpn.ui.ios.liquidGlass
 import app.farvater.vpn.ui.ios.originRim
-import app.farvater.vpn.ui.ios.rememberGlassBackdrop
 import app.farvater.vpn.ui.theme.HarmonyFont
 import app.farvater.vpn.ui.theme.HyperFont
 import app.farvater.vpn.ui.theme.Ios
@@ -123,7 +118,7 @@ private val BarHeight = 62.dp
 private val BarGap = 10.dp
 
 @Composable
-internal fun ZefyFrame(
+internal fun FarvaterFrame(
     tab: Tab,
     onTab: (Tab) -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
@@ -156,7 +151,7 @@ internal fun ZefyFrame(
             when {
                 Ios.observatory -> ObservatoryFrame(tab, selectTab, snackbar, content)
                 Ios.shell -> ShellFrame(tab, selectTab, snackbar, content)
-                Ios.winter -> ScenicFrame(tab, selectTab, snackbar, floating = false, content = content)
+                Ios.winter -> WinterFrame(tab, selectTab, snackbar, content = content)
                 Ios.witch -> WitchFrame(tab, selectTab, snackbar, content)
                 Ios.nothing -> NothingFrame(tab, selectTab, snackbar, content)
                 Ios.origin -> OriginFrame(tab, selectTab, snackbar, content)
@@ -214,7 +209,7 @@ private fun AccessibleFrame(
             val bottomInset = navInset + barHeight + gap
             when {
                 Ios.observatory -> AtlasSky(tab, Modifier.matchParentSize())
-                Ios.winter -> app.farvater.vpn.ui.components.WinterBackdrop(Modifier.matchParentSize())
+                Ios.winter -> app.farvater.vpn.ui.components.WinterBackdrop(Modifier.matchParentSize(), animate = tab == Tab.Home)
                 Ios.nothing -> Box(Modifier.matchParentSize().dotGrid(c.label))
                 LocalUiStyle.current == UiStyle.SUMIE -> Box(Modifier.matchParentSize().paperGrain(c.label))
                 Ios.origin -> Box(Modifier.matchParentSize().drawBehind {
@@ -262,24 +257,22 @@ private fun AccessibleFrame(
 }
 
 @Composable
-private fun ScenicFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostState, floating: Boolean,
+private fun WinterFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostState,
     content: @Composable (PaddingValues) -> Unit) {
     val c = Ios.colors
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val large = LocalDensity.current.fontScale > 1.3f
     val barHeight = if (large) (32 + 64 * LocalDensity.current.fontScale).dp else 66.dp
-    val gap = if (floating) 12.dp else 0.dp
-    val bottomInset = navInset + barHeight + gap
+    val bottomInset = navInset + barHeight
     Surface(color = c.background, contentColor = c.label, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
-            if (!floating) app.farvater.vpn.ui.components.WinterBackdrop(Modifier.matchParentSize())
+            app.farvater.vpn.ui.components.WinterBackdrop(Modifier.matchParentSize(), animate = tab == Tab.Home)
             CompositionLocalProvider(LocalBottomInset provides bottomInset) { content(WindowInsets.statusBars.asPaddingValues()) }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset + 12.dp))
-            Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = if (floating) 16.dp else 0.dp)
-                .padding(bottom = navInset + gap).fillMaxWidth().height(barHeight)
-                .then(if (floating) Modifier.shadow(10.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.12f), spotColor = Color.Black.copy(alpha = 0.12f))
-                    .border(0.75.dp, c.barBorder, RoundedCornerShape(28.dp)) else Modifier)
-                .clip(RoundedCornerShape(if (floating) 28.dp else 20.dp)).background(c.bar)) {
+            Column(Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = navInset).fillMaxWidth().height(barHeight)
+                .border(0.75.dp, c.barBorder, RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(20.dp)).background(c.bar)) {
                 Tab.entries.chunked(if (large) 2 else 4).forEach { row ->
                     Row(Modifier.fillMaxWidth().weight(1f)) {
                         row.forEach { item ->
@@ -292,12 +285,10 @@ private fun ScenicFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostSt
                                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
                                 } else {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        if (floating) {
-                                            Box(Modifier.size(48.dp, 30.dp).background(if (active) c.highlight else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
-                                                Icon(if (active) item.icon else item.iconIdle, null, tint = tint, modifier = Modifier.size(23.dp))
-                                            }
-                                        } else {
-                                            Icon(if (active) item.icon else item.iconIdle, null, tint = tint, modifier = Modifier.size(24.dp))
+                                        Box(Modifier.size(48.dp, 30.dp)
+                                            .background(if (active) c.highlight else Color.Transparent, CircleShape),
+                                            contentAlignment = Alignment.Center) {
+                                            Icon(if (active) item.icon else item.iconIdle, null, tint = tint, modifier = Modifier.size(23.dp))
                                         }
                                         Spacer(Modifier.height(4.dp))
                                         Text(item.title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
@@ -872,13 +863,10 @@ private fun GlassFrame(
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val barHeight = if (LocalDensity.current.fontScale > 1.3f) (32 + 64 * LocalDensity.current.fontScale).dp else BarHeight
     val bottomInset: Dp = navInset + barHeight + BarGap * 2
-    val backdrop = rememberGlassBackdrop()
     Surface(color = c.background, contentColor = c.label, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().background(c.background).glassSource(backdrop)) {
-                CompositionLocalProvider(LocalBottomInset provides bottomInset) {
-                    content(WindowInsets.statusBars.asPaddingValues())
-                }
+            CompositionLocalProvider(LocalBottomInset provides bottomInset) {
+                content(WindowInsets.statusBars.asPaddingValues())
             }
             Box(
                 Modifier
@@ -891,7 +879,7 @@ private fun GlassFrame(
                 Box(
                     Modifier
                         .padding(horizontal = 24.dp)
-                        .liquidGlass(backdrop, RoundedCornerShape(18.dp), GlassStyles.Toast),
+                        .background(c.cellRaised, RoundedCornerShape(18.dp)).border(1.dp, c.barBorder, RoundedCornerShape(18.dp)),
                 ) {
                     Text(
                         data.visuals.message,
@@ -904,7 +892,6 @@ private fun GlassFrame(
             TabBar(
                 current = tab,
                 onTab = onTab,
-                backdrop = backdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 20.dp, end = 20.dp, bottom = navInset + BarGap),
@@ -953,12 +940,13 @@ private fun MaterialFrame(
 }
 
 @Composable
-private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, modifier: Modifier) {
+private fun TabBar(current: Tab, onTab: (Tab) -> Unit, modifier: Modifier) {
     val c = Ios.colors
+    val shape = RoundedCornerShape(22.dp)
+    val dock = modifier.fillMaxWidth().clip(shape).background(c.cellRaised).border(1.dp, c.barBorder, shape)
     if (LocalDensity.current.fontScale > 1.3f) {
         val height = (32 + 64 * LocalDensity.current.fontScale).dp
-        Column(modifier.fillMaxWidth().height(height)
-            .liquidGlass(backdrop, RoundedCornerShape(28.dp), GlassStyles.Bar).padding(4.dp)) {
+        Column(dock.height(height).padding(4.dp)) {
             Tab.entries.chunked(2).forEach { tabs ->
                 Row(Modifier.fillMaxWidth().weight(1f)) {
                     tabs.forEach { item ->
@@ -978,7 +966,7 @@ private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, 
         }
         return
     }
-    Box(modifier.fillMaxWidth().height(BarHeight).liquidGlass(backdrop, CircleShape, GlassStyles.Bar)) {
+    Box(dock.height(BarHeight)) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
             val item = maxWidth / Tab.entries.size
             val lensX by animateDpAsState(
@@ -991,7 +979,7 @@ private fun TabBar(current: Tab, onTab: (Tab) -> Unit, backdrop: GlassBackdrop, 
                     .offset { IntOffset(lensX.roundToPx(), 0) }
                     .width(item)
                     .fillMaxHeight()
-                    .background(if (c.dark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.06f), CircleShape),
+                    .background(c.tint.copy(alpha = if (c.dark) 0.16f else 0.09f), RoundedCornerShape(18.dp)),
             )
             Row(Modifier.fillMaxSize()) {
                 Tab.entries.forEach { t ->

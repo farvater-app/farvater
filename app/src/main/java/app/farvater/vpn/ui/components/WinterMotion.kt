@@ -42,11 +42,13 @@ internal fun rememberWinterClock(still: Boolean): State<Float> {
         if (still) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val start = withInfiniteAnimationFrameMillis { it }
-            var previous = start
+            var previousFrame = 0L
             while (true) withInfiniteAnimationFrameMillis { now ->
-                if (now - previous >= 32) {
+                // Keep the 30 Hz cadence independent of display refresh rate.
+                val frame = (now - start) * 30L / 1000L
+                if (frame > previousFrame) {
                     clock.floatValue = (now - start) / 1000f
-                    previous = now
+                    previousFrame = frame
                 }
             }
         }

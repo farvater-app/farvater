@@ -351,6 +351,33 @@ class NodeCheckServiceTest {
     }
 
     @Test
+    fun tcpChecksStayVisibleAfterBackgroundAndRecreationWithoutReplacingHealth() {
+        App.prefs.settings = App.prefs.settings.copy(probeMethod = ProbeMethod.TCP, autoUpdates = false)
+        val before = App.prefs.nodeHealth
+        val first = model()
+        first.testAll()
+        startService()
+        Nodes.permits.trySend(Unit)
+        await { first.state.value.progress?.done == 1 }
+        first.onBackground()
+        first.viewModelScope.cancel()
+        val second = model()
+        second.onForeground()
+        await { second.state.value.results[nodes.first().id]?.endpointOnly == true }
+        Nodes.permits.trySend(Unit)
+        await { !NodeCheckCoordinator.state.value.active && second.state.value.results.size == 2 }
+        second.onBackground()
+        second.viewModelScope.cancel()
+        val restored = model()
+        restored.onForeground()
+        await { restored.state.value.results.size == 2 }
+        assertTrue(restored.state.value.results.values.all { it.endpointOnly && it.alive && !it.confirmed })
+        assertEquals(2, NodeHealth.forDisplay(App.prefs.displayChecks, "BLACK", tcp = true).size)
+        assertEquals(before, App.prefs.nodeHealth)
+        assertTrue(App.prefs.fullNodeChecks.isEmpty())
+    }
+
+    @Test
     fun serviceCheckContinuesWithoutActivityAndPersistsItsResult() {
         enableServices()
         val first = model(nodes.take(1))
@@ -744,9 +771,6 @@ class NodeCheckServiceTest {
                 cancelled++
             }
         }
-
-        @Implementation
-        fun throughTunnel(node: ProxyNode, url: String, continuation: Continuation<TestResult?>): Any? = liveResult
 
         @Implementation
         fun measureLiveLatency(node: ProxyNode, url: String, continuation: Continuation<TestResult>): Any {

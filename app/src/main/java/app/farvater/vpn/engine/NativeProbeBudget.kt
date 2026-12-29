@@ -8,7 +8,7 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-internal enum class ProbeLane { NORMAL, RECOVERY }
+internal enum class ProbeLane { NORMAL, RECOVERY, BULK }
 internal class ProbeDeferredException : Exception()
 
 internal class NativeProbeBudget(val normalLimit: Int) {
@@ -86,8 +86,8 @@ internal class NativeMeasurements(private val budget: NativeProbeBudget, private
     private val admissionMs: Long = 8_000) : AutoCloseable {
     private fun executor(size: Int, name: String) = ThreadPoolExecutor(size, size, 0, TimeUnit.MILLISECONDS,
         LinkedBlockingQueue(size), { task -> Thread(task, name).apply { isDaemon = true } }, ThreadPoolExecutor.AbortPolicy())
-    private val normal = executor(budget.normalLimit, "zefy-measure")
-    private val recovery = executor(1, "zefy-recovery-measure")
+    private val normal = executor(budget.normalLimit, "farvater-measure")
+    private val recovery = executor(1, "farvater-recovery-measure")
 
     fun measure(lane: ProbeLane = ProbeLane.NORMAL, action: () -> Long): DelayMeasurement {
         val lease = try { budget.acquireMeasurement(lane, admissionMs) } catch (_: InterruptedException) {
@@ -110,6 +110,28 @@ internal class NativeMeasurements(private val budget: NativeProbeBudget, private
     override fun close() {
         listOf(normal, recovery).forEach { executor ->
             executor.shutdownNow().filterIsInstance<FutureTask<*>>().forEach { it.cancel(true) }
+        }
+    }
+}
+
+internal class ProbeCapacity(private val window: Int = 16, private val maxStartupMs: Long = 500) {
+    companion object { const val MAX_PARALLELISM = 7 }
+
+    @Volatile var limit = 4
+        private set
+    private var ready = 0
+
+    @Synchronized fun observe(result: TestResult, memoryAvailable: Boolean, bulk: Boolean = false) {
+        val sample = result.stats
+        val healthy = memoryAvailable && sample != null && sample.startupMs <= maxStartupMs &&
+            (result.confirmed || bulk && result.control && result.method == TestMethod.REAL &&
+                result.reason in setOf(TestFailure.TIMEOUT, TestFailure.CONNECTION))
+        if (!healthy) {
+            limit = 4
+            ready = 0
+        } else if (++ready >= (if (bulk) 4 else window)) {
+            ready = 0
+            limit = (limit + 1).coerceAtMost(MAX_PARALLELISM)
         }
     }
 }

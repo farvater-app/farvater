@@ -5,7 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.farvater.vpn.data.DayTraffic
 import app.farvater.vpn.ui.screens.TrafficPage
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +20,7 @@ class TrafficListTest {
 
     @Test fun zeroDaysStayOutOfListWithoutChangingPeriodTotal() {
         val today = LocalDate.of(2026, 11, 2)
-        rule.setContent { ZefyTheme {
+        rule.setContent { FarvaterTheme {
             TrafficPage(listOf(DayTraffic(today.toEpochDay() - 2, 1024), DayTraffic(today.toEpochDay(), 2048)), today)
         } }
         rule.onNodeWithText("3 КБ").assertExists()

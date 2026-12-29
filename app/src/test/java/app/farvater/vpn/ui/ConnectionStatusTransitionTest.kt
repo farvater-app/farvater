@@ -9,7 +9,7 @@ import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.winterStarPower
 import app.farvater.vpn.ui.screens.HomeScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.vpn.Traffic
 import app.farvater.vpn.vpn.VpnState
 import org.junit.Assert.assertTrue
@@ -26,7 +26,7 @@ class ConnectionStatusTransitionTest {
 
     @Test fun anIdleHomeDoesNotSubscribeToPerSecondTrafficOrHistory() {
         var reads = 0
-        rule.setContent { ZefyTheme(style = UiStyle.WINTER) {
+        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) {
             HomeScreen(UiState(), VpnState.Idle, { reads++; Traffic() }, { reads++; emptyList() }, {}, {}, {}, {})
         } }
         rule.runOnIdle { org.junit.Assert.assertEquals(0, reads) }
@@ -37,7 +37,7 @@ class ConnectionStatusTransitionTest {
         val vpn = mutableStateOf<VpnState>(VpnState.Connected(node, 0))
         val state = mutableStateOf(UiState())
         rule.mainClock.autoAdvance = false
-        rule.setContent { ZefyTheme(style = UiStyle.WINTER) {
+        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) {
             HomeScreen(state.value, vpn.value, { Traffic() }, { emptyList() }, {}, {}, {}, {})
         } }
         rule.mainClock.advanceTimeBy(1500)

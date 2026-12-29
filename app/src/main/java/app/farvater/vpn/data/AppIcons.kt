@@ -96,6 +96,11 @@ enum class AppIcon(
         R.drawable.ic_launcher_witch_background, R.drawable.ic_launcher_witch_foreground,
         R.drawable.ic_launcher_witch_monochrome, R.drawable.widget_on_witch,
     ),
+    SOLSTICE(
+        "IconSolstice", R.string.style_winter,
+        R.drawable.ic_launcher_solstice_background, R.drawable.ic_launcher_solstice_foreground,
+        R.drawable.ic_launcher_solstice_monochrome, R.drawable.widget_on,
+    ),
     TREE(
         "IconTree", R.string.icon_tree,
         R.drawable.ic_launcher_tree_background, R.drawable.ic_launcher_tree_foreground,

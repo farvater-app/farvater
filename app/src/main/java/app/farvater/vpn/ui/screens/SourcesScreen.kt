@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
-import app.farvater.vpn.core.model.NetMode
 import app.farvater.vpn.core.model.NetModeChoice
 import app.farvater.vpn.core.model.SourceMode
 import app.farvater.vpn.core.parser.Usage
@@ -80,11 +79,14 @@ fun SourcesScreen(
     onSourceInterval: (String, Int?) -> Unit = { _, _ -> },
     onQr: (String) -> Unit = {},
     onQrInvalid: () -> Unit = {},
+    vpn: app.farvater.vpn.vpn.VpnState? = null,
+    onRecheck: () -> Unit = {},
 ) {
     val c = Ios.colors
     val winter = Ios.winter
     val readableSources = winter || Ios.colorOs
     var showAdd by remember { mutableStateOf(false) }
+    var showNetworkDetails by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<SourceUi?>(null) }
     var menuFor by remember { mutableStateOf<SourceUi?>(null) }
     val clipboard = LocalClipboardManager.current
@@ -148,13 +150,16 @@ fun SourcesScreen(
 
             item(key = "mode") {
                 val choices = NetModeChoice.entries
-                IosSection(header = stringResource(R.string.network_mode_title), footer = modeFooter(state.settings.netMode, state.detectedMode, state.detecting)) {
+                val summary = networkSummary(state.settings.netMode, state.assessment, state.detecting || state.sensing, details = true, vpn = vpn)
+                IosSection(header = stringResource(R.string.network_mode_title), footer = summary) {
                     IosSegmented(
                         options = listOf(stringResource(R.string.automatic), stringResource(R.string.mode_white_short), stringResource(R.string.mode_black_short)),
                         selected = choices.indexOf(state.settings.netMode),
                         onSelect = { onNetMode(choices[it]) },
                         modifier = Modifier.padding(12.dp),
                     )
+                    IosRow(title = stringResource(R.string.network_status_details), icon = Icons.Rounded.Info,
+                        iconTint = c.blue, chevron = true, onClick = { showNetworkDetails = true })
                 }
             }
 
@@ -210,6 +215,12 @@ fun SourcesScreen(
             }
         }
         IosCompactBar(stringResource(R.string.tab_sources), visible = collapsed, backdrop = backdrop)
+    }
+
+    if (showNetworkDetails) {
+        val summary = networkSummary(state.settings.netMode, state.assessment, state.detecting || state.sensing, details = true, vpn = vpn)
+        NetworkDetailsSheet(summary, state.assessment.route, vpn,
+            onRecheck.takeIf { state.settings.netMode == NetModeChoice.AUTO && !state.detecting && !state.sensing }) { showNetworkDetails = false }
     }
 
     menuFor?.let { opened ->
@@ -303,36 +314,19 @@ private fun AnnounceRow(text: String, alpha: Float) {
 }
 
 @Composable
-private fun modeFooter(choice: NetModeChoice, detected: NetMode?, detecting: Boolean): String = when (choice) {
-    NetModeChoice.WHITE -> WhiteInfo.replaceFirstChar { it.uppercase() }
-    NetModeChoice.BLACK -> BlackInfo.replaceFirstChar { it.uppercase() }
-    NetModeChoice.AUTO -> when {
-        detecting && detected == null -> stringResource(R.string.network_detecting)
-        detected == NetMode.WHITE -> stringResource(R.string.network_detected, WhiteInfo)
-        detected == NetMode.BLACK -> stringResource(R.string.network_detected, BlackInfo)
-        else -> stringResource(R.string.network_unknown)
-    }
-}
-
-private val WhiteInfo: String
-    @Composable get() = stringResource(R.string.network_white_info)
-private val BlackInfo: String
-    @Composable get() = stringResource(R.string.network_black_info)
-
-@Composable
 private fun statusText(source: SourceUi): String = stringResource(R.string.source_status_header, modeShort(source.mode), intervalLabel(source)) + when {
     source.loading -> stringResource(R.string.source_refreshing)
     !source.enabled -> stringResource(R.string.source_off)
-    !source.inMode -> if (source.mode == SourceMode.BLACK) stringResource(R.string.source_wait_black) else stringResource(R.string.source_wait_white)
     source.error != null && source.nodeCount > 0 -> stringResource(R.string.source_cached, nodeCountLabel(source.nodeCount), sourceError(source))
     source.error != null -> sourceError(source).replaceFirstChar { it.uppercase() }
+    !source.inMode -> if (source.mode == SourceMode.BLACK) stringResource(R.string.source_wait_black) else stringResource(R.string.source_wait_white)
     source.updatedAt > 0 -> stringResource(R.string.source_updated, nodeCountLabel(source.nodeCount), formatAgo(source.updatedAt))
     else -> formatAgo(0).replaceFirstChar { it.uppercase() }
 } + (source.hidden?.let { stringResource(R.string.source_hidden, it) } ?: "") + (source.usage?.let { "\n" + usageText(it) } ?: "")
 
 @Composable
 private fun sourceError(source: SourceUi): String =
-    if (source.networkUnavailable) stringResource(R.string.source_network_unavailable) else source.error.orEmpty()
+    source.error ?: stringResource(R.string.source_network_unavailable)
 
 @Composable
 private fun usageText(usage: Usage): String {

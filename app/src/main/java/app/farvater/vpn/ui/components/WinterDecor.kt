@@ -27,20 +27,56 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun WinterBackdrop(modifier: Modifier = Modifier) {
+fun WinterBackdrop(modifier: Modifier = Modifier, animate: Boolean = true) {
     val dark = Ios.colors.dark
     val background = winterBackgroundColors(dark)
     val snowColor = winterSnowColor(dark)
-    val clock = rememberWinterClock(rememberWinterStill())
+    val clock = rememberWinterClock(!animate || rememberWinterStill())
     Box(modifier.clearAndSetSemantics {}) {
         Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             drawRect(Brush.verticalGradient(background.take(2)))
+            // The aurora, skyline and forest are recorded independently of the snow layer.
+            val w = size.width
+            val h = size.height
+            val glow = if (dark) Color(0xFF38E8C4) else Color(0xFF39BCDB)
+            repeat(3) { band ->
+                val y = h * (0.13f + band * 0.048f)
+                val ribbon = Path().apply {
+                    moveTo(0f, y)
+                    cubicTo(w * 0.32f, y + h * 0.20f, w * 0.63f, y - h * 0.20f, w, y - h * 0.04f)
+                    lineTo(w, y + h * 0.11f)
+                    cubicTo(w * 0.60f, y - h * 0.13f, w * 0.29f, y + h * 0.28f, 0f, y + h * 0.04f)
+                    close()
+                }
+                drawPath(ribbon, Brush.horizontalGradient(listOf(glow.copy(alpha = 0f),
+                    glow.copy(alpha = 0.075f), Color(0x128A91FF), glow.copy(alpha = 0f))))
+            }
+            repeat(28) { i ->
+                val point = Offset(w * ((i * 37 + 13) % 97) / 97f, h * ((i * 31 + 5) % 47) / 100f)
+                drawCircle(if (dark) Color(0x38FFF0C2) else Color.White, (0.55f + i % 3 * 0.23f).dp.toPx(), point)
+            }
             val hill = Path().apply {
                 moveTo(0f, size.height * 0.88f)
                 cubicTo(size.width * 0.35f, size.height * 0.8f, size.width * 0.55f, size.height * 0.98f, size.width, size.height * 0.86f)
                 lineTo(size.width, size.height); lineTo(0f, size.height); close()
             }
             drawPath(hill, background[2])
+            for (i in 0..18) {
+                val x = w * i / 18f
+                val base = h * 0.95f
+                val height = (36 + (i * 17 % 42)).dp.toPx().coerceAtMost(h * 0.20f)
+                val fir = Path().apply {
+                    for (tier in 0..2) {
+                        val y = base - height + tier * height * 0.25f
+                        val half = height * (0.11f + tier * 0.05f)
+                        moveTo(x, y)
+                        lineTo(x - half, y + height * 0.5f)
+                        lineTo(x + half, y + height * 0.5f)
+                        close()
+                    }
+                }
+                drawPath(fir, if (dark) Color(0xFF0A2436) else Color(0xFFC6DEE9))
+            }
             val front = Path().apply {
                 moveTo(0f, size.height * 0.96f)
                 cubicTo(size.width * 0.3f, size.height * 0.9f, size.width * 0.7f, size.height * 0.94f, size.width, size.height * 0.92f)
@@ -50,8 +86,10 @@ fun WinterBackdrop(modifier: Modifier = Modifier) {
         }
         Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val time = clock.value
-            repeat(44) { i ->
-                val x = ((i * 73 % 431) / 431f * size.width + sin(time * 0.24f + i) * 7.dp.toPx() + size.width) % size.width
+            val drift = sin(time * 0.24f) * 7.dp.toPx()
+            val cross = cos(time * 0.24f) * 7.dp.toPx()
+            repeat(snowDirections.size) { i ->
+                val x = ((i * 73 % 431) / 431f * size.width + drift * snowDirections[i].x + cross * snowDirections[i].y + size.width) % size.width
                 val y = ((i * 137 % 701) / 701f * size.height + time * (9 + i % 8).dp.toPx()) % size.height
                 drawCircle(snowColor.copy(alpha = snowColor.alpha * (0.7f + i % 3 * 0.15f)),
                     (0.7f + i % 3 * 0.4f).dp.toPx(), Offset(x, y))
@@ -60,9 +98,11 @@ fun WinterBackdrop(modifier: Modifier = Modifier) {
     }
 }
 
+private val snowDirections = List(44) { Offset(cos(it.toFloat()), sin(it.toFloat())) }
+
 internal fun winterBackgroundColors(dark: Boolean): List<Color> = if (dark)
-    listOf(Color(0xFF0C1D32), Color(0xFF153B4C), Color(0xFF173649), Color(0xFF1C3F50))
-else listOf(Color(0xFFE8F2FA), Color(0xFFF4F8FC), Color(0xFFD6E5F1), Color(0xFFE9F2F8))
+    listOf(Color(0xFF08112C), Color(0xFF0D3043), Color(0xFF113249), Color(0xFF173448))
+else listOf(Color(0xFFE3F4FC), Color(0xFFF4F8FC), Color(0xFFD6E5F1), Color(0xFFE9F2F8))
 
 internal fun winterSnowColor(dark: Boolean): Color = if (dark) Color(0xFFD5EAF5).copy(alpha = 0.11f) else Color.White.copy(alpha = 0.6f)
 

@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
@@ -71,6 +72,7 @@ class UpdateRepository internal constructor(
     suppliedTunnelClient: OkHttpClient? = null,
     private val sizeLimits: UpdateSizeLimits = UpdateSizeLimits(),
 ) {
+    private val sha256Format = Regex("[0-9a-fA-F]{64}")
     private val json = Json { ignoreUnknownKeys = true }
     private val dir = File(context.cacheDir, "updates").apply { mkdirs() }
     private val tunnelClient by lazy {
@@ -83,9 +85,9 @@ class UpdateRepository internal constructor(
         get() {
             val repo = BuildConfig.UPDATE_REPO
             return listOf(
-                "https://github.com/$repo/releases/latest/download/zefy-update.json",
-                "https://raw.githubusercontent.com/$repo/updates/zefy-update.json",
-                "https://cdn.jsdelivr.net/gh/$repo@updates/zefy-update.json",
+                "https://github.com/$repo/releases/latest/download/farvater-update.json",
+                "https://raw.githubusercontent.com/$repo/updates/farvater-update.json",
+                "https://cdn.jsdelivr.net/gh/$repo@updates/farvater-update.json",
             )
         }
 
@@ -95,7 +97,9 @@ class UpdateRepository internal constructor(
         for (client in clients) for (url in manifestUrls) {
             try {
                 val request = Request.Builder().url(url).header("User-Agent", "Farvater/${BuildConfig.VERSION_NAME}").build()
-                client.newCall(request).execute().use { response ->
+                val call = client.newCall(request)
+                call.timeout().timeout(30, TimeUnit.SECONDS)
+                call.execute().use { response ->
                     if (!response.isSuccessful) error("HTTP ${response.code}")
                     val body = response.body
                     if (body != null) {
@@ -124,14 +128,19 @@ class UpdateRepository internal constructor(
         withContext(Dispatchers.IO) {
             var target: File? = null
             try {
+                if (!info.isForApplication(context.packageName)) error(context.localizedString(R.string.error_wrong_app))
+                if (info.versionCode <= BuildConfig.VERSION_CODE) error(context.localizedString(R.string.error_wrong_version))
                 val asset = info.assetForDevice() ?: error(context.localizedString(R.string.error_no_apk))
-                if (!asset.url.startsWith("https://")) error(context.localizedString(R.string.error_apk_https))
+                val url = asset.url.toHttpUrlOrNull()?.takeIf { it.isHttps && it.username.isEmpty() && it.password.isEmpty() && it.fragment == null }
+                    ?: error(context.localizedString(R.string.error_apk_https))
+                if (!sha256Format.matches(asset.sha256)) error(context.localizedString(R.string.error_checksum))
+                if (asset.size < 0) error(context.localizedString(R.string.error_update_size))
                 checkSize(asset.size, sizeLimits.apkBytes)
-                val file = File(dir, "zefy-${info.versionCode}.apk")
+                val file = File(dir, "farvater-${info.versionCode}.apk")
                 target = file
                 dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
                 val clients = if (viaTunnel) listOf(tunnelClient, baseClient) else listOf(baseClient)
-                val request = Request.Builder().url(asset.url).header("User-Agent", "Farvater/${BuildConfig.VERSION_NAME}").build()
+                val request = Request.Builder().url(url).header("User-Agent", "Farvater/${BuildConfig.VERSION_NAME}").build()
                 for ((index, client) in clients.withIndex()) {
                     currentCoroutineContext().ensureActive()
                     check(!file.exists() || file.delete()) { context.localizedString(R.string.error_update_file) }

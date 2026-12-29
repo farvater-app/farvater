@@ -35,7 +35,7 @@ import app.farvater.vpn.ui.components.WinterHero
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.WitchHero
 import app.farvater.vpn.ui.ios.ColorOsSwitch
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -73,7 +73,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = style.value, darkTheme = dark.value) {
+            FarvaterTheme(style = style.value, darkTheme = dark.value) {
                 androidx.compose.foundation.layout.Column {
                     for (primitive in 0..4) {
                         Box(Modifier.background(Color.Magenta)) {
@@ -144,7 +144,7 @@ class PressFeedbackTest {
             val modifier = Modifier.focusRequester(requester)
             androidx.compose.runtime.key(kind.value) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalInputModeManager provides keyboard) {
-                ZefyTheme(style = UiStyle.COLOROS, darkTheme = true) {
+                FarvaterTheme(style = UiStyle.COLOROS, darkTheme = true) {
                     when (kind.value) {
                         0 -> ConnectButton(ConnectMode.Idle, {}, modifier)
                         1 -> ColorOsConnect(ConnectMode.Idle, {}, modifier)
@@ -179,7 +179,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WITCH, darkTheme = dark.value) { WitchHero(ConnectMode.Idle, { clicks++ }) }
+            FarvaterTheme(style = UiStyle.WITCH, darkTheme = dark.value) { WitchHero(ConnectMode.Idle, { clicks++ }) }
         }
         for (night in listOf(false, true)) {
             rule.runOnIdle { dark.value = night }
@@ -211,7 +211,7 @@ class PressFeedbackTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.COLOROS, darkTheme = dark.value) {
+            FarvaterTheme(style = UiStyle.COLOROS, darkTheme = dark.value) {
                 Box(Modifier.background(Color.Magenta)) { ColorOsSwitch(false, { changes++ }) }
             }
         }

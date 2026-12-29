@@ -38,6 +38,24 @@ class AutomaticContextTest {
         App.repo.snapshots.value = mapOf(node.sourceId to SourceSnapshot(node.sourceId, null, null, emptyList(), listOf(node), 1))
     }
 
+    @Test fun runningChecksCannotCommitAcrossTargetProfileSourceOrNetworkChanges() {
+        fun snapshot() = app.farvater.vpn.engine.NetworkContext(ApplicationProvider.getApplicationContext<Application>())
+        val target = snapshot()
+        assertTrue(target.current())
+        App.prefs.settings = App.prefs.settings.copy(testUrl = app.farvater.vpn.data.ProbeUrls.CLOUDFLARE)
+        assertFalse(target.current())
+        val profile = snapshot()
+        App.prefs.rememberProfile(node.id, NodeProfile(mux = true))
+        assertFalse(profile.current(node.id))
+        assertTrue(profile.current("unrelated-node"))
+        val source = snapshot()
+        App.repo.snapshots.value = emptyMap()
+        assertFalse(source.current())
+        val connection = snapshot()
+        VpnBus.networkEpoch.incrementAndGet()
+        assertFalse(connection.current())
+    }
+
     @Test fun unchangedRequestRetainsTheExactVerifiedNodeAndProfile() {
         val profile = NodeProfile(fragment = true)
         App.prefs.rememberProfile(node.id, profile)

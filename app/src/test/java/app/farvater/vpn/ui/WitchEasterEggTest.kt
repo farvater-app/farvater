@@ -29,7 +29,7 @@ import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.WitchCatTaps
 import app.farvater.vpn.ui.components.WitchHero
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -78,7 +78,7 @@ class WitchEasterEggTest {
         rule.setContent {
             view = LocalView.current
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                ZefyTheme(style = UiStyle.WITCH) {
+                FarvaterTheme(style = UiStyle.WITCH) {
                     Box(Modifier.size(360.dp, 236.dp)) { WitchHero(mode, { toggles++ }) }
                 }
             }

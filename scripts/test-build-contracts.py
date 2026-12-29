@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -16,6 +17,56 @@ spec.loader.exec_module(natives)
 
 
 class BuildContractsTest(unittest.TestCase):
+    def test_native_libraries_require_full_linker_hardening(self):
+        import struct
+        from android_elf import verify_hardening
+
+        def fixture(load_flags=5, stack_flags=6, dynamic_flags=8):
+            data = bytearray(320)
+            data[:6] = b"\x7fELF\x02\x01"
+            struct.pack_into("<HH", data, 16, 3, 183)
+            struct.pack_into("<Q", data, 32, 64)
+            struct.pack_into("<HH", data, 54, 56, 4)
+            for index, (kind, flags, offset, length, alignment) in enumerate((
+                    (1, load_flags, 0, len(data), 16384),
+                    (0x6474E551, stack_flags, 0, 0, 16),
+                    (0x6474E552, 4, 288, 32, 1),
+                    (2, 6, 288, 32, 8))):
+                struct.pack_into("<IIQQQQQQ", data, 64 + index * 56,
+                                 kind, flags, offset, 0, 0, length, length, alignment)
+            struct.pack_into("<qQqQ", data, 288, 30, dynamic_flags, 0, 0)
+            return data
+
+        verify_hardening(fixture(), "arm64-v8a")
+        for kwargs in ({"load_flags": 7}, {"stack_flags": 7}, {"dynamic_flags": 0}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                verify_hardening(fixture(**kwargs), "arm64-v8a")
+
+    def test_private_components_and_backup_policy_are_explicit(self):
+        ns = "{http://schemas.android.com/apk/res/android}"
+        root = ROOT / "app/src/main"
+        app = ET.parse(root / "AndroidManifest.xml").getroot().find("application")
+        self.assertEqual("false", app.get(ns + "allowBackup"))
+        self.assertEqual("@xml/backup_rules", app.get(ns + "fullBackupContent"))
+        self.assertEqual("@xml/data_extraction_rules", app.get(ns + "dataExtractionRules"))
+        for component in ("app.farvater.vpn.vpn.VpnWidget", "app.farvater.vpn.vpn.BootReceiver",
+                          "app.farvater.vpn.vpn.ToggleActivity", "app.farvater.vpn.vpn.FarvaterVpnService"):
+            declaration = next(child for child in app if child.get(ns + "name") == component)
+            self.assertEqual("false", declaration.get(ns + "exported"))
+        domains = {"root", "file", "database", "sharedpref", "external", "device_root", "device_file", "device_database", "device_sharedpref"}
+        legacy = ET.parse(root / "res/xml/backup_rules.xml").getroot()
+        modern = ET.parse(root / "res/xml/data_extraction_rules.xml").getroot()
+        for section in (legacy, modern.find("cloud-backup"), modern.find("device-transfer")):
+            self.assertEqual(domains, {entry.get("domain") for entry in section.findall("exclude") if entry.get("path") == "."})
+
+    def test_dex_modified_utf8_does_not_hide_jni_methods(self):
+        spec = importlib.util.spec_from_file_location("apk", ROOT / "scripts/check-release-apk.py")
+        apk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(apk)
+        dump = (b"Class #0\nClass descriptor : 'Lexample/Bridge;'\n"
+                b"literal: '\xc0\x80'\nname : 'start'\ntype : '()V'\naccess : 0x0001 (PUBLIC)\n")
+        self.assertEqual({"Lexample/Bridge;": [("start", "()V", "PUBLIC")]}, apk.dex_classes(dump))
+
     def test_hev_source_and_recursive_dependencies_must_match_clean_pins(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -121,8 +172,8 @@ class BuildContractsTest(unittest.TestCase):
 
     def test_release_version_is_validated_as_data(self):
         text = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('"-PzefyVersion=$TAG"', text)
-        self.assertNotIn("-PzefyVersion=${{", text)
+        self.assertIn('"-PfarvaterVersion=$TAG"', text)
+        self.assertNotIn("-PfarvaterVersion=${{", text)
         self.assertIn("TAG: ${{ needs.check.outputs.tag }}", text)
         lines = text.splitlines()
         start = next(i for i, line in enumerate(lines) if 'TAG="${GITHUB_REF_NAME##*/}"' in line)
@@ -190,25 +241,87 @@ class BuildContractsTest(unittest.TestCase):
                 natives.verify(root)
 
 
-    def test_zefy_update_feed_is_package_scoped_and_keeps_legacy_feed_separate(self):
-        generator = (ROOT / "scripts/make-update-json.py").read_text()
+    def test_update_feed_matches_the_application_id_and_preserves_legacy_feeds(self):
+        gradle = (ROOT / "app/build.gradle.kts").read_text()
         updates = (ROOT / "app/src/main/java/app/farvater/vpn/data/Updates.kt").read_text()
         release = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('\"applicationId\": \"app.farvater.vpn\"', generator)
+        self.assertIn('applicationId = "farvater.app"', gradle)
+        self.assertIn('namespace = "app.farvater.vpn"', gradle)
         self.assertIn('isForApplication(BuildConfig.APPLICATION_ID)', updates)
-        self.assertIn('releases/latest/download/zefy-update.json', updates)
-        self.assertIn('/updates/zefy-update.json', updates)
-        self.assertIn('dist/zefy-update.json', release)
-        self.assertIn('cp dist/zefy-update.json upd/zefy-update.json', release)
+        self.assertEqual(3, updates.count('farvater-update.json'))
+        self.assertIn('cp dist/farvater-update.json upd/farvater-update.json', release)
+        self.assertNotRegex(release, r'dist/(?!farvater-)[\w-]+-update\.json')
         self.assertNotIn('dist/update.json', release)
+        self.assertIn("name='farvater[.]app'", release)
+
+    def test_launcher_and_providers_keep_the_namespace_separate_from_the_package(self):
+        import xml.etree.ElementTree as ET
+        android = "{http://schemas.android.com/apk/res/android}"
+        app = ET.parse(ROOT / "app/src/main/AndroidManifest.xml").find("application")
+        self.assertEqual("@string/app_name", app.get(android + "label"))
+        self.assertEqual("false", app.get(android + "allowBackup"))
+        aliases = app.findall("activity-alias")
+        self.assertTrue(aliases)
+        for alias in aliases:
+            self.assertEqual("app.farvater.vpn.FarvaterActivity", alias.get(android + "targetActivity"))
+            self.assertTrue(alias.get(android + "name").startswith("app.farvater.vpn."))
+        providers = app.findall("provider")
+        self.assertEqual({"${applicationId}." + suffix for suffix in ("apk", "files", "probes")},
+                         {item.get(android + "authorities") for item in providers})
+        for item in providers:
+            self.assertEqual("false", item.get(android + "exported"))
+
+    def test_manifest_requires_all_variants_and_matches_gradle_versions(self):
+        for version, code in (("1.0.36", 10036), ("1.0.36-beta2", 10035)):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                dest = Path(directory)
+                args = ["python3", str(ROOT / "scripts/make-update-json.py"), version,
+                        "farvater-app/farvater", "v" + version, str(dest / "notes"), directory]
+                for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal"):
+                    (dest / f"Farvater-{version}-{abi}.apk").write_bytes(abi.encode())
+                manifest = json.loads(subprocess.check_output(args))
+                self.assertEqual("farvater.app", manifest["applicationId"])
+                self.assertEqual(code, manifest["versionCode"])
+                self.assertEqual(version, manifest["versionName"])
+                self.assertEqual(5, len(manifest["assets"]))
+                for abi, asset in manifest["assets"].items():
+                    self.assertEqual(len(abi), asset["size"])
+                    self.assertEqual(hashlib.sha256(abi.encode()).hexdigest(), asset["sha256"])
+                    self.assertTrue(asset["url"].endswith(f"/v{version}/Farvater-{version}-{abi}.apk"))
+                (dest / f"Farvater-{version}-x86.apk").unlink()
+                self.assertNotEqual(0, subprocess.run(args, capture_output=True).returncode)
 
     def test_release_signing_preflight_checks_secrets_and_pinned_certificate(self):
         release = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn('KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD', release)
-        self.assertIn('keytool -certreq', release)
-        self.assertIn('keytool -list -v', release)
-        self.assertIn('b0a472bf916a9eafa914b8b15040f72ca5b394bcf75d99e2bf39e7e0934336e0', release)
-        self.assertIn('[[ \"$signer\" == \"$expected_cert\" ]]', release)
+        gradle = (ROOT / "app/build.gradle.kts").read_text()
+        for text in (release, gradle):
+            self.assertNotRegex(text, r"secrets\.[A-Z0-9]+_KEY(?:STORE)?_")
+            self.assertNotIn("FARVATER_KEY", text)
+            self.assertNotIn("keystore.properties", text)
+            self.assertIn("FARVATER_APP_KEYSTORE_PASSWORD", text)
+            self.assertIn("signing/farvater.app.sha256", text)
+            self.assertIn("PKCS12", text)
+            self.assertIn("farvater.app", text)
+        self.assertIn("environment: farvater-app-release", release)
+        self.assertIn("secrets.FARVATER_APP_KEYSTORE_BASE64", release)
+        self.assertIn("keytool -exportcert", release)
+        self.assertIn("trap 'rm -f", release)
+        self.assertIn('[[ "$actual" == "$expected_cert" ]]', release)
+        self.assertIn('[[ "$signer" == "$expected_cert" ]]', release)
+        self.assertLess(release.index(":app:assembleRelease"), release.index("secrets.FARVATER_APP_KEYSTORE"))
+        self.assertLess(release.index("keytool -exportcert"), release.index('apksigner" sign'))
+        self.assertNotIn("b0a472bf916a9eaf", release.lower())
+        self.assertIn("HexFormat.of().formatHex(digest) == pin", gradle)
+
+    def test_new_key_requires_a_terminal_and_never_replaces_a_directory(self):
+        script = ROOT / "scripts/create-release-key.sh"
+        subprocess.run(["bash", "-n", script], check=True)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "owner"
+            status = subprocess.run(["bash", script, path], stdin=subprocess.DEVNULL, capture_output=True)
+            self.assertNotEqual(0, status.returncode)
+            self.assertFalse(path.exists())
+            self.assertIn('mkdir -m 700 -- "$dir"', script.read_text())
 
 
 if __name__ == "__main__":

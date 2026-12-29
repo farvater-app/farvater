@@ -122,7 +122,18 @@ class GalsProbeTest {
         assertTrue(measured.usable)
         assertNull(measured.target)
         assertEquals(0L, measured.speedBps)
-        assertEquals(listOf(ProbeUrls.CLOUDFLARE, ProbeUrls.CLOUDFLARE), urls)
+        assertEquals(listOf(ProbeUrls.CLOUDFLARE), urls)
+    }
+
+    @Test fun unavailableControlDoesNotTriggerRecovery() = runBlocking {
+        for (code in listOf(200, 429, 500, 503)) {
+            var calls = 0
+            val result = GalsProbe.measure(client { calls++; code to "" },
+                GalsGroup("ordinary", "Ordinary"), ProbeUrls.GOOGLE, null)
+            assertTrue(result.deferred)
+            assertFalse(result.usable)
+            assertEquals(1, calls)
+        }
     }
 
     @Test fun invalidGroupDoesNotSendRequests() = runBlocking {
@@ -167,7 +178,9 @@ class GalsProbeTest {
         assertArrayEquals(expected, questions.single())
     }
 
-    private fun client(answer: (String) -> Pair<Int, String>) = OkHttpClient.Builder().addInterceptor { chain ->
+    private fun client(answer: (String) -> Pair<Int, String>) = OkHttpClient.Builder()
+        .proxy(java.net.Proxy(java.net.Proxy.Type.SOCKS, java.net.InetSocketAddress("127.0.0.1", 1)))
+        .addInterceptor { chain ->
         val (code, body) = answer(chain.request().url.toString())
         Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("test")
             .body(body.toResponseBody("text/html".toMediaType())).build()

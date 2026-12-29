@@ -2,17 +2,22 @@ package app.farvater.vpn.engine
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.Process
 import androidx.core.content.getSystemService
 
 object VpnExclusivity {
-    fun activeVpn(context: Context): Boolean {
+    fun activeVpn(context: Context, ownSession: Boolean = false): Boolean {
         val manager = context.getSystemService<ConnectivityManager>() ?: return false
         val networks = runCatching { manager.allNetworks }.getOrNull() ?: return false
-        return networks.any { network -> isVpn(manager, network) }
+        return networks.any { network ->
+            val caps = manager.getNetworkCapabilities(network) ?: return@any false
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                conflicts(ownSession, if (Build.VERSION.SDK_INT >= 30) caps.ownerUid else null, Process.myUid())
+        }
     }
 
-    internal fun isVpn(manager: ConnectivityManager, network: Network): Boolean =
-        manager.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+    internal fun conflicts(ownSession: Boolean, ownerUid: Int?, appUid: Int): Boolean =
+        !ownSession || (ownerUid != null && ownerUid != appUid)
 }

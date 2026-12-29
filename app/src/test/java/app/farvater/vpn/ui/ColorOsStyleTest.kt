@@ -29,7 +29,7 @@ import app.farvater.vpn.ui.ios.IosSegmented
 import app.farvater.vpn.ui.ios.IosSwitch
 import app.farvater.vpn.ui.ios.IosRow
 import app.farvater.vpn.ui.ios.powerSave
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.ui.theme.colorOsColors
 import org.junit.After
 import org.junit.Assert.*
@@ -56,12 +56,12 @@ class ColorOsStyleTest {
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
-                ZefyTheme(style = UiStyle.COLOROS) {
-                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
+                FarvaterTheme(style = UiStyle.COLOROS) {
+                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
         }
-        listOf("Длинный заголовок", "Farvater", "Узлы", "Источники", "Настройки").forEach { title ->
+        listOf("Длинный заголовок", "Фарватер", "Узлы", "Источники", "Настройки").forEach { title ->
             val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             rule.onNodeWithText(title).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertFalse("$title size=${layouts.single().size} lines=${layouts.single().lineCount} width=${layouts.single().didOverflowWidth} height=${layouts.single().didOverflowHeight} paragraphWidth=${layouts.single().multiParagraph.width} maxIntrinsic=${layouts.single().multiParagraph.intrinsics.maxIntrinsicWidth} constraints=${layouts.single().layoutInput.constraints} font=${layouts.single().layoutInput.density}", layouts.single().hasVisualOverflow)
@@ -84,7 +84,7 @@ class ColorOsStyleTest {
         var density = 1f
         rule.setContent {
             density = androidx.compose.ui.platform.LocalDensity.current.density
-            ZefyTheme(style = UiStyle.COLOROS) {
+            FarvaterTheme(style = UiStyle.COLOROS) {
                 IosSegmented(listOf("Все", "Живые", "Reality", "XHTTP"), 0, {})
             }
         }
@@ -106,7 +106,7 @@ class ColorOsStyleTest {
         }
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides haptics) {
-                ZefyTheme(style = UiStyle.COLOROS) {
+                FarvaterTheme(style = UiStyle.COLOROS) {
                     androidx.compose.foundation.layout.Column {
                         IosSwitch(standalone.value, { standalone.value = it; changes++ }, androidx.compose.ui.Modifier.testTag("standalone"))
                         IosRow("Строка", checked = row.value, onCheckedChange = { row.value = it; changes++ })
@@ -128,7 +128,7 @@ class ColorOsStyleTest {
         rule.mainClock.autoAdvance = false
         val mode = mutableStateOf(ConnectMode.Idle)
         var clicks = 0
-        rule.setContent { ZefyTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, { clicks++ }) } }
+        rule.setContent { FarvaterTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, value ->
             rule.runOnIdle { mode.value = value }
@@ -148,7 +148,7 @@ class ColorOsStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
+            FarvaterTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
         }
         applyChanges()
         rule.mainClock.advanceTimeBy(600)
@@ -171,7 +171,7 @@ class ColorOsStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
+            FarvaterTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
         }
         for (target in listOf(ConnectMode.Searching, ConnectMode.Connecting)) {
             rule.runOnIdle { mode.value = target }
@@ -199,7 +199,7 @@ class ColorOsStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
+            FarvaterTheme(style = UiStyle.COLOROS) { ColorOsConnect(mode.value, {}) }
         }
         applyChanges()
         rule.mainClock.advanceTimeBy(500)

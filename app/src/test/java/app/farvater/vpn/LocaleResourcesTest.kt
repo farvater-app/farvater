@@ -38,6 +38,14 @@ class LocaleResourcesTest {
         }
     }
 
+    @Test fun launcherAndWelcomeUseTheLocalizedName() {
+        for ((folder, name) in listOf("values" to "Фарватер", "values-en" to "Farvater", "values-fa" to "Farvater")) {
+            val strings = entries(folder, "strings.xml")
+            assertEquals(name, strings["app_name"])
+            assertTrue(strings.getValue("welcome_title").contains(name))
+        }
+    }
+
     @Test fun pluralResourcesExistInAllThreeLanguages() {
         val russian = entries("values", "plurals.xml")
         for (folder in listOf("values-en", "values-fa")) {

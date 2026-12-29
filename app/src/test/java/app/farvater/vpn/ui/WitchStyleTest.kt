@@ -38,7 +38,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.components.ConnectMode
 import app.farvater.vpn.ui.components.WitchHero
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.ui.theme.Ios
 import app.farvater.vpn.ui.theme.IosColors
 import app.farvater.vpn.ui.theme.WitchColors
@@ -64,12 +64,12 @@ class WitchStyleTest {
     @Test fun largeTextKeepsTitlesAndTabsComplete() {
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                ZefyTheme(style = UiStyle.WITCH) {
-                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") { Text("Выключен") } }
+                FarvaterTheme(style = UiStyle.WITCH) {
+                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") { Text("Выключен") } }
                 }
             }
         }
-        listOf("Длинный заголовок", "Farvater", "Узлы", "Источники", "Настройки").forEach { text ->
+        listOf("Длинный заголовок", "Фарватер", "Узлы", "Источники", "Настройки").forEach { text ->
             val layouts = mutableListOf<TextLayoutResult>()
             rule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val layout = layouts.single()
@@ -79,7 +79,7 @@ class WitchStyleTest {
 
     @Test fun lightSystemKeepsWitchDarkAndTextReadable() {
         lateinit var colors: IosColors
-        rule.setContent { ZefyTheme(darkTheme = false, style = UiStyle.WITCH) { colors = Ios.colors } }
+        rule.setContent { FarvaterTheme(darkTheme = false, style = UiStyle.WITCH) { colors = Ios.colors } }
         assertTrue(colors.dark)
         assertEquals(WitchColors, colors)
         listOf(colors.background, colors.cell, colors.cellRaised, colors.fill).forEach { bg ->
@@ -93,7 +93,7 @@ class WitchStyleTest {
         var mode by mutableStateOf(ConnectMode.Idle)
         var clicks = 0
         rule.mainClock.autoAdvance = false
-        rule.setContent { ZefyTheme(style = UiStyle.WITCH) { WitchHero(mode, { clicks++ }) } }
+        rule.setContent { FarvaterTheme(style = UiStyle.WITCH) { WitchHero(mode, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, state ->
             rule.runOnIdle { mode = state }
@@ -125,7 +125,7 @@ class WitchStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WITCH) {
+            FarvaterTheme(style = UiStyle.WITCH) {
                 CompositionLocalProvider(LocalWitchDate provides date) {
                     Box(Modifier.size(360.dp, 236.dp)) { WitchHero(ConnectMode.Connected, {}) }
                 }

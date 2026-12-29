@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -16,8 +18,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.farvater.vpn.core.parser.LinkParser
 import app.farvater.vpn.data.Prefs
 import app.farvater.vpn.data.UiStyle
+import app.farvater.vpn.engine.TestMethod
+import app.farvater.vpn.engine.TestResult
 import app.farvater.vpn.ui.screens.ServersScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +40,7 @@ class FavoritesTest {
         var selected = 0
         rule.setContent {
             var settings by remember { mutableStateOf(app.farvater.vpn.data.AppSettings()) }
-            ZefyTheme(style = UiStyle.IOS) {
+            FarvaterTheme(style = UiStyle.IOS) {
                 ServersScreen(
                     state = UiState(settings = settings, nodes = listOf(first, second)),
                     onSelect = { selected++ }, onTestAll = {}, onCancelTest = {}, onDeleteManual = {}, onCopied = {},
@@ -50,6 +54,23 @@ class FavoritesTest {
         rule.onNodeWithText("Первый").assertIsDisplayed()
         rule.onNodeWithText("Второй").assertDoesNotExist()
         assertEquals(0, selected)
+    }
+
+    @Test fun bestBadgeFollowsSearchResultsWhenChecksFinish() {
+        val results = mutableStateOf(mapOf(first.id to TestResult(first.id, 10, TestMethod.REAL)))
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.IOS) {
+                ServersScreen(
+                    state = UiState(nodes = listOf(first, second), results = results.value),
+                    onSelect = {}, onTestAll = {}, onCancelTest = {}, onDeleteManual = {}, onCopied = {},
+                )
+            }
+        }
+        rule.onNode(hasSetTextAction()).performTextInput("Второй")
+        rule.onNodeWithText("Первый").assertDoesNotExist()
+        rule.onNodeWithText("Лучший").assertDoesNotExist()
+        rule.runOnIdle { results.value = results.value + (second.id to TestResult(second.id, 100, TestMethod.REAL)) }
+        rule.onNodeWithText("Лучший").assertIsDisplayed()
     }
 
     @Test fun favoritesSurviveRestartAndSubscriptionRename() {

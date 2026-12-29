@@ -1,9 +1,11 @@
 package app.farvater.vpn.data
 
 import app.farvater.vpn.R
+import android.app.ActivityManager
 import android.content.Context
 import app.farvater.vpn.BuildConfig
 import app.farvater.vpn.core.model.ProxyNode
+import app.farvater.vpn.core.parser.SubscriptionLimit
 import app.farvater.vpn.core.parser.SubscriptionLimitException
 import app.farvater.vpn.core.parser.SubscriptionParser
 import app.farvater.vpn.core.parser.Usage
@@ -17,6 +19,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
@@ -43,6 +47,7 @@ data class SourceSnapshot(
 class SubscriptionRepository(context: Context, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
     val snapshots = MutableStateFlow<Map<String, SourceSnapshot>>(emptyMap())
     private val fetchTokens = HashMap<String, Any>()
+    private val fetchSlots = Semaphore(if (context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true) 1 else 3)
     private val preferences = context.getSharedPreferences("farvater", Context.MODE_PRIVATE)
     private val application = context.applicationContext as android.app.Application
     private val dir = File(context.filesDir, "subs").apply { mkdirs() }
@@ -74,81 +79,91 @@ class SubscriptionRepository(context: Context, private val ioDispatcher: Corouti
         if (!isCurrent()) return empty
         val token = synchronized(this) { Any().also { fetchTokens[sourceId] = it } }
         return withContext(ioDispatcher) {
-            val client = if (viaTunnel) tunnelClient else baseClient
-            var lastError: String? = null
-            var receivedContent = false
-            var budgetRejected = false
-            var budgetError: String? = null
-            for (url in urls) for (asJson in if (json) listOf(true, false) else listOf(false)) {
-                try {
-                    if (!requestCurrent(sourceId, token, isCurrent)) return@withContext empty
-                    val base = SafeHttp.parse(url) ?: throw IOException(application.localizedString(R.string.error_subscription_address))
-                    val target = if (asJson) base.jsonVariant() ?: continue else base
-                    SafeHttp.execute(
-                        client, target,
-                        headers = mapOf("User-Agent" to "Farvater/${BuildConfig.VERSION_NAME}"),
-                        privateHeaders = extraHeaders,
-                    ).use { response ->
-                        if (!response.isSuccessful) {
-                            lastError = "HTTP ${response.code}"
-                            return@use
-                        }
-                        receivedContent = true
-                        val body = response.body?.let(::readLimited).orEmpty()
-                        val headers = response.headers.toMultimap()
-                            .filterKeys { it.lowercase() in KEPT_HEADERS }
-                            .mapValues { it.value.firstOrNull().orEmpty() }
-                        val parsed = SubscriptionParser.parse(body, sourceId, headers)
-                        if (parsed.nodes.isEmpty() && parsed.notices.isEmpty()) {
-                            lastError = if (body.trimStart().startsWith("<")) {
-                                application.localizedString(R.string.error_subscription_html)
-                            } else if (parsed.skipped.isNotEmpty()) {
-                                application.localizedString(R.string.import_rejected, application.importReasons(parsed.skipped))
-                            } else {
-                                application.localizedString(R.string.error_subscription_empty)
+            fetchSlots.withPermit {
+                val client = if (viaTunnel) tunnelClient else baseClient
+                var lastError: String? = null
+                var receivedResponse = false
+                var budgetError: String? = null
+                for (url in urls) for (asJson in if (json) listOf(true, false) else listOf(false)) {
+                    try {
+                        if (!requestCurrent(sourceId, token, isCurrent)) return@withContext empty
+                        val base = SafeHttp.parse(url) ?: throw LocalizedIOException(R.string.error_subscription_address)
+                        val target = if (asJson) base.jsonVariant() ?: continue else base
+                        SafeHttp.execute(
+                            client, target,
+                            headers = mapOf("User-Agent" to "Farvater/${BuildConfig.VERSION_NAME}"),
+                            privateHeaders = extraHeaders,
+                        ).use { response ->
+                            receivedResponse = true
+                            if (!response.isSuccessful) {
+                                lastError = "HTTP ${response.code}"
+                                return@use
                             }
-                            return@use
-                        }
-                        val snapshot = SourceSnapshot(
-                            sourceId, parsed.title, parsed.announce, parsed.notices, parsed.nodes,
-                            updatedAt = System.currentTimeMillis(),
-                            skipped = parsed.skipped,
-                            intervalHours = parsed.updateIntervalHours,
-                            usage = parsed.usage,
-                        )
-                        val context = currentCoroutineContext()
-                        synchronized(this@SubscriptionRepository) {
-                            context.ensureActive()
-                            if (fetchTokens[sourceId] === token && isCurrent()) {
-                                ProfileStorage.write(File(dir, "$sourceId.txt"), body)
-                                ProfileStorage.write(File(dir, "$sourceId.headers"),
-                                    headers.entries.joinToString("\n") { "${it.key}: ${it.value}" })
-                                val interval = File(dir, "$sourceId.interval")
-                                parsed.updateIntervalHours?.let { interval.writeText(it.toString()) } ?: interval.delete()
-                                publish(sourceId, snapshot)
+                            val body = response.body?.let(::readLimited).orEmpty()
+                            val headers = response.headers.toMultimap()
+                                .filterKeys { it.lowercase() in KEPT_HEADERS }
+                                .mapValues { it.value.firstOrNull().orEmpty() }
+                            val parsed = SubscriptionParser.parseRemote(body, sourceId, headers)
+                            val unavailableRkp = (sourceId == "rkp-wl" || sourceId == "rkp-bl") &&
+                                (parsed.nodes.isEmpty() || parsed.nodes.size <= 2 && parsed.nodes.any {
+                                    it.name.contains("подпис", ignoreCase = true) && it.name.contains("не работает", ignoreCase = true)
+                                })
+                            if (unavailableRkp || parsed.nodes.isEmpty() && parsed.notices.isEmpty()) {
+                                lastError = if (body.trimStart().startsWith("<")) {
+                                    application.localizedString(R.string.error_subscription_html)
+                                } else if (parsed.skipped.isNotEmpty()) {
+                                    application.localizedString(R.string.import_rejected, application.importReasons(parsed.skipped))
+                                } else {
+                                    application.localizedString(R.string.error_subscription_empty)
+                                }
+                                return@use
                             }
+                            val snapshot = SourceSnapshot(
+                                sourceId, parsed.title, parsed.announce, parsed.notices, parsed.nodes,
+                                updatedAt = System.currentTimeMillis(),
+                                skipped = parsed.skipped,
+                                intervalHours = parsed.updateIntervalHours,
+                                usage = parsed.usage,
+                            )
+                            val context = currentCoroutineContext()
+                            synchronized(this@SubscriptionRepository) {
+                                context.ensureActive()
+                                if (fetchTokens[sourceId] === token && isCurrent()) {
+                                    ProfileStorage.write(File(dir, "$sourceId.txt"), body)
+                                    ProfileStorage.write(File(dir, "$sourceId.headers"),
+                                        headers.entries.joinToString("\n") { "${it.key}: ${it.value}" })
+                                    val interval = File(dir, "$sourceId.interval")
+                                    parsed.updateIntervalHours?.let { interval.writeText(it.toString()) } ?: interval.delete()
+                                    publish(sourceId, snapshot)
+                                }
+                            }
+                            return@withContext snapshot
                         }
-                        return@withContext snapshot
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: SubscriptionLimitException) {
+                        budgetError = limitMessage(e)
+                    } catch (e: Exception) {
+                        when {
+                            e is java.security.GeneralSecurityException ->
+                                lastError = application.localizedString(R.string.profile_storage_unavailable)
+                            e is LocalizedError -> lastError = e.userMessage(application)
+                            lastError == null -> lastError = application.localizedString(R.string.source_network_unavailable)
+                        }
                     }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: SubscriptionLimitException) {
-                    budgetError = application.localizedString(R.string.error_subscription_complexity)
-                    budgetRejected = true
-                } catch (e: Exception) {
-                    lastError = e.userMessage(application)
                 }
-            }
-            val context = currentCoroutineContext()
-            synchronized(this@SubscriptionRepository) {
-                context.ensureActive()
-                val cached = snapshots.value[sourceId].takeIf { budgetRejected } ?: loadCached(sourceId)
-                val unavailable = urls.isNotEmpty() && !receivedContent
-                val error = budgetError ?: lastError
-                val snapshot = cached?.copy(error = error, networkUnavailable = unavailable)
-                    ?: SourceSnapshot(sourceId, null, null, emptyList(), emptyList(), 0, error = error, networkUnavailable = unavailable)
-                if (fetchTokens[sourceId] === token && isCurrent()) publish(sourceId, snapshot)
-                snapshot
+                val context = currentCoroutineContext()
+                synchronized(this@SubscriptionRepository) {
+                    context.ensureActive()
+                    val cached = snapshots.value[sourceId]?.takeIf { it.nodes.isNotEmpty() || it.notices.isNotEmpty() }
+                        ?: loadCached(sourceId)
+                    val unavailable = urls.isNotEmpty() && !receivedResponse
+                    val error = budgetError ?: lastError
+                    val snapshot = cached?.copy(error = error, networkUnavailable = unavailable)
+                        ?: SourceSnapshot(sourceId, null, null, emptyList(), emptyList(), 0, error = error, networkUnavailable = unavailable)
+                    if (fetchTokens[sourceId] === token && isCurrent()) publish(sourceId, snapshot)
+                    snapshot
+                }
             }
         }
     }
@@ -186,17 +201,17 @@ class SubscriptionRepository(context: Context, private val ioDispatcher: Corouti
     }
 
     private fun readLimited(body: ResponseBody): String {
-        if (body.contentLength() > MAX_BODY) throw IOException(application.localizedString(R.string.error_subscription_size, MAX_BODY / 1024 / 1024))
+        if (body.contentLength() > MAX_BODY) throw LocalizedIOException(R.string.error_subscription_size, MAX_BODY / 1024 / 1024)
         val source = body.source()
-        if (source.request(MAX_BODY + 1)) throw IOException(application.localizedString(R.string.error_subscription_size, MAX_BODY / 1024 / 1024))
+        if (source.request(MAX_BODY + 1)) throw LocalizedIOException(R.string.error_subscription_size, MAX_BODY / 1024 / 1024)
         return source.buffer.readUtf8()
     }
 
     @Synchronized
     fun loadCached(sourceId: String): SourceSnapshot? = try {
         readCached(sourceId)
-    } catch (_: SubscriptionLimitException) {
-        limitedProfile(sourceId)
+    } catch (e: SubscriptionLimitException) {
+        limitedProfile(sourceId, e)
     } catch (_: java.security.GeneralSecurityException) {
         unavailableProfile(sourceId)
     } catch (_: IOException) {
@@ -206,8 +221,16 @@ class SubscriptionRepository(context: Context, private val ioDispatcher: Corouti
     private fun unavailableProfile(sourceId: String) = SourceSnapshot(sourceId, null, null, emptyList(), emptyList(), 0,
         error = application.localizedString(R.string.profile_storage_unavailable))
 
-    private fun limitedProfile(sourceId: String) = SourceSnapshot(sourceId, null, null, emptyList(), emptyList(), 0,
-        error = application.localizedString(R.string.error_subscription_complexity))
+    private fun limitMessage(error: SubscriptionLimitException): String = when (error.limit) {
+        SubscriptionLimit.ENTRIES -> application.localizedString(R.string.error_subscription_entries, error.maximum ?: SubscriptionParser.MAX_SCANNED_ENTRIES)
+        SubscriptionLimit.NODES -> application.localizedString(R.string.error_subscription_nodes, error.maximum ?: SubscriptionParser.MAX_NODES)
+        SubscriptionLimit.ENTRY_SIZE -> application.localizedString(R.string.error_subscription_entry_size, error.maximum ?: SubscriptionParser.MAX_LINK_CHARS)
+        SubscriptionLimit.INPUT, SubscriptionLimit.RETAINED -> application.localizedString(R.string.error_subscription_parse_size)
+        SubscriptionLimit.COMPLEXITY -> application.localizedString(R.string.error_subscription_complexity)
+    }
+
+    private fun limitedProfile(sourceId: String, error: SubscriptionLimitException) = SourceSnapshot(sourceId, null, null, emptyList(), emptyList(), 0,
+        error = limitMessage(error))
 
     private fun readCached(sourceId: String): SourceSnapshot? {
         if (sourceId == ProxyNode.MANUAL_SOURCE) {
@@ -221,7 +244,8 @@ class SubscriptionRepository(context: Context, private val ioDispatcher: Corouti
         val body = ProfileStorage.read(file) ?: return null
         val headers = ProfileStorage.read(File(dir, "$sourceId.headers"))?.lines().orEmpty()
             .filter { ':' in it }.associate { it.substringBefore(':').trim() to it.substringAfter(':').trim() }
-        val parsed = SubscriptionParser.parse(body, sourceId, headers)
+        val parsed = if (sourceId == ProxyNode.MANUAL_SOURCE) SubscriptionParser.parse(body, sourceId, headers)
+            else SubscriptionParser.parseRemote(body, sourceId, headers)
         val interval = File(dir, "$sourceId.interval").takeIf { it.exists() }?.readText()?.trim()?.toIntOrNull()
         return SourceSnapshot(
             sourceId, parsed.title, parsed.announce, parsed.notices, parsed.nodes, ProfileStorage.modified(file),

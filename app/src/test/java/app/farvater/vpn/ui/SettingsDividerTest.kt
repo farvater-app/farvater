@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import app.farvater.vpn.data.AppSettings
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.ui.screens.SettingsScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -22,7 +22,7 @@ class SettingsDividerTest {
 
     @Test fun languageHasASeparateBoundaryInEveryStyle() {
         val style = mutableStateOf(UiStyle.IOS)
-        rule.setContent { ZefyTheme(style = style.value) {
+        rule.setContent { FarvaterTheme(style = style.value) {
             SettingsScreen(AppSettings(uiStyle = style.value), {}, {})
         } }
         for (current in UiStyle.entries) {

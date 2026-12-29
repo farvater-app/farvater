@@ -1,0 +1,1 @@
+Version 1.0.36 installs alongside 1.0.35. Use a backup to transfer your settings. Gals now offers quick and in-depth checks. Results are saved when you switch away from the app. The network indicator shows how long ago allowlist and blocklist restrictions were assessed. Updated the Winter Night theme and Xray-core.

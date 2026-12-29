@@ -4,6 +4,7 @@ import app.farvater.vpn.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,7 @@ fun BypassAppsSheet(selected: Set<String>, ruApps: Set<String>, onChange: (Set<S
     val pm = context.packageManager
     var query by remember { mutableStateOf("") }
     val initialSelection = remember { selected }
-    val icons = remember { HashMap<String, ImageBitmap?>() }
+    val icons = remember { LruCache<String, ImageBitmap>(96) }
 
     IosSheet(title = stringResource(R.string.bypass_apps), onClose = onClose) {
         val apps by produceState<List<InstalledApp>?>(null) {
@@ -116,13 +117,13 @@ fun BypassAppsSheet(selected: Set<String>, ruApps: Set<String>, onChange: (Set<S
 }
 
 @Composable
-private fun AppIcon(pkg: String, pm: PackageManager, cache: HashMap<String, ImageBitmap?>) {
+private fun AppIcon(pkg: String, pm: PackageManager, cache: LruCache<String, ImageBitmap>) {
     val icon by produceState(cache[pkg], pkg) {
         if (value == null) {
             value = withContext(Dispatchers.IO) {
                 runCatching { pm.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap() }.getOrNull()
             }
-            cache[pkg] = value
+            value?.let { cache.put(pkg, it) }
         }
     }
     val bitmap = icon

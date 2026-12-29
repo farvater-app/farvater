@@ -54,11 +54,11 @@ class UpdateStateTest {
         shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
-            if (request.url.encodedPath.endsWith("/zefy-update.json")) {
+            if (request.url.encodedPath.endsWith("/farvater-update.json")) {
                 checkStarted.countDown()
                 if (!releaseCheck.await(8, TimeUnit.SECONDS)) throw IOException("bounded manifest fixture timed out")
                 Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("fixture")
-                    .body("""{"applicationId":"app.farvater.vpn","versionCode":$version,"versionName":"audit-refreshed","assets":{"universal":{"url":"${asset.url}","sha256":"${asset.sha256}","size":1}}}""".toResponseBody())
+                    .body("""{"applicationId":"farvater.app","versionCode":$version,"versionName":"audit-refreshed","assets":{"universal":{"url":"${asset.url}","sha256":"${asset.sha256}","size":1}}}""".toResponseBody())
                     .build()
             } else {
                 downloads.incrementAndGet()
@@ -78,7 +78,7 @@ class UpdateStateTest {
             .get(vm) as MutableStateFlow<UiState>
         state = flow
         state.value = state.value.copy(
-            update = UpdateInfo(version, "audit-existing", assets = mapOf("universal" to asset)),
+            update = UpdateInfo(version, "audit-existing", applicationId = app.packageName, assets = mapOf("universal" to asset)),
             updateStage = UpdateStage.Idle,
             showUpdate = true,
         )

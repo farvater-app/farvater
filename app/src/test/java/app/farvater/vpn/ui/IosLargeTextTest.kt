@@ -9,7 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import app.farvater.vpn.data.UiStyle
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class IosLargeTextTest {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)
             ) {
-                ZefyTheme(style = UiStyle.IOS) {
+                FarvaterTheme(style = UiStyle.IOS) {
                     androidx.compose.foundation.layout.Column {
                         app.farvater.vpn.ui.ios.IosSearchField("", {}, hint)
                         app.farvater.vpn.ui.ios.IosSegmented(labels, selected.value, { selected.value = it })
@@ -62,10 +62,10 @@ class IosLargeTextTest {
         RuntimeEnvironment.setFontScale(2f)
         val selected = mutableStateOf(Tab.Home)
         try {
-            rule.setContent { ZefyTheme(style = UiStyle.IOS) {
-                ZefyFrame(selected.value, { selected.value = it }) {}
+            rule.setContent { FarvaterTheme(style = UiStyle.IOS) {
+                FarvaterFrame(selected.value, { selected.value = it }) {}
             } }
-            listOf("Farvater", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
+            listOf("Фарватер", "Узлы", "Источники", "Настройки").forEachIndexed { index, title ->
                 val node = rule.onNodeWithText(title)
                 val layouts = mutableListOf<TextLayoutResult>()
                 node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }

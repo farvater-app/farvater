@@ -8,7 +8,7 @@ import app.farvater.vpn.engine.TestFailure
 import app.farvater.vpn.engine.TestMethod
 import app.farvater.vpn.engine.TestResult
 import app.farvater.vpn.ui.components.DelayLabel
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +22,7 @@ class NodeFailureLabelTest {
 
     @Test
     fun reliableReasonsHaveDifferentLabelsAndUnknownKeepsNoResponse() {
-        rule.setContent { ZefyTheme(dynamicColor = false) {
+        rule.setContent { FarvaterTheme(dynamicColor = false) {
             Column {
                 TestFailure.entries.forEach { DelayLabel(TestResult(it.name, -1, TestMethod.TCP, reason = it)) }
             }

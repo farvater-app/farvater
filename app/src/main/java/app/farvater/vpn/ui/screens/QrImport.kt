@@ -52,11 +52,9 @@ internal object ProfileQr {
     fun payload(text: String?): String? {
         val value = text?.trim()?.takeIf { it.length in 1..4096 } ?: return null
         val uri = Uri.parse(value)
-        val rawLink = if (uri.scheme in setOf("zefy", "farvater") && uri.host == "import") uri.getQueryParameter("url") else value
+        val rawLink = if (ImportLink.isWrapper(uri)) ImportLink.unwrap(uri) else value
         ImportLink.sanitize(rawLink)?.let { link ->
-            val scheme = link.substringBefore("://").lowercase()
-            return if (scheme == "http" || scheme == "https") scheme + "://" + link.substringAfter("://")
-                else link.takeIf { LinkParser.parse(it) != null }
+            return ImportLink.subscriptionUrl(link) ?: link.takeIf { LinkParser.parse(it) != null }
         }
         if (!value.startsWith("{") && !value.startsWith("[")) return null
         return try {

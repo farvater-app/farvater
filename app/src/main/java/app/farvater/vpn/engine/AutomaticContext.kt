@@ -41,7 +41,7 @@ class AutomaticContext private constructor(
             prefs.profileFor(node.id) == profile &&
             (reason != AutomaticReason.FAILOVER || prefs.settings.autoSwitch) &&
             (reason != AutomaticReason.MODE_SWITCH || (prefs.settings.modeNodes && mode != null && prefs.nodeForMode(mode) == node)) &&
-            (reason != AutomaticReason.OPTIMIZATION || policy.group?.periodicOptimization == true) &&
+            (reason != AutomaticReason.OPTIMIZATION || prefs.settings.autoSwitch && policy.group?.periodicOptimization == true) &&
             AutomaticNodes.resolve(node, prefs, repository, mode, policy) != null
     }
 

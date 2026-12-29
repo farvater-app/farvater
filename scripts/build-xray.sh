@@ -24,7 +24,7 @@ printf '%s  %s\n' "$(pin upstreamAarSha256)" "$work/upstream.aar" | sha256sum -c
 cd "$work"
 mkdir -p assets
 for asset in geoip.dat geosite.dat geoip-only-cn-private.dat; do unzip -p upstream.aar "assets/$asset" >"assets/$asset"; done
-cp "$root/native/xray/runtime_policy.go" "$root/native/xray/mobile_log.go" .
+cp "$root/native/xray/runtime_policy.go" "$root/native/xray/mobile_log.go" "$root/native/xray/gals_check.go" .
 patch --fuzz=0 -p1 <"$root/native/xray/console-output.patch"
 mobile=$(pin goMobileVersion)
 test "$(go list -mod=readonly -m -f '{{.Version}}' golang.org/x/mobile)" = "$mobile"
@@ -40,11 +40,11 @@ chmod -R u+w "$work/mobile-tools"
     go install ./cmd/gomobile ./cmd/gobind
 )
 export GOCACHE="$work/go-build"
-if [[ "${ZEFY_TEST_NATIVE:-0}" == 1 ]]; then
+if [[ "${FARVATER_TEST_NATIVE:-0}" == 1 ]]; then
     mkdir "$work/host-tests"
     cp "$work"/go.mod "$work"/go.sum "$work"/*.go "$root"/native/xray/*_test.go "$work/host-tests/"
     (cd "$work/host-tests" && go test -mod=readonly -tags=xrayintegration \
-        -run 'TestMobile(CoreCycles|RuntimePolicy|LogBoundsAndRedactsBursts)$' -v .)
+        -run 'TestMobile(GalsCheck|CoreCycles|RuntimePolicy|LogBoundsAndRedactsBursts)$' -v .)
     go clean -cache
 fi
 for abi in arm64 arm amd64 386; do

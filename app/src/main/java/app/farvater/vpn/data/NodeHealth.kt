@@ -1,5 +1,6 @@
 package app.farvater.vpn.data
 
+import app.farvater.vpn.engine.ProbeStats
 import app.farvater.vpn.engine.TestMethod
 import app.farvater.vpn.engine.TestResult
 import app.farvater.vpn.engine.TestFailure
@@ -7,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class NodeCheck(val delayMs: Long, val method: TestMethod, val at: Long, val fails: Int = 0,
-    val reason: TestFailure = TestFailure.UNKNOWN)
+    val reason: TestFailure = TestFailure.UNKNOWN, val stats: ProbeStats? = null)
 
 @Serializable
 data class FullNodeCheck(val failed: Set<String> = emptySet(), val at: Long = 0)
@@ -33,7 +34,7 @@ object NodeHealth {
                 r.nodeId in exempt -> before
                 else -> before + 1
             }
-            out[key] = NodeCheck(r.delayMs, r.method, r.at, fails, reason = r.reason)
+            out[key] = NodeCheck(r.delayMs, r.method, r.at, fails, reason = r.reason, stats = r.stats)
         }
         if (out.size <= LIMIT) return out
         return out.entries.sortedBy { it.value.at }.takeLast(LIMIT).associate { it.key to it.value }
@@ -43,10 +44,24 @@ object NodeHealth {
         history.filterValues { now - it.at < TTL_MS }
 
     fun results(history: Map<String, NodeCheck>, mode: String, now: Long = System.currentTimeMillis()): Map<String, TestResult> =
-        fresh(history, mode, now).map { (id, c) -> id to TestResult(id, c.delayMs, c.method, c.at, reason = c.reason) }.toMap()
+        fresh(history, mode, now).map { (id, c) -> id to TestResult(id, c.delayMs, c.method, c.at, reason = c.reason, stats = c.stats) }.toMap()
 
-    fun dead(history: Map<String, NodeCheck>, mode: String, now: Long = System.currentTimeMillis()): Set<String> =
-        fresh(history, mode, now).filter { it.second.fails >= DEAD_AFTER }.map { it.first }.toSet()
+    internal fun forDisplay(history: Map<String, NodeCheck>, mode: String, tcp: Boolean,
+        now: Long = System.currentTimeMillis()): Map<String, TestResult> =
+        fresh(history, mode, now).filter { (_, c) -> (c.method == TestMethod.TCP) == tcp && c.at <= now }
+            .associate { (id, c) -> id to TestResult(id, c.delayMs, c.method, c.at, reason = c.reason,
+                stats = c.stats, endpointOnly = tcp, control = false) }
+
+    fun dead(history: Map<String, NodeCheck>, mode: String, now: Long = System.currentTimeMillis()): Set<String> {
+        val prefix = "$mode/"
+        return buildSet {
+            for ((key, check) in history) {
+                if (check.fails >= DEAD_AFTER && key.startsWith(prefix) && now - check.at < TTL_MS) {
+                    add(key.removePrefix(prefix))
+                }
+            }
+        }
+    }
 
     fun completedCheck(
         expected: Set<String>,
@@ -64,7 +79,7 @@ object NodeHealth {
         history: Map<String, NodeCheck>,
         full: FullNodeCheck?,
         mode: String,
-        eligible: Set<String>,
+        eligible: Set<String>? = null,
         exempt: Set<String> = emptySet(),
         now: Long = System.currentTimeMillis(),
     ): Set<String> {
@@ -76,7 +91,8 @@ object NodeHealth {
                 latest == null || latest.delayMs <= 0 || now - latest.at >= TTL_MS
             }
         }
-        return (failed intersect eligible) - exempt
+        val visible = if (eligible == null) failed else failed intersect eligible
+        return if (exempt.isEmpty()) visible else visible - exempt
     }
 
     private fun fresh(history: Map<String, NodeCheck>, mode: String, now: Long): List<Pair<String, NodeCheck>> {

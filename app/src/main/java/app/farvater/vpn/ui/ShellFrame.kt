@@ -28,15 +28,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.farvater.vpn.ui.components.shellSpring
+import app.farvater.vpn.ui.components.rawlinePlate
 import app.farvater.vpn.ui.theme.Ios
 
 @Composable
 internal fun ShellFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostState, content: @Composable (PaddingValues) -> Unit) {
     val c = Ios.colors
     val flyme = Ios.flyme
+    val contour = Ios.contour
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bottom = navInset + if (flyme) 72.dp else 88.dp
-    val accent by animateColorAsState(if (flyme) c.tint else when (tab) {
+    val accent by animateColorAsState(if (flyme || contour) c.tint else when (tab) {
         Tab.Home -> c.blue
         Tab.Servers -> c.teal
         Tab.Sources -> c.indigo
@@ -44,12 +46,15 @@ internal fun ShellFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostSt
     }, shellSpring(), label = "sectionAccent")
     Surface(color = c.background, contentColor = c.label, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxWidth().height(220.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = if (flyme) 0.055f else 0.09f), Color.Transparent))))
+            if (!contour) Box(Modifier.fillMaxWidth().height(220.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = if (flyme) 0.055f else 0.09f), Color.Transparent))))
             CompositionLocalProvider(LocalBottomInset provides bottom) { content(WindowInsets.statusBars.asPaddingValues()) }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 12.dp))
-            val shape = RoundedCornerShape(if (flyme) 0.dp else 32.dp)
+            val shape = RoundedCornerShape(if (flyme) 0.dp else if (contour) 28.dp else 32.dp)
             val barModifier = if (flyme) {
                 Modifier.fillMaxWidth().background(c.bar).padding(bottom = navInset).height(72.dp)
+            } else if (contour) {
+                Modifier.padding(horizontal = 16.dp).padding(bottom = navInset + 12.dp)
+                    .fillMaxWidth().height(72.dp).clip(shape).background(c.bar).rawlinePlate(28.dp).padding(6.dp)
             } else {
                 Modifier.padding(horizontal = 16.dp).padding(bottom = navInset + 12.dp)
                     .fillMaxWidth().height(72.dp).shadow(12.dp, shape)
@@ -64,7 +69,8 @@ internal fun ShellFrame(tab: Tab, onTab: (Tab) -> Unit, snackbar: SnackbarHostSt
                         .height(3.dp).background(accent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
                 } else {
                     Box(Modifier.offset(x = offset).width(itemWidth).fillMaxHeight().padding(horizontal = 2.dp)
-                        .background(accent.copy(alpha = if (c.dark) 0.18f else 0.1f), RoundedCornerShape(26.dp)))
+                        .then(if (contour) Modifier.rawlinePlate(highlight = accent)
+                            else Modifier.background(accent.copy(alpha = if (c.dark) 0.18f else 0.1f), RoundedCornerShape(26.dp))))
                 }
                 Row(Modifier.fillMaxSize()) {
                     Tab.entries.forEach { item ->

@@ -19,6 +19,8 @@ class LegalDocumentsTest {
     @Test fun packagedPolicyMatchesConsentRevisionAndReleaseDate() {
         val policy = app.assets.open("privacy.txt").bufferedReader().use { it.readText() }
         assertTrue(policy.contains("Редакция $LEGAL_VERSION. Применяется после принятия в приложении."))
+        assertTrue(policy.contains("farvater-update.json"))
+        assertTrue(policy.contains("farvater://import"))
         assertTrue(policy.contains("не больше 60 суточных записей"))
         assertTrue(policy.contains("избранные узлы"))
         assertTrue(policy.contains("Поделиться приложением"))

@@ -32,7 +32,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import app.farvater.vpn.ui.components.rawlinePlate
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +101,10 @@ import app.farvater.vpn.ui.formatBytes
 import app.farvater.vpn.ui.formatDuration
 import app.farvater.vpn.ui.formatSpeed
 import app.farvater.vpn.ui.ios.EdgeHaptics
+import app.farvater.vpn.ui.ios.IosActionPanel
 import app.farvater.vpn.ui.ios.IosButton
+import app.farvater.vpn.data.ProbeMethod
+import app.farvater.vpn.engine.TunnelMeasurement
 import app.farvater.vpn.ui.ios.IosButtonStyle
 import app.farvater.vpn.ui.ios.IosCircleButton
 import app.farvater.vpn.ui.ios.IosCompactBar
@@ -117,12 +133,16 @@ fun HomeScreen(
     traffic: () -> Traffic,
     history: () -> List<Long>,
     onToggle: () -> Unit,
-    onFindWorking: () -> Unit,
+    onFindWorking: (ProbeMethod) -> Unit,
     onCancelTest: () -> Unit,
     onOpenServers: () -> Unit,
     onOpenUpdate: () -> Unit = {},
     onRefresh: () -> Unit = {},
     stalled: Boolean = false,
+    onSettings: () -> Unit = {},
+    onSources: () -> Unit = {},
+    onSelect: (ProxyNode) -> Unit = {},
+    onRecheck: () -> Unit = {},
 ) {
     val c = Ios.colors
     val mode = when {
@@ -134,6 +154,16 @@ fun HomeScreen(
         vpn is VpnState.Failed -> ConnectMode.Error
         else -> ConnectMode.Idle
     }
+    var choosing by remember { mutableStateOf(false) }
+    val running = state.gals || state.refining || state.pathfinding != null || state.progress != null
+    val openSearch = { if (!running) choosing = true }
+    if (choosing) {
+        SearchPanel(TunnelMeasurement.standard(state.settings.testUrl), onCancel = { choosing = false }) { method ->
+            if (choosing && !running) onFindWorking(method)
+            choosing = false
+        }
+    }
+    val contour = Ios.contour
     val colorOs = Ios.colorOs
     val winter = Ios.winter
     val witch = Ios.witch
@@ -172,16 +202,16 @@ fun HomeScreen(
             Spacer(Modifier.height(4.dp))
             Text(
                 if (winter && m == ConnectMode.Idle) stringResource(R.string.winter_connect_hint) else if (witch && m == ConnectMode.Idle) stringResource(R.string.witch_connect_hint) else if (m == ConnectMode.Connected && stalled) stringResource(R.string.node_stalled) else supporting(m, vpn, state, sumie),
-                style = IosType.subheadline,
+                style = if (contour) MaterialTheme.typography.bodyMedium else IosType.subheadline,
                 color = c.secondaryLabel,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
+                maxLines = if (contour) Int.MAX_VALUE else 3,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (m == ConnectMode.Connected && stalled) {
+            if (m == ConnectMode.Connected && stalled && !running) {
                 IosButton(
                     stringResource(R.string.find_working_short),
-                    onClick = onFindWorking,
+                    onClick = openSearch,
                     style = IosButtonStyle.Plain,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -197,7 +227,7 @@ fun HomeScreen(
                 .glassSource(backdrop)
                 .verticalScroll(scroll)
                 .drawBehind {
-                    if (!colorOs && !winter && !witch && !sumie && !nothing && !hyper && !harmony && !oneUi && !oxygen) drawRect(
+                    if (!contour && !colorOs && !winter && !witch && !sumie && !nothing && !hyper && !harmony && !oneUi && !oxygen) drawRect(
                         Brush.radialGradient(
                             listOf(glow, Color.Transparent),
                             center = Offset(size.width / 2, if (origin) 260.dp.toPx() else 190.dp.toPx()),
@@ -215,7 +245,26 @@ fun HomeScreen(
                     progress = state.progress?.let { it.done to it.total },
                 )
             }
-            IosLargeTitle(
+            if (contour) {
+                RawlineHeader(state.refreshing, onSettings, onRefresh)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
+                            .rawlinePlate().clickable(role = Role.Button, onClick = onOpenServers)
+                            .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.tab_nodes), style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f), color = c.label)
+                        Icon(Icons.Rounded.ExpandMore, null, tint = c.secondaryLabel)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    IosCircleButton(Icons.Rounded.LibraryAdd, stringResource(R.string.tab_sources), onSources)
+                }
+            } else IosLargeTitle(
                 title = if (oneUi) headline(mode, state) else stringResource(R.string.app_name),
                 modifier = if (oneUi) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
                 subtitle = if (!oneUi) null else if (mode == ConnectMode.Connected && stalled) stringResource(R.string.node_stalled) else supporting(mode, vpn, state, sumie),
@@ -231,6 +280,7 @@ fun HomeScreen(
                 }
             }
 
+            NetworkStatus(state.settings.netMode, state.assessment, state.detecting || state.sensing, vpn, onRecheck)
             state.update?.let { info ->
                 IosSection {
                     IosRow(
@@ -245,7 +295,17 @@ fun HomeScreen(
                 }
             }
 
-            if (origin) {
+            if (contour) {
+                Column(
+                    Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    ConnectButton(mode = mode, onClick = onToggle, size = 160.dp)
+                    if (mode == ConnectMode.Connected && vpn is VpnState.Connected && !stalled && !state.refining) {
+                        RawlineConnection(vpn, state.settings.nodeLabel(vpn.node), traffic)
+                    } else status()
+                }
+            } else if (origin) {
                 OriginTile(Modifier.padding(top = 4.dp)) {
                     OriginConnect(mode = mode, onClick = onToggle)
                     status()
@@ -274,7 +334,7 @@ fun HomeScreen(
                         )
                         oneUi -> OneUiConnect(mode = mode, onClick = onToggle)
                         oxygen -> OxygenConnect(mode = mode, onClick = onToggle)
-                        else -> ConnectButton(mode = mode, onClick = onToggle, size = 184.dp)
+                        else -> ConnectButton(mode = mode, onClick = onToggle, size = if (Ios.material) 184.dp else 164.dp)
                     }
                 }
                 Spacer(Modifier.height(if (hyper || harmony) 16.dp else 8.dp))
@@ -301,7 +361,8 @@ fun HomeScreen(
                                     stringResource(R.string.action_stop_search),
                                     style = IosType.subheadline.copy(fontWeight = FontWeight.SemiBold),
                                     color = c.red,
-                                    modifier = Modifier.clickable(onClick = onCancelTest),
+                                    modifier = Modifier.clickable(role = Role.Button, onClick = onCancelTest)
+                                        .heightIn(min = 48.dp).padding(vertical = 12.dp),
                                 )
                             }
                             Spacer(Modifier.height(10.dp))
@@ -311,15 +372,23 @@ fun HomeScreen(
                 }
             }
 
-            AnimatedVisibility(
-                visible = mode == ConnectMode.Connected,
-                enter = fadeIn() + expandVertically(spring(dampingRatio = 0.85f, stiffness = 380f)),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                if (mode == ConnectMode.Connected && vpn is VpnState.Connected) SessionSection(vpn, traffic, history, state.settings.encryptedDns)
+            val session: @Composable () -> Unit = {
+                AnimatedVisibility(
+                    visible = mode == ConnectMode.Connected,
+                    enter = fadeIn() + expandVertically(spring(dampingRatio = 0.85f, stiffness = 380f)),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    if (mode == ConnectMode.Connected && vpn is VpnState.Connected) SessionSection(vpn, traffic, history, state.settings.encryptedDns)
+                }
             }
+            if (Ios.material && !contour) session()
 
-            IosSection(
+            val visibleSelection = !contour || state.selectedId == null || remember(state.nodes, state.selectedId) {
+                state.nodes.any { it.id == state.selectedId }
+            }
+            if (contour && state.nodes.isNotEmpty() && visibleSelection) {
+                RawlineNodes(state, onSelect)
+            } else IosSection(
                 header = when {
                     !state.settings.modeNodes -> stringResource(R.string.node_title)
                     state.netMode == NetMode.WHITE -> stringResource(R.string.node_whitelist)
@@ -351,19 +420,135 @@ fun HomeScreen(
                 }
             }
 
-            AnimatedVisibility(visible = progress == null && state.pathfinding == null && !state.gals, enter = fadeIn(), exit = fadeOut()) {
+            if (running && progress == null) {
+                IosButton(
+                    stringResource(R.string.action_stop_search), onCancelTest,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = IosButtonStyle.Tinted, color = c.red, maxLines = Int.MAX_VALUE,
+                )
+            }
+            AnimatedVisibility(visible = !running, enter = fadeIn(), exit = fadeOut()) {
                 IosButton(
                     stringResource(R.string.find_working_node),
-                    onClick = onFindWorking,
+                    onClick = openSearch,
                     style = IosButtonStyle.Tinted,
                     icon = Icons.Rounded.Radar,
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp),
+                    maxLines = Int.MAX_VALUE,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (contour) 8.dp else 20.dp),
                 )
             }
 
+            if (!Ios.material || contour) session()
             Spacer(Modifier.height(24.dp + LocalBottomInset.current))
         }
         IosCompactBar(stringResource(R.string.app_name), visible = collapsed, backdrop = backdrop)
+    }
+}
+
+@Composable
+private fun SearchPanel(standard: Boolean, onCancel: () -> Unit, onSelect: (ProbeMethod) -> Unit) {
+    IosActionPanel(title = stringResource(R.string.find_working_node), onDismiss = onCancel) { close ->
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            IosRow(
+                title = stringResource(R.string.probe_quick),
+                subtitle = stringResource(R.string.search_quick_hint),
+                titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
+                onClick = { onSelect(ProbeMethod.HTTPS) },
+            )
+            IosDivider()
+            IosRow(
+                title = stringResource(R.string.search_deep),
+                subtitle = stringResource(if (standard) R.string.search_deep_hint else R.string.search_custom_hint),
+                titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
+                onClick = if (standard) ({ onSelect(ProbeMethod.DEEP) }) else null,
+            )
+            IosButton(
+                stringResource(R.string.action_cancel), onClick = { close {} },
+                modifier = Modifier.fillMaxWidth(), style = IosButtonStyle.Tinted, maxLines = Int.MAX_VALUE,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RawlineConnection(vpn: VpnState.Connected, name: String, traffic: () -> Traffic) {
+    val c = Ios.colors
+    val rates = traffic()
+    val style = MaterialTheme.typography.bodyMedium
+    Text(stringResource(R.string.state_connected), style = style, color = c.secondaryLabel,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    Text(elapsed(vpn.since), style = MaterialTheme.typography.titleMedium, color = c.label)
+    Text(name, style = style, color = c.label, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
+    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.ArrowDownward, stringResource(R.string.traffic_download), Modifier.size(16.dp), c.secondaryLabel)
+        Text(formatSpeed(rates.downBps), style = style, color = c.secondaryLabel)
+        Spacer(Modifier.width(16.dp))
+        Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.traffic_upload), Modifier.size(16.dp), c.secondaryLabel)
+        Text(formatSpeed(rates.upBps), style = style, color = c.secondaryLabel)
+    }
+}
+
+@Composable
+private fun RawlineNodes(state: UiState, onSelect: (ProxyNode) -> Unit) {
+    val c = Ios.colors
+    val preview = remember(state.nodes, state.selectedId) {
+        buildList<ProxyNode> {
+            state.selectedNode?.let { add(it) }
+            for (node in state.nodes) {
+                if (node.id != state.selectedId) add(node)
+                if (size == 5) break
+            }
+        }
+    }
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        val heading = when {
+            !state.settings.modeNodes -> R.string.tab_nodes
+            state.netMode == NetMode.WHITE -> R.string.node_whitelist
+            state.netMode == NetMode.BLACK -> R.string.node_blocklist
+            else -> R.string.tab_nodes
+        }
+        Text(stringResource(heading), style = MaterialTheme.typography.titleMedium, color = c.label,
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
+        preview.forEach { node ->
+            val chosen = node.id == state.selectedId
+            val (flag, title) = splitFlag(state.settings.nodeLabel(node))
+            IosRow(
+                title = title, titleLines = 2, nodeRow = true,
+                subtitle = nodeSummary(node), subtitleColor = if (node.isInsecure) c.red else null,
+                modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(20.dp))
+                    .rawlinePlate(highlight = if (chosen) c.tint else null).semantics { selected = chosen },
+                leading = { NodeAvatar(flag, node, size = 30.dp) },
+                trailing = { if (node.id in state.checking) IosSpinner() else DelayLabel(state.results[node.id]) },
+                onClick = { onSelect(node) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun RawlineHeader(
+    refreshing: Boolean,
+    onSettings: () -> Unit,
+    onRefresh: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (refreshing) {
+            val label = stringResource(R.string.source_refreshing)
+            Box(Modifier.size(48.dp).semantics {
+                contentDescription = label
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            }, contentAlignment = Alignment.Center) { IosSpinner() }
+        } else {
+            IosCircleButton(Icons.Rounded.Refresh, stringResource(R.string.refresh_all), onRefresh)
+        }
+        Text(
+            stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = Ios.colors.label,
+            textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
+        )
+        IosCircleButton(Icons.Rounded.Settings, stringResource(R.string.settings_title), onSettings)
     }
 }
 
@@ -437,17 +622,22 @@ private fun supporting(mode: ConnectMode, vpn: VpnState, state: UiState, sumie: 
 }
 
 @Composable
+private fun elapsed(since: Long): String {
+    var now by remember(since) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(since) {
+        while (true) {
+            delay(1000)
+            now = System.currentTimeMillis()
+        }
+    }
+    return formatDuration(now - since)
+}
+
+@Composable
 private fun SessionSection(vpn: VpnState.Connected, readTraffic: () -> Traffic, readHistory: () -> List<Long>, encryptedDns: Boolean) {
     val traffic = readTraffic()
     val history = readHistory()
     val c = Ios.colors
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(vpn.since) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
     IosSection(header = stringResource(R.string.session_title)) {
         if ((Ios.winter || Ios.shell) && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -470,7 +660,7 @@ private fun SessionSection(vpn: VpnState.Connected, readTraffic: () -> Traffic, 
             Sparkline(history, c.green, Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp, vertical = 8.dp))
         }
         IosDivider()
-        IosRow(title = stringResource(R.string.session_online), value = formatDuration(now - vpn.since))
+        IosRow(title = stringResource(R.string.session_online), value = elapsed(vpn.since))
         IosDivider()
         IosRow(title = stringResource(R.string.traffic_session), value = formatBytes(traffic.upTotal + traffic.downTotal))
         IosDivider()

@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.farvater.vpn.data.UiStyle
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,15 +38,15 @@ class NavigationHapticTest {
         }
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                ZefyTheme(style = style.value) {
-                    ZefyFrame(selected.value, {
+                FarvaterTheme(style = style.value) {
+                    FarvaterFrame(selected.value, {
                         selected.value = it
                         selections += it
                     }) {}
                 }
             }
         }
-        val titles = mapOf(Tab.Home to "Farvater", Tab.Servers to "Узлы",
+        val titles = mapOf(Tab.Home to "Фарватер", Tab.Servers to "Узлы",
             Tab.Sources to "Источники", Tab.Settings to "Настройки")
         for (ui in UiStyle.entries) {
             rule.runOnIdle {

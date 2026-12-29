@@ -52,6 +52,7 @@ class App : Application() {
         instance = this
         prefs = Prefs(this)
         repo = SubscriptionRepository(this)
+        app.farvater.vpn.engine.NetworkContext.observe(this)
         MainScope().launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 java.nio.file.Files.deleteIfExists(filesDir.resolve("hev.yml").toPath())

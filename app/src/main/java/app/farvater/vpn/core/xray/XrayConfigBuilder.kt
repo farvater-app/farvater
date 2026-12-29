@@ -59,7 +59,8 @@ object XrayConfigBuilder {
         val provider = if (node.isJson) Json.parseToJsonElement(node.raw).jsonObject else null
         val tuned = profile?.takeIf { provider == null }
         val fragment = tuned?.fragment == true && node.canFragment
-        val proxies = provider?.get("outbounds")?.jsonArray ?: listOf(outbound(node, tuned, fragment))
+        val proxies = provider?.get("outbounds")?.jsonArray?.map { XrayJsonParser.forCurrentCore(it.jsonObject) }
+            ?: listOf(outbound(node, tuned, fragment))
         val balancers = provider?.get("routing")?.jsonObject?.get("balancers")?.jsonArray
         require(RouteRule.valid(routeRules))
         val main = proxies.first().jsonObject
@@ -201,19 +202,11 @@ object XrayConfigBuilder {
             put("tag", "proxy")
             put("protocol", "vless")
             putJsonObject("settings") {
-                putJsonArray("vnext") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        putJsonArray("users") {
-                            addJsonObject {
-                                put("id", n.secret)
-                                put("encryption", n.params["encryption"].nb() ?: "none")
-                                n.params["flow"].nb()?.let { put("flow", it) }
-                            }
-                        }
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("id", n.secret)
+                put("encryption", n.params["encryption"].nb() ?: "none")
+                n.params["flow"].nb()?.let { put("flow", it) }
             }
             put("streamSettings", stream(n, fingerprint, fragment))
         }
@@ -222,19 +215,11 @@ object XrayConfigBuilder {
             put("tag", "proxy")
             put("protocol", "vmess")
             putJsonObject("settings") {
-                putJsonArray("vnext") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        putJsonArray("users") {
-                            addJsonObject {
-                                put("id", n.secret)
-                                put("alterId", n.params["aid"]?.toIntOrNull() ?: 0)
-                                put("security", n.params["scy"].nb() ?: "auto")
-                            }
-                        }
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("id", n.secret)
+                put("alterId", n.params["aid"]?.toIntOrNull() ?: 0)
+                put("security", n.params["scy"].nb() ?: "auto")
             }
             put("streamSettings", stream(n, fingerprint, fragment))
         }
@@ -243,13 +228,9 @@ object XrayConfigBuilder {
             put("tag", "proxy")
             put("protocol", "trojan")
             putJsonObject("settings") {
-                putJsonArray("servers") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        put("password", n.secret)
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("password", n.secret)
             }
             put("streamSettings", stream(n, fingerprint, fragment))
         }
@@ -258,14 +239,10 @@ object XrayConfigBuilder {
             put("tag", "proxy")
             put("protocol", "shadowsocks")
             putJsonObject("settings") {
-                putJsonArray("servers") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        put("method", n.params["method"].orEmpty())
-                        put("password", n.secret)
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("method", n.params["method"].orEmpty())
+                put("password", n.secret)
             }
             putJsonObject("streamSettings") { put("network", "tcp") }
         }

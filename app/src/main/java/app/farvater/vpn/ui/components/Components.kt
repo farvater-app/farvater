@@ -44,6 +44,7 @@ import app.farvater.vpn.ui.theme.Numeric
 @Composable
 fun delayColor(result: TestResult?): Color {
     val c = Ios.colors
+    if (result?.alive == true && !result.confirmed) return c.secondaryLabel
     if (Ios.nothing) return when {
         result == null || !result.evaluated -> c.tertiaryLabel
         !result.alive -> c.red
@@ -68,9 +69,11 @@ fun delayText(result: TestResult?): String = when {
         TestFailure.REFUSED -> R.string.node_test_refused
         TestFailure.TLS -> R.string.node_test_tls
         TestFailure.CONNECTION -> R.string.node_test_connection
-        TestFailure.BUSY, TestFailure.STALE -> R.string.node_test_incomplete
+        TestFailure.BUSY -> R.string.probe_deferred
+        TestFailure.STALE -> R.string.probe_outdated
     })
     result.method == TestMethod.TCP -> stringResource(R.string.latency_tcp, result.delayMs)
+    result.stats?.payloadVerified == true -> stringResource(R.string.probe_median, result.delayMs)
     else -> stringResource(R.string.latency_ms, result.delayMs)
 }
 

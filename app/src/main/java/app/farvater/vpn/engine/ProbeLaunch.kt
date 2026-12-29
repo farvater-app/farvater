@@ -13,10 +13,10 @@ internal object ProbeLaunch {
     private data class Started<T>(val value: T?)
     private fun executor(name: String) = ThreadPoolExecutor(2, 2, 0, TimeUnit.MILLISECONDS,
         LinkedBlockingQueue(8), { Thread(it, name).apply { isDaemon = true } }, ThreadPoolExecutor.AbortPolicy())
-    private val starts = executor("zefy-probe-start")
-    private val recoveryStarts = executor("zefy-recovery-start")
-    private val recoveryCleanup = executor("zefy-recovery-close")
-    private val cleanup = executor("zefy-probe-close")
+    private val starts = executor("farvater-probe-start")
+    private val recoveryStarts = executor("farvater-recovery-start")
+    private val recoveryCleanup = executor("farvater-recovery-close")
+    private val cleanup = executor("farvater-probe-close")
 
     suspend fun <T> await(start: () -> T?, close: (T?) -> Unit, timeoutMs: Long = 4_000, deferOnTimeout: Boolean = false, recovery: Boolean = false): T? {
         val startPool = if (recovery) recoveryStarts else starts
@@ -25,7 +25,11 @@ internal object ProbeLaunch {
         var transferred = false
         fun discard() {
             val abandoned = resource.getAndSet(null) ?: return
-            closePool.execute { close(abandoned) }
+            try {
+                closePool.execute { close(abandoned) }
+            } catch (_: RejectedExecutionException) {
+                close(abandoned)
+            }
         }
         try {
             val acquired = withTimeoutOrNull(timeoutMs) {

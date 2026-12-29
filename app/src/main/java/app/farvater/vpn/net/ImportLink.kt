@@ -1,9 +1,21 @@
 package app.farvater.vpn.net
 
+import android.net.Uri
 import app.farvater.vpn.core.parser.SubscriptionLimitException
 
 object ImportLink {
     private val schemes = setOf("http", "https", "vless", "vmess", "trojan", "ss", "hysteria2", "hy2")
+
+    fun isWrapper(uri: Uri): Boolean = uri.scheme == "farvater"
+
+    fun unwrap(uri: Uri): String? = runCatching {
+        if (!isWrapper(uri) || !uri.isHierarchical || uri.encodedAuthority != "import" ||
+            uri.encodedPath.orEmpty() !in setOf("", "/") || uri.encodedFragment != null ||
+            uri.toString().length > SafeHttp.MAX_URL_LENGTH * 12 + 128) return null
+        val query = uri.encodedQuery ?: return null
+        if (!query.startsWith("url=") || '&' in query) return null
+        sanitize(uri.getQueryParameter("url"))
+    }.getOrNull()
 
     fun endpoint(url: String): String? = SafeHttp.parse(url)?.let {
         val host = if (':' in it.host) "[${it.host}]" else it.host
@@ -23,13 +35,20 @@ object ImportLink {
         }.distinct().joinToString("\n").ifBlank { null }
     }
 
+    fun subscriptionUrl(text: String): String? {
+        if (text.length > SafeHttp.MAX_URL_LENGTH || text.any { it.isISOControl() }) return null
+        val scheme = text.substringBefore("://", "").lowercase()
+        if (scheme != "http" && scheme != "https") return null
+        return scheme + "://" + text.substringAfter("://")
+    }
+
     fun sanitize(raw: String?): String? {
         val text = raw?.trim() ?: return null
         if (text.isEmpty() || text.length > SafeHttp.MAX_URL_LENGTH) return null
         if (text.any { it == '\n' || it == '\r' || it.isISOControl() }) return null
         val scheme = text.substringBefore("://", "").lowercase()
         if (scheme !in schemes) return null
-        if (scheme.startsWith("http") && SafeHttp.parse(text) == null) return null
+        if (scheme.startsWith("http")) return subscriptionUrl(text)?.takeIf { SafeHttp.parse(it) != null }
         return text
     }
 }

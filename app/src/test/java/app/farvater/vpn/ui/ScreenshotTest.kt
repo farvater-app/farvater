@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.longClick
@@ -34,11 +36,16 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.farvater.vpn.core.model.NetMode
+import app.farvater.vpn.core.model.NetModeChoice
 import app.farvater.vpn.core.model.Protocol
 import app.farvater.vpn.core.model.ProxyNode
 import app.farvater.vpn.core.model.SourceMode
 import app.farvater.vpn.core.parser.Usage
 import app.farvater.vpn.data.AppSettings
+import app.farvater.vpn.data.Prefs
+import app.farvater.vpn.data.ProbeMethod
+import app.farvater.vpn.engine.NetworkAssessment
+import app.farvater.vpn.engine.RouteState
 import app.farvater.vpn.data.UiStyle
 import app.farvater.vpn.engine.TestMethod
 import app.farvater.vpn.engine.TestResult
@@ -51,7 +58,7 @@ import app.farvater.vpn.ui.screens.ServersScreen
 import app.farvater.vpn.ui.screens.SettingsScreen
 import app.farvater.vpn.ui.screens.SourceSheet
 import app.farvater.vpn.ui.screens.SourcesScreen
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.ui.theme.LocalUiStyle
 import app.farvater.vpn.vpn.Traffic
 import app.farvater.vpn.vpn.VpnState
@@ -81,6 +88,204 @@ class ScreenshotTest {
             rule.waitForIdle()
             rule.onNodeWithText(row).performScrollTo().assertIsDisplayed()
         }) { Settings(page = "Gals") }
+
+    @Test fun contourSelectionSurvivesReopeningSettings() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val prefs = Prefs(context)
+        val original = prefs.settings
+        val initial = original.copy(uiStyle = UiStyle.IOS, themeMode = app.farvater.vpn.data.ThemeMode.SYSTEM)
+        val model = androidx.compose.runtime.mutableStateOf(initial)
+        try {
+            rule.setContent {
+                FarvaterTheme(style = model.value.uiStyle) {
+                    SettingsScreen(
+                        settings = model.value,
+                        onChange = { change ->
+                            check(prefs.saveSettings(change(model.value)))
+                            model.value = Prefs(context).settings
+                        },
+                        onOpenDocument = {}, pageName = "Appearance", onPageName = {},
+                    )
+                }
+            }
+            rule.onNodeWithText("Rawline Mobile").performScrollTo().performClick()
+            rule.runOnIdle {
+                org.junit.Assert.assertEquals(initial.copy(uiStyle = UiStyle.CONTOUR), model.value)
+            }
+            rule.onNodeWithText("iOS 26").performScrollTo().performClick()
+            rule.runOnIdle { org.junit.Assert.assertEquals(initial, model.value) }
+        } finally {
+            prefs.settings = original
+        }
+    }
+
+    private fun contourNodes() = Fake.state.copy(
+        assessment = NetworkAssessment(RouteState.ONLINE, 1, NetMode.WHITE, System.currentTimeMillis()),
+        nodes = Fake.nodes.map {
+            if (it.id == "e55555") it.copy(name = "Франкфурт") else it
+        },
+    )
+
+    @Test fun searchPanelEntryAndNetworkStatusAcrossThemes() {
+        val theme = androidx.compose.runtime.mutableStateOf(UiStyle.IOS to false)
+        val state = contourNodes().copy(assessment = NetworkAssessment(RouteState.OFFLINE))
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            val (style, dark) = theme.value
+            FarvaterTheme(style = style, darkTheme = dark, dynamicColor = false) {
+                Home(VpnState.Idle, state)
+            }
+        }
+        for (style in UiStyle.entries) for (dark in listOf(false, true)) {
+            rule.runOnIdle {
+                theme.value = style to dark
+                androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            }
+            rule.mainClock.advanceTimeBy(320)
+            rule.onNodeWithText("Нет сети").assertIsDisplayed()
+            rule.onNodeWithText("Найти рабочий узел", ignoreCase = true).assertExists()
+        }
+    }
+
+    @Test fun vpnShowsPreviousNetworkEstimateAsExpiredNotCurrent() {
+        val state = contourNodes().copy(detecting = true, assessment = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() - 3000))
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.CONTOUR, dynamicColor = false) { Home(VpnState.Idle, state) }
+        }
+        rule.onNodeWithText("Режим сети не определён под VPN", substring = true).assertExists()
+        rule.onNodeWithText("Android: VPN активен", substring = true).assertExists()
+        rule.onNodeWithText("Фарватер не подключён", substring = true).assertExists()
+        rule.onNodeWithText("Оценка БС устарела", substring = true).assertExists()
+        rule.onNodeWithText("Вероятно, БС", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Оцениваю доступность сети", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun networkDetailsExplainUnknownAndManualStateWithoutClaimingDetection() {
+        val mode = androidx.compose.runtime.mutableStateOf(NetModeChoice.AUTO)
+        val assessment = androidx.compose.runtime.mutableStateOf(NetworkAssessment(RouteState.UNKNOWN))
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.CONTOUR, dynamicColor = false) {
+                app.farvater.vpn.ui.screens.NetworkStatus(mode.value, assessment.value, true, VpnState.Idle, onRecheck = {})
+            }
+        }
+        rule.onNodeWithText("Ожидаю уточнения состояния сети", substring = true).assertExists()
+        rule.runOnIdle { assessment.value = NetworkAssessment(RouteState.VPN, 2, NetMode.WHITE, System.currentTimeMillis() + 60_000) }
+        rule.onNodeWithText("Режим сети не определён под VPN", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Оценка БС устарела", substring = true).assertDoesNotExist()
+        rule.runOnIdle { mode.value = NetModeChoice.WHITE }
+        rule.onNodeWithText("Выбрано вручную: БС", substring = true).performClick()
+        rule.onNodeWithText("Открытие подробностей не запускает сетевые проверки", substring = true).assertExists()
+        rule.onNodeWithText("Вероятно, БС", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun searchPanelSelectsOnlyOneMethodAndCanBeDismissed() {
+        val requests = mutableListOf<ProbeMethod>()
+        val state = contourNodes()
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.CONTOUR) {
+                HomeScreen(
+                    state = state, vpn = VpnState.Idle, traffic = { Fake.traffic }, history = { Fake.history },
+                    onToggle = {}, onFindWorking = { requests += it }, onCancelTest = {}, onOpenServers = {},
+                )
+            }
+        }
+        fun choose(action: String) {
+            rule.onNodeWithText("Найти рабочий узел").performScrollTo().performClick()
+            rule.onNodeWithText(action).performClick()
+            rule.waitForIdle()
+        }
+        choose("Отмена")
+        org.junit.Assert.assertTrue(requests.isEmpty())
+        choose("Быстрая проверка")
+        choose("Углублённая проверка")
+        org.junit.Assert.assertEquals(listOf(ProbeMethod.HTTPS, ProbeMethod.DEEP), requests)
+        org.junit.Assert.assertEquals(Fake.state.settings, state.settings)
+    }
+
+    @Test fun searchPanelDark() = shot("rawline_search_dark", dark = true, style = UiStyle.CONTOUR, screen = true,
+        act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithText("Найти рабочий узел").performScrollTo().performClick()
+            rule.onNodeWithText("Углублённая проверка").assertIsDisplayed()
+        }) { Home(VpnState.Idle, contourNodes()) }
+
+    @Test fun contourHomeActions() {
+        var selection: ProxyNode? = null
+        var settingsOpened = false
+        var sourcesOpened = false
+        var toggled = false
+        var refreshes = 0
+        val state = contourNodes()
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.CONTOUR) {
+                HomeScreen(
+                    state = state, vpn = VpnState.Idle, traffic = { Fake.traffic }, history = { Fake.history },
+                    onToggle = { toggled = true }, onFindWorking = {}, onCancelTest = {}, onOpenServers = {},
+                    onSettings = { settingsOpened = true }, onSources = { sourcesOpened = true },
+                    onRefresh = { refreshes++ },
+                    onSelect = { selection = it },
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("Настройки").performClick()
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
+        rule.onNodeWithContentDescription("Обновить все").performClick()
+        rule.onNodeWithContentDescription("Быстрые действия").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Источники").performClick()
+        rule.onNodeWithContentDescription("Подключиться").performClick()
+        rule.onNodeWithText("Санкт-Петербург, Selectel").performScrollTo().performClick()
+        rule.runOnIdle {
+            org.junit.Assert.assertTrue(settingsOpened && sourcesOpened && toggled)
+            org.junit.Assert.assertEquals(1, refreshes)
+            org.junit.Assert.assertEquals("b22", selection?.id)
+        }
+    }
+
+    @Test fun contourRefreshDisplaysOneBusyIndicator() {
+        val state = androidx.compose.runtime.mutableStateOf(contourNodes())
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            FarvaterTheme(style = UiStyle.CONTOUR, dynamicColor = false) { Home(VpnState.Idle, state.value) }
+        }
+        rule.mainClock.advanceTimeBy(320)
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
+        rule.runOnIdle {
+            state.value = state.value.copy(refreshing = true)
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        }
+        rule.mainClock.advanceTimeBy(320)
+        rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(0)
+        rule.onNodeWithContentDescription("Обновляю…").assertExists()
+    }
+
+    @Test fun contourSimplifiedHeader() = shot("rawline_header", dark = false, style = UiStyle.CONTOUR,
+        screen = true, act = {
+            rule.onNodeWithContentDescription("Быстрые действия").assertDoesNotExist()
+            rule.onAllNodesWithContentDescription("Обновить все").assertCountEquals(1)
+        }) { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourSystemVpnIdle() = shot("rawline_vpn_idle_dark", dark = true, style = UiStyle.CONTOUR) {
+        Home(VpnState.Idle, contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN)))
+    }
+    @Test fun contourSourcesLight() = shot("contour_sources_light", dark = false, style = UiStyle.CONTOUR) { Sources() }
+    @Test fun contourHomeFa() = shot("contour_home_fa", dark = false, style = UiStyle.CONTOUR,
+        fontScale = 2f, language = "fa") { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourHomeLight() = shot("contour_home_light", dark = false, style = UiStyle.CONTOUR) { Home(VpnState.Idle, contourNodes()) }
+    @Test fun contourHomeDark() = shot("contour_home_dark", dark = true, style = UiStyle.CONTOUR) { Home(Fake.connected, contourNodes().copy(assessment = NetworkAssessment(RouteState.VPN))) }
+    @Test fun contourNodesLight() = shot("contour_nodes_light", dark = false, style = UiStyle.CONTOUR) { Servers(contourNodes()) }
+    @Test fun contourNodesDark() = shot("contour_nodes_dark", dark = true, style = UiStyle.CONTOUR) { Servers(contourNodes()) }
+    @Test fun contourSettingsLight() = shot("contour_settings_light", dark = false, style = UiStyle.CONTOUR) { Settings() }
+    @Test fun contourSettingsDark() = shot("contour_settings_dark", dark = true, style = UiStyle.CONTOUR) { Settings(page = "Connection") }
+    @Test fun contourSourcesDark() = shot("contour_sources_dark", dark = true, style = UiStyle.CONTOUR) { Sources() }
+    @Test fun contourDialogDark() = shot("contour_dialog_dark", dark = true, style = UiStyle.CONTOUR, screen = true) { Alert() }
+    @Test fun contourPanelLight() = shot("contour_panel_light", dark = false, style = UiStyle.CONTOUR,
+        screen = true, act = ::longPressNode) { Servers(contourNodes()) }
+    @Test fun contourLargeFa() = shot("contour_large_fa", dark = true, style = UiStyle.CONTOUR,
+        fontScale = 2f, language = "fa") { Sources() }
+    @Test fun contourAppearanceLight() = shot("contour_appearance_light", dark = false, style = UiStyle.CONTOUR,
+        act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithText("Rawline Mobile").performScrollTo().assertIsDisplayed()
+        }) { Settings(page = "Appearance") }
 
     @Test fun observatoryHomeLight() = shot("observatory_home_light", dark = false, style = UiStyle.OBSERVATORY) { Home(VpnState.Idle) }
     @Test fun observatoryHomeDark() = shot("observatory_home_dark", dark = true, style = UiStyle.OBSERVATORY) { Home(VpnState.Idle) }
@@ -603,6 +808,18 @@ class ScreenshotTest {
         act = { rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("No matching node") }) { Servers() }
 
     @Test fun winterNodesPersianLarge() = shot("D_winter_nodes_fa_large", dark = true, style = UiStyle.WINTER, language = "fa", fontScale = 2f) { Servers() }
+    @Test fun galsSpeedLight() = speedHint("gals_speed_light", dark = false)
+    @Test fun galsSpeedDark() = speedHint("gals_speed_dark", dark = true)
+    @Test fun galsSpeedLarge() = speedHint("gals_speed_large", dark = false, scale = 1.5f)
+
+    private fun speedHint(name: String, dark: Boolean, scale: Float = 1f) =
+        shot(name, dark = dark, style = UiStyle.WINTER, fontScale = scale, act = {
+            rule.mainClock.autoAdvance = true
+            rule.onNodeWithText("Одновременно проверяются до 2", substring = true).performScrollTo()
+            rule.onRoot().performTouchInput { swipeUp(startY = height * 0.66f, endY = height * 0.2f) }
+            rule.mainClock.advanceTimeBy(1500)
+        }) { Settings(page = "Testing") }
+
     @Test fun winterTestingLarge() = shot("D_winter_testing_large", dark = false, style = UiStyle.WINTER, fontScale = 2f) { Settings(page = "Testing") }
     @Test fun colorOsNodesPersianLarge() = shot("E_coloros_nodes_fa_large", dark = true, style = UiStyle.COLOROS, language = "fa", fontScale = 2f) { Servers() }
     @Test fun colorOsTestingLarge() = shot("E_coloros_testing_large", dark = false, style = UiStyle.COLOROS, fontScale = 2f) { Settings(page = "Testing") }
@@ -779,7 +996,7 @@ class ScreenshotTest {
         encryptedDns = false, autoUpdates = false, sendHwid = true, directRuServices = true)
 
     @Composable
-    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.farvater.vpn.data.BackupSecurityChanges = app.farvater.vpn.data.BackupSecurityChanges()) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Backup(preview: Pair<Int, Int>? = null, securityChanges: app.farvater.vpn.data.BackupSecurityChanges = app.farvater.vpn.data.BackupSecurityChanges()) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.farvater.vpn.ui.ios.IosPushedPage(
                 title = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.backup_title),
@@ -905,7 +1122,7 @@ class ScreenshotTest {
                 androidx.compose.ui.platform.LocalConfiguration provides configuration,
                 androidx.compose.ui.platform.LocalLayoutDirection provides if (configuration.layoutDirection == 1) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr,
             ) {
-            ZefyTheme(
+            FarvaterTheme(
                 darkTheme = dark,
                 style = style ?: when {
                     rkp -> UiStyle.ROSKOMPOZOR
@@ -935,7 +1152,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Home(vpn: VpnState, state: UiState = Fake.state) = ZefyFrame(tab = Tab.Home, onTab = {}) { p ->
+    private fun Home(vpn: VpnState, state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Home, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             HomeScreen(
                 state = state, vpn = vpn, traffic = { Fake.traffic }, history = { Fake.history },
@@ -945,7 +1162,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Share(split: Boolean = false) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Share(split: Boolean = false) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             app.farvater.vpn.ui.ios.IosPushedPage(
                 title = androidx.compose.ui.res.stringResource(app.farvater.vpn.R.string.share_app),
@@ -961,7 +1178,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Traffic() = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Traffic() = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         val today = java.time.LocalDate.of(2026, 10, 28)
         val days = (29 downTo 0).map { app.farvater.vpn.data.DayTraffic(today.minusDays(it.toLong()).toEpochDay(), ((it * 37L + 13) % 200) * 8_000_000) }
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
@@ -971,7 +1188,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Servers(state: UiState = Fake.state) = ZefyFrame(tab = Tab.Servers, onTab = {}) { p ->
+    private fun Servers(state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Servers, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             ServersScreen(
                 state = state, onSelect = {}, onTestAll = {}, onCancelTest = {},
@@ -985,7 +1202,7 @@ class ScreenshotTest {
     })
 
     @Composable
-    private fun Sources(state: UiState = Fake.state) = ZefyFrame(tab = Tab.Sources, onTab = {}) { p ->
+    private fun Sources(state: UiState = Fake.state) = FarvaterFrame(tab = Tab.Sources, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             SourcesScreen(
                 state = state, onRefresh = {}, onToggle = { _, _ -> }, onAddSubscription = {},
@@ -995,7 +1212,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Settings(settings: AppSettings = Fake.state.settings, page: String? = null) = ZefyFrame(tab = Tab.Settings, onTab = {}) { p ->
+    private fun Settings(settings: AppSettings = Fake.state.settings, page: String? = null) = FarvaterFrame(tab = Tab.Settings, onTab = {}) { p ->
         androidx.compose.foundation.layout.Box(Modifier.padding(p)) {
             SettingsScreen(settings = settings.copy(uiStyle = LocalUiStyle.current), onChange = {}, onOpenDocument = {},
                 pageName = page, onPageName = if (page == null) null else ({}))

@@ -1,9 +1,9 @@
-Farvater 1.0.35 — one name across the app, package and repository, and a faster path to a working node.
-
-- The app now uses `app.farvater.vpn` everywhere: package, sources and update feed. If Zefy 1.0.34 (`app.zefy`) is installed, it stays a separate app; settings are not migrated automatically.
-- Search ranks nodes by quality: alive, fast, recently checked and with fewer past failures. The best node gets a badge.
-- Node checks use consensus across control endpoints to distinguish ordinary blocking, whitelist and blacklist modes.
-- Farvater refuses to start on top of another VPN, including after a device reboot.
-- New looks: Ocean, Forest, Berry and Midnight palettes plus a true-black AMOLED theme. Transitions use shared motion tokens, so switching themes stays smooth.
-- User-facing text and the update User-Agent now say Farvater.
-- Release builds are pinned to a new signing certificate; see the fingerprint in the release body and README.
+- Новый идентификатор приложения `farvater.app`. Версия 1.0.35 останется на устройстве. Для переноса настроек экспортируйте резервную копию в старом приложении и восстановите её в новом. Не удаляйте старый пакет до проверки переноса.
+- «Галс» и поиск рабочего узла: быстрая и углублённая проверка, уточнённый отбор кандидатов, показ результатов и оценка свежести. TCP-проверка подтверждает только доступность порта.
+- Сохранение результатов проверки узлов при сворачивании и повторном открытии приложения; отдельное хранение TCP-результатов без подмены истории полноценной проверки.
+- Улучшено распределение параллельных проверок: до 2, 6 или 7 туннелей в зависимости от режима и доступной памяти. На устройствах с малым объёмом памяти проверка выполняется по одному узлу.
+- Индикатор БС/ЧС отображает давность оценки и объясняет неопределённое состояние; не выдаёт старую оценку за новую при смене сети.
+- Подписки: до 4 000 сохранённых узлов в удалённом текстовом источнике, ограничения объёма, сохранение последней принятой копии при сбое обновления, отображение HTTP-ошибок.
+- Оформление: отдельная тема Rawline Mobile (светлая/тёмная), обновлённая «Зимняя ночь», упрощённые элементы управления, сохранение фильтра и позиции списка при переходах между вкладками.
+- Обновлены Xray-core 26.12.22, hev-socks5-tunnel 2.21.0, Kotlin 2.5.0, Jetpack Compose BOM 2026.12.00, OkHttp 5.5.1 и связанные зависимости.
+- Безопасность: ужесточены правила обработки входящих ссылок, метаданных обновлений и заголовков подписок; уточнены правила резервного копирования и публичных уведомлений.

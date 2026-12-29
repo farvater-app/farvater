@@ -32,7 +32,7 @@ import app.farvater.vpn.ui.components.winterSnowColor
 import app.farvater.vpn.ui.components.WinterHero
 import app.farvater.vpn.ui.ios.powerSave
 import app.farvater.vpn.ui.ios.IosLargeTitle
-import app.farvater.vpn.ui.theme.ZefyTheme
+import app.farvater.vpn.ui.theme.FarvaterTheme
 import app.farvater.vpn.ui.theme.winterColors
 import org.junit.After
 import org.junit.Assert.*
@@ -50,14 +50,14 @@ class WinterStyleTest {
     @get:Rule val rule = createComposeRule()
     private val app = ApplicationProvider.getApplicationContext<Application>()
 
-    @Test fun pressingTreeLeavesSceneCornersTransparentInBothThemes() {
+    @Test fun pressingGlobeLeavesSceneCornersTransparentInBothThemes() {
         val dark = mutableStateOf(false)
         val mode = mutableStateOf(ConnectMode.Idle)
         lateinit var view: View
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WINTER, darkTheme = dark.value) {
+            FarvaterTheme(style = UiStyle.WINTER, darkTheme = dark.value) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(Color.Magenta)) {
                     WinterHero(mode.value, {})
                 }
@@ -66,6 +66,7 @@ class WinterStyleTest {
         for (night in listOf(false, true)) {
             for (state in ConnectMode.entries) {
                 rule.runOnIdle { dark.value = night; mode.value = state }
+                androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
                 rule.mainClock.advanceTimeBy(1500)
                 val button = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
                 button.performTouchInput { down(center) }
@@ -97,12 +98,12 @@ class WinterStyleTest {
         rule.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 2f)) {
-                ZefyTheme(style = UiStyle.WINTER) {
-                    ZefyFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
+                FarvaterTheme(style = UiStyle.WINTER) {
+                    FarvaterFrame(Tab.Home, {}) { IosLargeTitle("Длинный заголовок") }
                 }
             }
         }
-        listOf("Длинный заголовок", "Farvater", "Узлы", "Источники", "Настройки").forEach { title ->
+        listOf("Длинный заголовок", "Фарватер", "Узлы", "Источники", "Настройки").forEach { title ->
             val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             rule.onNodeWithText(title).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertFalse("$title size=${layouts.single().size} lines=${layouts.single().lineCount} width=${layouts.single().didOverflowWidth} height=${layouts.single().didOverflowHeight} paragraphWidth=${layouts.single().multiParagraph.width} maxIntrinsic=${layouts.single().multiParagraph.intrinsics.maxIntrinsicWidth} constraints=${layouts.single().layoutInput.constraints} font=${layouts.single().layoutInput.density}", layouts.single().hasVisualOverflow)
@@ -126,7 +127,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         val mode = mutableStateOf(ConnectMode.Idle)
         var clicks = 0
-        rule.setContent { ZefyTheme(style = UiStyle.WINTER) { WinterHero(mode.value, { clicks++ }) } }
+        rule.setContent { FarvaterTheme(style = UiStyle.WINTER) { WinterHero(mode.value, { clicks++ }) } }
         val labels = listOf("Подключиться", "Остановить", "Отменить подключение", "Отключиться", "Повторить подключение")
         ConnectMode.entries.forEachIndexed { index, value ->
             rule.runOnIdle { mode.value = value }
@@ -142,11 +143,12 @@ class WinterStyleTest {
 
     @Test fun reducedMotionFreezesSnowAndLights() {
         Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        val mode = mutableStateOf(ConnectMode.Searching)
         lateinit var view: View
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Searching, {}) }
+            FarvaterTheme(style = UiStyle.WINTER) { WinterHero(mode.value, {}) }
         }
         rule.mainClock.advanceTimeBy(500)
         fun capture(): Bitmap {
@@ -160,6 +162,19 @@ class WinterStyleTest {
         val before = capture()
         rule.mainClock.advanceTimeBy(12_000)
         assertTrue(before.sameAs(capture()))
+        rule.runOnIdle { mode.value = ConnectMode.Connected }
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeBy(500)
+rule.onNodeWithContentDescription("Отключиться").assertExists()
+        val connected = capture()
+        assertFalse("The static globe must show successful connection", before.sameAs(connected))
+        rule.runOnIdle { mode.value = ConnectMode.Error }
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeBy(500)
+rule.onNodeWithContentDescription("Повторить подключение").assertExists()
+        val error = capture()
+        assertFalse(connected.sameAs(error))
+        assertFalse(before.sameAs(error))
     }
 
     @Test fun lightsFillFromLowerBranchesToStar() {
@@ -177,8 +192,8 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WINTER, darkTheme = true) {
-                ZefyFrame(Tab.Home, {}) {
+            FarvaterTheme(style = UiStyle.WINTER, darkTheme = true) {
+                FarvaterFrame(Tab.Home, {}) {
                     androidx.compose.runtime.SideEffect { compositions++ }
                     androidx.compose.material3.Text("Содержимое списка", modifier = androidx.compose.ui.Modifier.drawWithContent {
                         contentDraws++
@@ -218,7 +233,7 @@ class WinterStyleTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             view = LocalView.current
-            ZefyTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Connecting, {}) }
+            FarvaterTheme(style = UiStyle.WINTER) { WinterHero(ConnectMode.Connecting, {}) }
         }
         rule.mainClock.advanceTimeBy(300)
         rule.runOnIdle { powerSave = true }
